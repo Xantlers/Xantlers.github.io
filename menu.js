@@ -11,11 +11,12 @@ const apps = [
   {group: "Games", name: "Chess", href: "/chess/", picture: "/chess.webp", about: "A simple chess against the computer, with three levels", words: "board"},
 ];
 const pages = [
+  {name: "Home", href: "/", words: "tooth horse"},
   {name: "Tools", href: "/tools/"},
   {name: "Games", href: "/games/"},
   {name: "About", href: "/about/"},
   {name: "Feedback", href: "/feedback/", words: "comment contact message"},
-];
+].filter(page => page.href !== "/" || !["/", "/index.html"].includes(location.pathname)); // The home page needs no link to itself.
 
 // Fills a page's <nav class="tiles" data-group="Tools"> with that group's apps.
 for (const nav of document.querySelectorAll(".tiles[data-group]")) {
