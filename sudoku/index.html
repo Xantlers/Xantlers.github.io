@@ -82,7 +82,7 @@ main{--side:clamp(280px,min(100vw - 312px,100dvh - 40px),640px);width:auto;grid-
 <div id="pad"></div>
 </main>
 <dialog id="menu" aria-labelledby="menu-title"><h2 id="menu-title">New game</h2><p id="next" hidden>Start a new game?</p><div id="levels"></div></dialog>
-<dialog id="out" aria-labelledby="out-title"><h2 id="out-title">Three strikes :(</h2><div><button id="again" class="go">Restart this puzzle</button><button id="carry-on">Continue in no strikes mode</button></div></dialog>
+<dialog id="out" aria-labelledby="out-title"><h2 id="out-title">Three strikes :(</h2><div><button id="again" class="go">Restart this puzzle</button><button id="fresh">Start new game</button><button id="carry-on">Continue in no strikes mode</button></div></dialog>
 
 <script>
 // The rules of the game. Nothing here touches the page, so it can move to another app as it is.
@@ -205,7 +205,8 @@ function threeStrikes() { if (game.strikes >= 3 && !$("out").open) $("out").show
 function openMenu(won) {
   if ($("menu").open) return;
   $("menu-title").textContent = won ? "Well Done!" : "New game";
-  $("next").hidden = !won; $("restart").hidden = won; $("close").textContent = won ? "Look at the board" : "Keep playing";
+  $("next").hidden = !won; $("restart").hidden = won || game.strikes >= 3;
+  $("close").textContent = won ? "Look at the board" : game.strikes >= 3 ? "Back" : "Keep playing";
   $("menu").showModal();
 }
 const toggle = () => { writing = !writing; draw(); };
@@ -251,6 +252,9 @@ $("undo").addEventListener("click", undo);
 $("erase").addEventListener("click", erase);
 $("new").addEventListener("click", () => openMenu(false));
 $("again").addEventListener("click", () => { restart(); $("out").close(); });
+// The levels open on top, so Back returns to the three strikes message.
+$("fresh").addEventListener("click", () => openMenu(false));
+$("menu").addEventListener("close", () => { if (!(game.strikes >= 3)) $("out").close(); });
 $("carry-on").addEventListener("click", () => { game.strikes = null; draw(); $("out").close(); });
 // Escape can't skip the choice.
 $("out").addEventListener("cancel", e => e.preventDefault());
