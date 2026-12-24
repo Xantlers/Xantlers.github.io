@@ -6,7 +6,7 @@
 <title>Tooth.Horse</title>
 <meta name="description" content="Small web apps: TABulator, a set of HVAC balancing calculators, and Phase, a live Moon page.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M8 0Q12 12 5 32M18 0Q22 14 15 32M28 0Q31 14 25 32' fill='none' stroke='%238c8c8c' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#000;--line:#a6a6a6}
 *{box-sizing:border-box;min-width:0}
@@ -17,20 +17,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:i
 h1{font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 28px;text-align:left}
 /* Always two buttons per row. Change 240px to resize them. */
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:clamp(12px,3vw,20px)}
-a{display:block;overflow:hidden;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#fff;text-decoration:none;transition:transform .15s}
+a{display:grid;overflow:hidden;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#fff;text-decoration:none;transition:transform .15s}
 a:hover{transform:translateY(-4px)}
 a:focus-visible{outline:4px solid #fff;outline-offset:3px}
-img{display:block;width:100%;height:auto;aspect-ratio:4/3}
-span{display:block;padding:9px 12px 10px;font-size:20px}
-@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
+img{grid-area:1/1;display:block;width:100%;height:auto;aspect-ratio:4/3}
+span{grid-area:2/1;padding:9px 12px 10px;font-size:20px}
+/* The description pops up over the picture. */
+small{grid-area:1/1;display:flex;align-items:center;padding:12px;background:#000000d9;font-size:clamp(15px,4.4vw,20px);font-weight:500;line-height:1.2;opacity:0;transform:translateY(12px);transition:opacity .18s,transform .18s}
+a:focus-visible small{opacity:1;transform:none}
+@media (hover:hover){a:hover small{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){a,small{transition:none}a:hover,small{transform:none}}
 </style>
 </head>
 <body>
 <h1>Tooth.Horse</h1>
 <nav aria-label="Apps">
-<!-- To add an app, copy one of these lines and change the link, picture and name. -->
-<a href="/TabTool/"><img src="tabulator.webp" width="800" height="600" alt=""><span>TABulator</span></a>
-<a href="/Phase/"><img src="phase.webp" width="800" height="600" alt=""><span>Phase</span></a>
+<!-- To add an app, copy one of these lines and change the link, picture, name and description. -->
+<a href="/TabTool/"><img src="tabulator.webp" width="800" height="600" alt=""><span>TABulator</span><small>A basic set of calculators for Test and Balance field work</small></a>
+<a href="/Phase/"><img src="phase.webp" width="800" height="600" alt=""><span>Phase</span><small>A clean and simple moon phase and solar system info tool</small></a>
 </nav>
 </body>
 </html>
