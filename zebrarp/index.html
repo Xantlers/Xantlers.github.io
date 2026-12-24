@@ -85,6 +85,8 @@ h2{display:none;margin:0;font-size:16px;text-align:center;line-height:1}
 .either:not([aria-checked=true]) em:first-child,.either[aria-checked=true] em:last-child{color:#fff}
 em{font-style:normal}
 /* The lines that lead from each volume to its switch. */
+/* The mixer switches sit half a row apart, so each one only takes clicks from its own row. */
+.wire{align-self:center;height:calc(var(--r) - 2px)}
 .wire::after{content:"";position:absolute;top:50%;width:calc(50% - 27px);border-top:1.5px solid #6a6a6e}
 .wire.from-left::after{left:0}.wire.from-right::after{right:0}
 .lamp{display:grid;place-items:center;align-content:center;gap:4px;font-size:11px;line-height:1.05}
@@ -102,8 +104,11 @@ em{font-style:normal}
 .wheel i::after{content:"";position:absolute;inset:auto 0 calc(var(--v)*(100% - 12px));height:12px;background:#000;border-block:2px solid var(--grn)}
 #left{--n:4}
 .shift{grid-area:var(--at);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;line-height:1.05}
-.shift button{flex:1;width:min(100% - 12px,48px);min-height:44px;padding:0;font-size:24px;line-height:1}
-.shift output{font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}.shift.moved output{color:var(--grn)}
+.shift button{position:relative;width:28px;height:24px;min-height:0;padding:0;border-radius:6px;font-size:17px;line-height:1}
+.shift button:first-of-type{margin-top:auto}.shift button:last-of-type{margin-bottom:auto}
+/* The buttons are small, but a finger can land a little outside them. */
+.shift button::after{content:"";position:absolute;inset:-10px -8px}
+.shift output{font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}.shift.moved output{color:var(--grn)}
 
 #bed{display:grid;grid-template-columns:minmax(0,1fr);background:#000}
 #keys{display:flex;flex-direction:column-reverse;gap:6px}
@@ -141,7 +146,7 @@ h1{font-size:34px}
 #cabinet{gap:16px;padding:18px}
 #tabs button{font-size:15px}
 #bed{grid-template-columns:auto minmax(0,1fr)}
-#left{width:244px;grid-template:repeat(6,minmax(0,1fr))/64px repeat(3,minmax(0,1fr));border-right:3px solid #000;background:#141416}
+#left{width:224px;grid-template:repeat(6,minmax(0,1fr))/64px 44px repeat(2,minmax(0,1fr));border-right:3px solid #000;background:#141416}
 #left :is(.knob b,.rocker,.wheel){font-size:11px}
 #keys{flex-direction:row;gap:2px}
 .octave{flex:1;height:auto;min-height:clamp(150px,calc(100dvh - 640px),210px)}}
