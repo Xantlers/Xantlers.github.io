@@ -23,7 +23,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 main{width:min(100vw - 24px,960px);min-height:calc(100% - 66px);margin:auto;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center}
 header{display:flex;align-items:center;gap:8px}
 header div{flex:1}
-h1{font-size:26px;line-height:1.05;margin:0}
+h1{font-size:26px;line-height:1.05;margin:0;white-space:nowrap}
+h1 small{font-size:.5em;font-weight:500;color:#c9c9c9}
+@media(max-width:459px){h1 small{display:block}}
 #news{margin:2px 0 0;font-size:15px;line-height:18px;height:18px;font-weight:500;color:#c9c9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);min-height:46px;padding:0 14px;white-space:nowrap}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -156,7 +158,7 @@ h1{font-size:34px}
 </head>
 <body>
 <main>
-<header><div><h1>ZebrArp</h1><p id="news"></p></div><button id="latch" title="On: tap a key to start a note and again to stop it. Off: a note plays while you hold its key.">Latch</button><button id="reset">Reset</button><button id="stop">Stop all</button></header>
+<header><div><h1>ZebrArp <small>(alpha)</small></h1><p id="news"></p></div><button id="latch" title="On: tap a key to start a note and again to stop it. Off: a note plays while you hold its key.">Latch</button><button id="reset">Reset</button><button id="stop">Stop all</button></header>
 <div id="cabinet">
 <div id="face"><div id="tabs" role="tablist" aria-label="Parts of the panel"></div><div id="panel"></div></div>
 <div id="bed"><div id="keys" role="group" aria-label="Keyboard"></div></div>
