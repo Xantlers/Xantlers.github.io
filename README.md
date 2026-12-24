@@ -4,6 +4,6 @@ The home page for Tooth.Horse. Tools and Games open on the page to show their ap
 
 To add an app, copy one of the `<a>` lines near the bottom of `index.html` into Tools or Games, then change its link, picture, name and description. Pictures are 800 by 600.
 
-The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, and the hold'em game, `holdem/index.html`, work the same way.
+The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, the hold'em game, `holdem/index.html`, and the chess game, `chess/index.html`, work the same way.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.
