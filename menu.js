@@ -1,0 +1,107 @@
+// The three line menu beside the page title. A page gets it with <burger-menu></burger-menu> and this script.
+// Every app is listed here once. Search, the Tools page and the Games page all read this list.
+// To add an app, copy a line and change it. "words" are extra words that search finds it by.
+const apps = [
+  {group: "Tools", name: "TABulator", href: "/TabTool/", picture: "/tabulator.webp", about: "A basic set of calculators for Test and Balance field work", words: "hvac air balancing calculator"},
+  {group: "Tools", name: "Moonrise", href: "/Moonrise/", picture: "/phase.webp", about: "A clean and simple moon phase and solar system info tool", words: "planets sun astronomy"},
+  {group: "Tools", name: "ZebrArp", href: "/zebrarp/", picture: "/zebrarp.webp", about: "An analogue style drone synth with an arpeggiator and chorus", words: "music sound synthesizer plug-in plugin mac", plugin: "/zebrarp/ZebrArp-mac.zip"},
+  {group: "Games", name: "Sudoku", href: "/sudoku/", picture: "/sudoku.webp", about: "A light sudoku with notes, three levels and no timer", words: "numbers puzzle"},
+  {group: "Games", name: "Blackjack", href: "/blackjack/", picture: "/blackjack.webp", about: "A simple blackjack played for points, with a coach mode", words: "cards 21"},
+  {group: "Games", name: "Hold'em", href: "/holdem/", picture: "/holdem.webp", about: "A simple hold'em against the dealer, with a coach mode", words: "cards texas poker"},
+  {group: "Games", name: "Chess", href: "/chess/", picture: "/chess.webp", about: "A simple chess against the computer, with three levels", words: "board"},
+];
+const pages = [
+  {name: "Tools", href: "/tools/"},
+  {name: "Games", href: "/games/"},
+  {name: "About", href: "/about/"},
+  {name: "Feedback", href: "/feedback/", words: "comment contact message"},
+];
+
+// Fills a page's <nav class="tiles" data-group="Tools"> with that group's apps.
+for (const nav of document.querySelectorAll(".tiles[data-group]")) {
+  for (const app of apps.filter(app => app.group === nav.dataset.group)) {
+    const inside = `<img src="${app.picture}" width="800" height="600" alt=""><span>${app.name}</span><small>${app.about}</small>`;
+    nav.insertAdjacentHTML("beforeend", app.plugin
+      ? `<article class="two">${inside}<p><a href="${app.href}" aria-label="${app.name} on the web">Web</a><a href="${app.plugin}" download title="Downloads the plug-in for Mac" aria-label="Download the ${app.name} plug-in for Mac">Plug-in</a></p></article>`
+      : `<a href="${app.href}">${inside}</a>`);
+  }
+}
+
+// Ignores capitals and punctuation, so "holdem" finds Hold'em.
+const plain = text => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+
+function search(text) {
+  const wanted = plain(text).split(" ").filter(Boolean);
+  if (!wanted.length) return [];
+  const startsName = item => plain(item.name).startsWith(wanted[0]);
+  return [...apps, ...pages]
+    .filter(item => {
+      const words = plain([item.name, item.group, item.about, item.words].join(" ")).split(" ");
+      return wanted.every(want => plain(item.name).includes(want) || words.some(word => word.startsWith(want)));
+    })
+    .sort((a, b) => startsName(b) - startsName(a));
+}
+
+customElements.define("burger-menu", class extends HTMLElement {
+  connectedCallback() {
+    // The shadow root keeps the page's own button and link styles out of the menu.
+    const root = this.attachShadow({mode: "open"});
+    root.innerHTML = `<style>
+:host{position:relative;z-index:10;flex:none;display:block;font:700 22px/1.2 "Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;color:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#burger{display:grid;gap:7px;align-content:center;width:48px;height:48px;margin-left:-6px;padding:0 6px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#burger i{height:4px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+#burger[aria-expanded=true]{color:#3cc46e}
+#burger[aria-expanded=true] i:nth-child(1){transform:translateY(11px) rotate(45deg)}
+#burger[aria-expanded=true] i:nth-child(2){opacity:0}
+#burger[aria-expanded=true] i:nth-child(3){transform:translateY(-11px) rotate(-45deg)}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#panel{position:absolute;top:calc(100% + 8px);left:0;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;padding:12px;border:2px solid #3cc46e;border-radius:12px;background:#000}
+input{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:2px solid #a6a6a6;border-radius:8px;background:#161616;color:#fff;font:inherit;font-size:20px;font-weight:500;appearance:none}
+input::placeholder{color:#c4c4c4;opacity:1}
+a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 12px;border-radius:8px;color:inherit;text-decoration:none}
+a small{color:#c4c4c4;font-size:16px;font-weight:500}
+a[aria-current]{color:#3cc46e}
+a:focus-visible,input:focus-visible{outline-width:3px;outline-offset:-2px}
+p{margin:0;padding:11px 12px;font-weight:500}
+@media (hover:hover){#burger:hover{color:#3cc46e}a:hover{background:#2b2b2b}}
+@media (prefers-reduced-motion:reduce){#burger i{transition:none}}
+</style>
+<button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="panel"><i></i><i></i><i></i></button>
+<div id="panel" hidden>
+<input type="search" placeholder="Search" aria-label="Search the apps and pages" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+<nav aria-label="Menu"></nav>
+<p role="status" hidden></p>
+</div>`;
+    const el = selector => root.querySelector(selector);
+    const burger = el("#burger"), panel = el("#panel"), input = el("input"), list = el("nav"), status = el("p");
+
+    // With nothing typed the list is the menu. Otherwise it is what search found.
+    const draw = () => {
+      const typed = input.value.trim(), items = typed ? search(typed) : pages;
+      list.innerHTML = items.map(item => `<a href="${item.href}"${item.href === location.pathname ? ' aria-current="page"' : ""}>${item.name}${typed ? `<small>${item.group || "Page"}</small>` : ""}</a>`).join("");
+      status.hidden = items.length > 0;
+      status.textContent = items.length ? "" : "Nothing found";
+    };
+    const toggle = open => {
+      if (open) { input.value = ""; draw(); }
+      panel.hidden = !open;
+      burger.setAttribute("aria-expanded", open);
+    };
+
+    burger.addEventListener("click", () => toggle(panel.hidden));
+    input.addEventListener("input", draw);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing && input.value.trim()) list.querySelector("a")?.click();
+    });
+    this.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); toggle(false); burger.focus(); }
+    });
+    // A tap elsewhere, or moving on with the Tab key, closes the menu.
+    document.addEventListener("pointerdown", event => { if (!event.composedPath().includes(this)) toggle(false); });
+    this.addEventListener("focusout", event => { if (event.relatedTarget && event.relatedTarget !== this) toggle(false); });
+    // Coming back with the Back button finds it closed.
+    addEventListener("pageshow", event => { if (event.persisted) toggle(false); });
+  }
+});
