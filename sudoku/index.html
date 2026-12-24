@@ -21,6 +21,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 main{--side:clamp(280px,min(100vw - 24px,100dvh - 292px),600px);width:var(--side);min-height:100%;margin:auto;padding:12px 0;display:grid;gap:12px;align-content:center}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:26px;line-height:1.05;margin:0}
+#new,#level{white-space:nowrap}
 #level{margin:2px 0 0;font-size:15px;font-weight:500;color:#c9c9c9}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);min-height:46px;padding:0 14px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -29,9 +30,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #board .mine{color:var(--fill)}
 #board .line{background:var(--line)}
 #board .same{background:var(--same)}
-#board .clash{background:#efb1ab}
 #board .on{background:#fff;box-shadow:inset 0 0 0 3px var(--fill)}
-#board .on.clash{background:#f8d3cf}
+#board .wrong{background:#f7c9c5;color:#b8101a}
+#board .wrong.on{box-shadow:inset 0 0 0 3px #b8101a}
+#board .nudge{z-index:2;animation:nudge .4s}
+@keyframes nudge{20%,60%{transform:translateX(-9%)}40%,80%{transform:translateX(9%)}}
 #board button:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--fill)}
 /* Finished rows, columns and boxes: each square shows its own piece of one board-wide zebra pattern. */
 #board .zebra::before,#board .zebra::after,#board .pop::before,#board .pop::after{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--o)}
@@ -69,7 +72,7 @@ dialog span{font-weight:500;font-size:15px;color:#c9c9c9}
 @media(min-width:700px){
 main{--side:clamp(280px,min(100vw - 312px,100dvh - 40px),640px);width:auto;grid-template-columns:var(--side) 240px;grid-template-rows:auto auto;gap:20px 24px;justify-content:center;padding:20px 0}
 #board{grid-row:1/3}header{align-self:end;flex-direction:column;align-items:stretch}#pad{align-self:start}#pad button{height:58px}h1{font-size:34px}}
-@media(prefers-reduced-motion:reduce){#board .pop,#board .pop::before,#board .pop::after,#board .ripple::before,#board .ripple::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#board .nudge,#board .pop,#board .pop::before,#board .pop::after,#board .ripple::before,#board .ripple::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -119,9 +122,8 @@ const Sudoku = (() => {
     }
   }
 
-  const clashes = b => all.filter(i => b[i] && PEERS[i].some(p => b[p] === b[i]));
   const complete = (b, unit) => new Set(unit.map(i => b[i]).filter(Boolean)).size === 9;
-  return {LEVELS, UNITS, PEERS, row, col, solve, make, clashes, complete, solved: b => UNITS.every(u => complete(b, u))};
+  return {LEVELS, UNITS, PEERS, row, col, solve, make, complete, solved: b => UNITS.every(u => complete(b, u))};
 })();
 </script>
 <script>
@@ -133,7 +135,10 @@ const $ = id => document.getElementById(id), KEY = "zebra-sudoku", DIGITS = [1, 
 let game, answer, writing = false, wantStrikes = false;
 try { wantStrikes = localStorage.getItem(KEY + "-strikes") === "on"; } catch {}
 const solution = given => { const b = [...given]; Sudoku.solve(b, 1); return b; };
-const isWrong = i => game.strikes !== null && game.board[i] && game.board[i] !== answer[i];
+const isWrong = i => game.board[i] > 0 && game.board[i] !== answer[i];
+// The square holding a wrong number, or -1. Nothing else can go in until it's removed.
+const wrongAt = () => isWrong(game.at) ? game.at : cells.findIndex((_, i) => isWrong(i));
+const finished = unit => unit.every(i => game.board[i] === answer[i]);
 
 function start(level) {
   const given = Sudoku.make(level);
@@ -147,13 +152,13 @@ const valid = g => g && g.level in Sudoku.LEVELS && [g.given, g.board, g.notes].
 function change(edits) {
   edits = edits.filter(([i, n, notes]) => game.board[i] !== n || game.notes[i] !== notes);
   if (!edits.length) return;
-  const before = Sudoku.UNITS.map(u => Sudoku.complete(game.board, u));
+  const before = Sudoku.UNITS.map(finished);
   game.undo.push(edits.map(([i]) => [i, game.board[i], game.notes[i]]));
   for (const [i, n, notes] of edits) { game.board[i] = n; game.notes[i] = notes; }
   draw();
   const at = game.at;
   if (Sudoku.solved(game.board)) { ripple(cells.keys(), at); setTimeout(() => { if (Sudoku.solved(game.board)) openMenu(true); }, 1700); return; }
-  Sudoku.UNITS.forEach((u, k) => { if (!before[k] && Sudoku.complete(game.board, u)) ripple(u, at); });
+  Sudoku.UNITS.forEach((u, k) => { if (!before[k] && finished(u)) ripple(u, at); });
 }
 // A finished row, column or box fills with green zebra stripes, spreading out from the last square.
 function ripple(unit, from) {
@@ -165,18 +170,27 @@ function play(c, name) { c.classList.remove(name); void c.offsetWidth; c.classLi
 function press(n, asNote = writing) {
   const i = game.at, {board, notes} = game;
   if (game.given[i] || game.strikes >= 3) return;
+  const wrong = wrongAt();
+  if (wrong >= 0) return i === wrong && board[i] === n && !asNote ? removeWrong(i) : play(cells[wrong], "nudge");
   if (asNote) { if (!board[i]) change([[i, 0, notes[i] ^ 1 << n]]); return; }
   if (board[i] === n) return change([[i, 0, notes[i]]]);
-  if (game.strikes !== null && n !== answer[i]) {
-    game.strikes++; change([[i, n, 0]]);
+  if (n !== answer[i]) {
+    if (game.strikes !== null) game.strikes++;
+    change([[i, n, 0]]);
     if (game.strikes >= 3) setTimeout(threeStrikes, 600);
     return;
   }
   // Placing a number also clears that note from its row, column and box.
   change([[i, n, 0], ...Sudoku.PEERS[i].map(p => [p, board[p], notes[p] & ~(1 << n)])]);
-  if (n === answer[i]) play(cells[i], "pop");
+  play(cells[i], "pop");
 }
-const erase = () => { if (!game.given[game.at]) change([[game.at, 0, 0]]); };
+// Taking back the wrong move, so that its notes return and Undo can't bring the wrong number back.
+function removeWrong(i) { if (game.undo.at(-1)?.[0][0] === i) undo(); else { game.at = i; change([[i, 0, 0]]); } }
+function erase() {
+  const wrong = wrongAt();
+  if (game.strikes >= 3) return;
+  if (wrong >= 0) removeWrong(wrong); else if (!game.given[game.at]) change([[game.at, 0, 0]]);
+}
 function undo() {
   if (game.strikes >= 3) return;
   const step = game.undo.pop(); if (!step) return;
@@ -205,24 +219,24 @@ $("levels").innerHTML = `<button id="strikes" role="switch">Three strikes</butto
   + `<button id="restart" class="plain">Restart this puzzle</button><button id="close" class="plain">Keep playing</button>`;
 
 function draw() {
-  const {given, board, notes, at, strikes} = game, clash = new Set([...Sudoku.clashes(board), ...[...board.keys()].filter(isWrong)]), done = Sudoku.solved(board),
-    finished = new Set(Sudoku.UNITS.filter(u => Sudoku.complete(board, u)).flat());
+  const {given, board, notes, at, strikes} = game, blocked = wrongAt() >= 0, done = Sudoku.solved(board),
+    green = new Set(Sudoku.UNITS.filter(finished).flat());
   cells.forEach((c, i) => {
     const n = board[i], marks = DIGITS.filter(d => notes[i] >> d & 1);
     c.innerHTML = n || (marks.length ? `<i>${DIGITS.map(d => `<b>${marks.includes(d) ? d : ""}</b>`).join("")}</i>` : "");
-    for (const [name, on] of Object.entries({mine: !given[i], on: i === at, clash: clash.has(i), zebra: finished.has(i), same: n && n === board[at] && i !== at,
+    for (const [name, on] of Object.entries({mine: !given[i], on: i === at, wrong: isWrong(i), zebra: green.has(i), same: n && n === board[at] && i !== at,
       line: Sudoku.row(i) === Sudoku.row(at) || Sudoku.col(i) === Sudoku.col(at)})) c.classList.toggle(name, !!on);
     c.tabIndex = i === at ? 0 : -1;
     c.setAttribute("aria-current", i === at);
-    c.setAttribute("aria-label", `Row ${Sudoku.row(i) + 1}, column ${Sudoku.col(i) + 1}, ${n ? n + (given[i] ? ", fixed" : "") + (isWrong(i) ? ", wrong" : clash.has(i) ? ", repeated" : "") : marks.length ? "notes " + marks.join(" ") : "empty"}`);
+    c.setAttribute("aria-label", `Row ${Sudoku.row(i) + 1}, column ${Sudoku.col(i) + 1}, ${n ? n + (given[i] ? ", fixed" : "") + (isWrong(i) ? ", wrong" : "") : marks.length ? "notes " + marks.join(" ") : "empty"}`);
   });
-  const locked = !!given[at] || writing && !!board[at];
-  for (const n of DIGITS) { const k = $("n" + n); k.disabled = locked; k.classList.toggle("full", !writing && board.filter(x => x === n).length > 8); }
+  const locked = !blocked && (!!given[at] || writing && !!board[at]);
+  for (const n of DIGITS) { const k = $("n" + n); k.disabled = locked; k.setAttribute("aria-disabled", blocked); k.classList.toggle("full", blocked || !writing && board.filter(x => x === n).length > 8); }
   $("pad").classList.toggle("notes", writing);
   $("notes").setAttribute("aria-pressed", writing);
   $("undo").disabled = !game.undo.length;
-  $("erase").disabled = !!given[at] || !board[at] && !notes[at];
-  $("level").innerHTML = (done ? "Solved" : game.level) + (strikes === null ? "" : ` <span class="marks" role="img" aria-label="${strikes} of 3 strikes">${[1, 2, 3].map(n => n <= strikes ? "<b>✕</b>" : "✕").join("")}</span>`);
+  $("erase").disabled = !blocked && (!!given[at] || !board[at] && !notes[at]);
+  $("level").innerHTML = (done ? "Solved" : blocked ? "Erase the red one" : game.level) + (strikes === null ? "" : ` <span class="marks" role="img" aria-label="${strikes} of 3 strikes">${[1, 2, 3].map(n => n <= strikes ? "<b>✕</b>" : "✕").join("")}</span>`);
   $("strikes").setAttribute("aria-checked", wantStrikes);
   $("new").classList.toggle("go", done);
   try { localStorage.setItem(KEY, JSON.stringify(game)); } catch {}
@@ -230,7 +244,7 @@ function draw() {
 function select(i, focus) { game.at = i; draw(); if (focus) cells[i].focus(); }
 
 $("board").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c) select(+c.dataset.i); });
-$("board").addEventListener("animationend", e => e.target.classList.remove(e.animationName === "ripple" ? "ripple" : "pop"));
+$("board").addEventListener("animationend", e => e.target.classList.remove(["ripple", "nudge"].includes(e.animationName) ? e.animationName : "pop"));
 for (const n of DIGITS) $("n" + n).addEventListener("click", () => press(n));
 $("notes").addEventListener("click", toggle);
 $("undo").addEventListener("click", undo);
