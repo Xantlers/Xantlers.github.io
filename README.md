@@ -1,9 +1,9 @@
 # Tooth.Horse
 
-The home page for Tooth.Horse, with a button for each app.
+The home page for Tooth.Horse. Tools and Games open on the page to show their apps, and Feedback has its own button.
 
-To add an app, copy one of the `<a>` lines near the bottom of `index.html`, then change its link, picture, name and description. Pictures are 800 by 600.
+To add an app, copy one of the `<a>` lines near the bottom of `index.html` into Tools or Games, then change its link, picture, name and description. Pictures are 800 by 600.
 
-The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, works the same way.
+The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, and the hold'em game, `holdem/index.html`, work the same way.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zebra hold'em</title>
+<meta name="description" content="A simple Texas hold'em game against the dealer, played for points, with a coach mode that shows a good move for each hand.">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hold'em">
+<style>
+:root{color-scheme:dark;--ground:#0b0b0c;--fill:#07682c;--grn:#3cc46e;--key:#1b1b1d;
+--zebra:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='480' viewBox='0 0 720 480' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M-13-8Q-13-12-8-13Q-3-13 2-13Q7-12-3-4Q-12 5-13 1Q-13-3-13-8zM24-3Q30-12 34-13Q39-14 45-13Q51-12 45-3Q39 6 23 26Q7 45-3 61Q-12 77-13 67Q-14 57-13 48Q-12 40 3 23Q18 5 24-3zM72-3Q76-12 80-13Q84-14 88-13Q93-13 94-13Q96-12 94-9Q93-6 83 12Q72 30 56 50Q39 71 30 83Q22 96 14 111Q7 126-3 150Q-12 175-13 165Q-14 156-13 142Q-13 129-8 116Q-3 104 3 92Q9 81 15 72Q21 63 41 40Q61 18 65 12Q68 6 72-3zM116-2Q120-12 124-13Q129-14 135-13Q140-12 136-2Q133 9 128 19Q123 29 117 40Q111 50 105 58Q99 67 94 71Q90 76 80 83Q69 91 65 97Q61 102 54 117Q46 132 37 159Q28 186 23 198Q18 210 11 220Q4 231-4 239Q-12 246-13 240Q-14 234-13 227Q-12 220-3 203Q6 186 24 144Q42 103 49 92Q57 81 71 64Q86 48 93 39Q100 30 106 20Q112 9 116-2zM159 1Q163-12 168-13Q174-14 179-13Q184-12 181-2Q179 9 175 20Q171 30 161 47Q150 64 145 76Q140 87 136 105Q132 123 129 146Q126 168 124 171Q123 174 120 177Q116 180 115 183Q113 186 108 209Q102 232 94 256Q85 279 79 309Q72 339 70 342Q69 345 68 345Q66 345 64 342Q61 339 60 334Q59 330 59 322Q59 315 61 302Q63 288 60 280Q58 273 58 272Q58 270 70 248Q81 225 93 195Q105 165 111 136Q116 108 117 93Q118 78 123 69Q127 60 141 38Q154 15 159 1zM203 1Q206-12 211-13Q216-14 221-13Q226-12 224-2Q223 9 222 40Q221 72 219 80Q218 87 214 99Q211 111 210 120Q209 129 210 140Q211 150 218 183Q226 216 226 222Q226 228 225 237Q224 246 222 256Q219 267 214 274Q210 281 206 285Q201 288 199 288Q197 288 195 286Q193 285 193 282Q193 279 198 267Q203 255 204 244Q205 234 204 224Q204 213 198 188Q192 162 191 152Q190 141 191 130Q192 120 197 99Q201 78 202 70Q203 63 202 59Q201 55 200 53Q198 51 196 51Q195 51 194 53Q192 55 184 77Q176 99 173 116Q171 132 171 144Q172 156 177 177Q182 198 183 208Q185 219 184 230Q184 240 180 256Q176 273 177 282Q178 291 169 305Q159 320 153 331Q147 342 142 356Q137 369 137 376Q136 384 139 387Q141 390 142 390Q144 390 146 388Q149 387 158 365Q168 344 176 332Q183 319 188 314Q192 309 196 305Q201 302 213 297Q225 293 230 288Q234 284 237 278Q240 273 242 264Q244 255 246 242Q247 228 238 184Q229 141 229 130Q229 120 230 116Q231 112 232 109Q234 107 236 106Q237 105 239 106Q241 108 246 130Q251 153 263 189Q274 225 277 230Q279 235 285 243Q291 251 293 254Q295 258 296 264Q297 270 297 278Q297 285 294 292Q292 300 288 305Q285 310 262 329Q239 348 234 355Q228 361 223 370Q217 378 212 388Q207 399 202 411Q197 423 188 456Q179 489 173 490Q168 491 162 490Q157 489 165 454Q174 420 178 411Q182 402 192 385Q201 368 207 359Q213 350 218 344Q222 339 230 333Q237 327 250 318Q264 309 269 302Q275 294 277 285Q280 276 279 267Q279 258 277 254Q275 249 273 248Q270 246 268 247Q267 247 266 250Q264 252 261 264Q258 276 255 282Q252 288 248 293Q243 298 232 305Q222 311 216 316Q210 321 204 328Q198 335 192 343Q186 352 171 379Q156 405 150 429Q145 453 139 471Q133 489 129 490Q126 490 122 490Q117 490 115 490Q112 489 115 483Q117 477 119 470Q121 462 125 444Q128 426 130 414Q132 402 131 396Q131 390 128 380Q125 369 125 360Q126 351 129 338Q133 324 141 304Q150 285 155 268Q161 252 163 242Q166 231 165 218Q164 204 159 188Q154 171 152 164Q151 156 151 147Q151 138 153 124Q154 111 158 98Q161 84 166 72Q171 59 176 53Q180 46 186 43Q191 39 193 36Q195 33 198 24Q201 14 203 1zM247 9Q248-12 253-13Q258-14 262-13Q265-12 266-2Q266 9 269 20Q272 30 282 44Q291 57 300 75Q309 94 315 108Q322 123 334 156Q346 189 352 202Q359 216 368 232Q377 249 390 267Q402 285 405 292Q409 300 409 304Q410 309 408 333Q405 357 403 371Q400 384 395 404Q390 423 389 434Q388 444 390 456Q391 468 396 478Q401 489 394 490Q387 491 381 490Q376 489 374 482Q372 474 371 462Q369 450 369 438Q369 426 370 418Q370 411 377 388Q384 366 386 351Q389 336 390 324Q391 312 390 306Q389 300 385 292Q381 285 373 277Q364 270 356 254Q348 237 336 211Q324 185 308 139Q292 93 283 73Q273 54 272 52Q270 50 267 48Q264 46 262 47Q260 48 259 52Q258 57 261 72Q263 87 271 102Q279 117 292 156Q306 195 319 223Q332 252 335 260Q337 267 337 273Q337 279 334 294Q332 309 331 314Q329 318 327 323Q324 327 321 331Q318 334 309 340Q300 346 287 358Q274 369 267 377Q261 385 255 395Q248 405 244 414Q240 423 235 435Q231 447 228 458Q226 468 224 478Q223 489 218 490Q213 491 208 490Q202 489 207 462Q212 435 216 426Q219 417 223 408Q228 399 236 388Q243 377 249 370Q255 363 263 357Q270 351 284 342Q298 333 301 330Q305 327 309 320Q313 312 315 302Q317 291 317 284Q317 276 316 270Q314 264 312 257Q309 250 301 235Q293 219 289 208Q284 198 277 172Q270 147 265 126Q261 105 259 102Q258 99 253 94Q248 90 246 87Q245 84 244 70Q243 57 244 44Q246 30 247 9zM290-3Q289-12 293-13Q297-13 301-13Q305-12 308 0Q310 12 333 57Q355 102 371 142Q386 183 391 192Q396 201 412 226Q428 252 435 262Q442 273 450 282Q457 291 469 303Q480 315 490 323Q501 330 506 335Q510 339 523 355Q536 372 550 418Q564 465 567 477Q570 489 566 490Q561 491 557 490Q553 489 541 444Q529 399 525 393Q522 387 520 386Q519 385 516 384Q513 383 512 383Q511 384 511 386Q511 387 514 411Q517 435 524 462Q532 489 527 490Q522 491 517 490Q513 489 508 472Q503 456 500 436Q498 417 498 405Q499 393 500 389Q501 386 504 383Q506 381 507 378Q507 375 504 366Q501 357 497 350Q493 342 489 338Q486 334 483 333Q480 332 478 334Q477 335 477 337Q477 339 479 351Q482 363 482 369Q483 375 480 396Q478 417 478 429Q477 441 479 452Q482 462 487 476Q492 489 486 490Q480 491 475 490Q469 489 465 478Q461 468 459 456Q457 444 457 429Q457 414 459 388Q462 363 462 348Q462 333 461 328Q460 324 457 318Q453 312 444 302Q435 293 429 284Q423 276 406 251Q390 226 381 211Q372 195 364 178Q357 162 343 123Q328 84 311 53Q294 22 292 14Q290 6 290-3zM331-3Q330-12 334-13Q339-14 343-13Q347-12 349-4Q351 3 359 18Q367 33 382 66Q397 99 402 116Q408 132 414 154Q420 176 423 182Q426 188 428 189Q429 190 430 190Q432 190 433 188Q434 186 434 180Q434 174 432 159Q429 144 425 128Q421 111 412 86Q404 60 392 42Q381 24 377 10Q372-5 372-8Q371-12 372-12Q372-12 376-13Q381-14 386-13Q391-12 394-4Q398 3 409 22Q420 42 422 54Q425 66 431 81Q437 96 441 108Q445 120 449 140Q453 159 454 182Q454 204 459 216Q463 228 471 241Q480 254 492 267Q504 280 531 304Q558 329 583 347Q608 366 625 382Q642 399 647 405Q653 411 655 415Q657 418 659 424Q661 429 662 438Q663 447 662 456Q660 465 655 477Q650 489 644 490Q639 491 632 490Q625 489 627 482Q629 474 629 470Q629 465 625 461Q621 457 619 452Q617 447 616 438Q616 429 617 426Q618 423 620 423Q621 423 624 429Q628 435 630 446Q632 456 632 457Q633 458 634 458Q636 457 638 456Q639 455 641 451Q643 447 644 441Q644 435 643 430Q642 425 640 421Q637 417 635 415Q633 413 626 409Q618 405 602 388Q585 372 568 361Q552 350 519 318Q486 286 478 278Q471 270 464 260Q456 251 441 226Q426 201 420 197Q414 192 410 187Q405 181 400 170Q395 159 382 120Q368 81 352 49Q336 18 334 12Q332 6 331-3zM418 0Q414-12 420-13Q426-14 432-13Q438-12 447 6Q457 24 458 28Q459 33 459 40Q458 48 468 70Q477 93 482 109Q486 126 489 140Q491 153 493 172Q495 192 497 201Q498 210 503 221Q507 232 508 234Q510 236 513 238Q516 240 518 240Q519 240 521 237Q522 234 519 216Q516 198 516 176Q515 153 512 142Q508 132 503 112Q499 93 495 76Q490 60 485 46Q480 33 471 10Q461-12 467-13Q474-14 479-13Q484-12 488 0Q493 12 497 30Q502 48 511 72Q519 96 523 117Q526 138 528 141Q530 144 534 146Q538 147 538 148Q538 150 536 170Q534 189 536 216Q537 243 539 248Q540 252 544 258Q548 264 553 269Q558 274 603 310Q648 345 658 355Q669 365 676 373Q683 381 689 390Q695 399 697 406Q700 414 701 423Q702 432 701 447Q699 462 701 465Q702 468 705 467Q708 466 710 464Q711 462 715 453Q720 444 722 434Q723 423 723 416Q722 408 721 404Q720 399 714 389Q708 379 698 368Q688 357 662 334Q636 311 624 302Q612 293 606 286Q600 279 599 274Q598 270 597 237Q596 204 597 196Q598 189 600 182Q602 174 614 140Q626 105 650 57Q674 9 676 4Q677 0 678-6Q678-12 683-13Q687-13 694-13Q702-12 711-13Q720-13 723-13Q727-12 713 1Q699 13 694 20Q689 27 684 34Q680 42 649 111Q617 180 614 188Q612 195 611 201Q610 207 613 234Q616 261 618 267Q619 273 622 277Q624 282 626 284Q627 285 630 287Q633 289 634 288Q636 288 637 287Q638 285 637 272Q636 258 636 250Q637 243 638 237Q639 231 641 230Q642 229 645 230Q648 232 650 236Q652 240 653 262Q654 285 655 290Q656 294 657 297Q659 300 662 304Q666 308 676 315Q687 323 702 340Q718 357 723 365Q729 373 730 380Q731 387 730 424Q730 462 728 465Q726 469 715 479Q703 489 695 490Q687 491 681 490Q674 489 676 483Q678 477 680 453Q682 429 680 420Q678 411 672 402Q666 393 655 383Q645 372 595 330Q546 288 531 273Q516 257 506 248Q495 239 490 233Q486 227 483 220Q480 213 478 207Q476 201 472 170Q468 138 464 120Q460 102 453 81Q447 60 445 52Q444 45 442 40Q440 36 431 24Q422 12 418 0zM517 20Q506-12 511-13Q516-14 521-13Q526-12 542 39Q559 90 561 99Q562 108 561 116Q560 123 558 129Q555 134 550 138Q546 141 544 141Q543 140 542 122Q542 105 538 88Q535 72 532 62Q529 51 517 20zM551 1Q547-12 551-13Q555-14 560-13Q565-12 570 4Q574 21 576 24Q579 27 582 28Q585 28 586 28Q587 27 587 24Q587 21 586 4Q585-12 589-13Q594-14 600-13Q605-12 606-6Q606 0 605 7Q603 15 600 20Q597 24 593 27Q588 30 588 32Q588 33 589 44Q589 54 590 61Q591 69 592 72Q594 76 596 77Q597 78 598 79Q600 79 602 78Q603 77 604 75Q605 72 608 60Q611 48 618 28Q625 9 627-2Q629-12 639-13Q648-14 654-13Q659-12 647 14Q635 39 628 59Q621 78 615 87Q608 96 603 111Q599 126 588 152Q576 177 575 184Q573 192 573 200Q573 207 574 222Q576 237 578 248Q581 258 581 261Q581 264 580 265Q579 266 578 266Q576 266 573 264Q570 262 567 259Q564 255 563 251Q561 247 559 239Q557 231 557 218Q557 204 557 195Q558 186 559 178Q561 170 570 146Q580 123 581 116Q582 108 581 102Q581 96 575 69Q568 42 562 28Q555 14 551 1zM719 27Q727 18 728 17Q729 16 730 18Q730 21 730 32Q729 42 717 63Q704 84 684 130Q663 175 651 196Q639 217 638 216Q636 215 635 213Q634 210 635 202Q636 195 653 150Q671 105 678 92Q684 78 690 68Q696 57 704 47Q711 36 719 27zM723 93Q729 81 730 90Q731 99 730 110Q729 120 718 150Q706 180 701 190Q696 200 690 208Q684 217 680 222Q675 227 672 228Q669 229 668 229Q666 229 665 227Q663 225 665 220Q666 216 674 200Q683 183 700 144Q717 105 723 93zM87 96Q89 93 91 92Q93 91 95 92Q97 93 97 99Q96 105 83 150Q70 195 64 210Q59 225 54 234Q50 243 44 250Q39 257 36 259Q33 262 26 264Q18 267 15 269Q12 271 9 280Q7 288 6 296Q6 303 7 309Q7 315 11 324Q15 333 16 334Q18 334 20 333Q21 332 22 328Q24 324 25 310Q25 297 28 288Q30 280 32 277Q33 275 36 274Q39 272 42 273Q45 273 46 275Q48 276 45 290Q42 303 41 318Q40 333 42 339Q43 345 51 362Q58 378 60 386Q61 393 63 402Q64 411 64 418Q63 426 62 434Q61 441 59 448Q57 455 54 461Q51 468 44 479Q37 489 33 490Q30 490 24 490Q18 490 16 490Q15 489 22 478Q30 468 35 456Q40 444 43 432Q46 420 46 411Q46 402 43 392Q40 381 29 362Q18 344 16 342Q15 340 10 338Q6 337 3 335Q0 333-4 327Q-9 321-10 315Q-12 309-11 296Q-10 282-8 276Q-6 270-4 268Q-3 265 4 259Q12 253 16 248Q21 244 30 229Q39 215 50 188Q62 162 70 137Q78 113 81 106Q84 99 87 96zM723 194Q728 183 728 182Q729 180 729 182Q730 183 730 189Q731 195 731 206Q731 216 730 220Q729 225 723 232Q717 239 708 246Q699 252 697 255Q695 258 693 266Q691 273 691 288Q691 303 690 306Q688 309 686 309Q684 310 681 306Q678 302 676 295Q674 288 674 279Q674 270 675 264Q676 258 679 254Q681 250 687 245Q693 240 700 231Q706 222 712 213Q718 204 723 194zM133 189Q134 186 136 186Q138 186 140 187Q141 189 142 192Q144 195 145 201Q146 207 146 214Q146 222 140 249Q134 276 125 297Q115 318 109 338Q104 357 103 366Q103 375 105 396Q106 417 105 430Q103 444 100 456Q96 467 91 478Q85 489 82 490Q78 490 74 490Q69 490 68 489Q67 489 72 477Q77 465 80 452Q84 438 86 428Q87 417 88 410Q88 402 86 387Q85 372 85 366Q85 360 93 324Q101 288 104 280Q106 273 115 252Q124 231 127 222Q129 213 130 202Q131 192 133 189zM721 262Q726 258 727 257Q729 256 729 260Q730 264 728 282Q726 300 726 304Q726 309 728 316Q729 324 729 331Q729 338 724 335Q720 333 717 330Q715 327 712 322Q710 318 709 314Q708 309 709 297Q710 285 711 279Q713 273 715 269Q717 265 721 262zM351 327Q356 285 358 284Q360 282 362 282Q363 283 366 287Q368 291 370 296Q371 300 371 309Q371 318 364 350Q357 381 352 394Q347 408 346 412Q345 417 346 440Q346 462 347 470Q349 477 351 483Q354 489 347 490Q339 490 336 490Q333 489 332 486Q332 483 330 471Q329 459 329 442Q328 426 326 423Q324 421 321 419Q318 417 319 414Q320 411 330 396Q340 381 343 375Q346 369 351 327zM427 320Q428 318 430 318Q432 318 435 321Q438 324 440 329Q442 333 442 338Q443 342 443 360Q443 378 439 400Q435 423 434 434Q433 444 434 450Q435 456 436 462Q438 468 443 478Q449 489 445 490Q441 491 431 490Q421 489 418 480Q415 471 413 462Q412 453 413 436Q413 420 418 392Q423 363 425 342Q426 321 427 320zM-13 354Q-13 348-12 347Q-12 346-6 353Q0 360 7 370Q13 381 17 390Q20 399 21 411Q23 423 21 434Q20 444 17 452Q13 459 10 464Q6 469-3 477Q-12 485-13 481Q-13 477-13 471Q-12 466-9 461Q-6 457-4 452Q-1 447 1 438Q3 429 3 424Q3 420 2 411Q1 402-2 396Q-5 390-8 385Q-12 379-13 377Q-13 375-13 368Q-14 360-13 354zM306 370Q312 366 316 365Q321 363 322 365Q323 366 322 369Q321 372 302 397Q282 422 276 433Q270 444 268 456Q265 468 266 478Q266 489 260 490Q255 491 251 490Q247 489 249 468Q251 447 256 434Q261 420 266 413Q271 405 278 397Q285 388 292 381Q300 374 306 370zM559 384Q559 381 560 380Q561 379 562 379Q564 379 567 381Q570 383 574 388Q579 393 583 401Q587 408 592 426Q597 444 601 456Q605 468 606 476Q606 483 605 486Q605 489 604 489Q603 490 598 490Q594 491 590 490Q587 489 586 477Q584 465 581 447Q577 429 574 420Q571 411 565 399Q560 387 559 384zM301 427Q306 423 307 422Q309 422 311 422Q313 423 310 432Q307 441 306 452Q305 462 305 468Q306 474 307 482Q309 489 306 490Q303 490 298 490Q294 490 292 490Q291 489 290 484Q289 480 289 472Q289 465 290 456Q290 447 292 442Q293 438 295 435Q297 431 301 427z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}html{background:var(--ground)}
+body{margin:0;color:#fff;font:600 17px/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* The same zebra stripes as Zebra sudoku, in grey, fading in from the top. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--ground) 8%,#404044);-webkit-mask:var(--zebra) center bottom;mask:var(--zebra) center bottom}
+main{--side:clamp(280px,min(100vw - 24px,(100dvh - 230px)/1.25),600px);width:var(--side);min-height:100%;margin:auto;padding:12px 0;display:grid;gap:12px;align-content:center}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:26px;line-height:1.05;margin:0}
+#points{margin:2px 0 0;font-size:15px;font-weight:500;color:#c9c9c9;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);min-height:46px;padding:0 14px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{color:#77777c;border-color:#3c3c40;cursor:default}
+.go:not(:disabled){background:var(--grn);border-color:var(--grn);color:#000}
+
+@media(max-width:350px){.half p{font-size:14px!important}.half p b{font-size:16px!important}}
+#tip em{font-style:normal;color:var(--grn)}
+/* Four separate fields: dealer, the shared cards, one line of news, you. They share the outline and radius of the buttons. */
+#board{container-type:inline-size;width:var(--side);height:calc(var(--side)*1.25);display:grid;grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);gap:8px}
+.half,#shared,#news{background:var(--key);border:1.5px solid #6a6a6e;border-radius:10px}
+.half{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);padding:2.4cqw 4cqw 3cqw}
+.half p{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:max(15px,4.2cqw)}
+#shared{overflow:hidden;padding:2.4cqw 4cqw}
+.half p b{white-space:nowrap;font-size:max(17px,5cqw);line-height:1;font-variant-numeric:tabular-nums}
+.half p b::before{content:"\200b"}
+#news{margin:0;justify-self:center;min-width:62%;max-width:100%;text-align:center;font-size:clamp(15px,4.2cqw,24px);padding:2.2cqw 4cqw}
+.half::before,.half::after{content:"";position:absolute;inset:0;z-index:-1;opacity:0}
+.half.zebra::before{--o:.35;opacity:var(--o);background:#2fa85a}
+.half.zebra::after{--o:.28;opacity:var(--o);background:#3cc46e;-webkit-mask:var(--zebra) center/170% auto;mask:var(--zebra) center/170% auto}
+.half.zebra{border-color:var(--grn)}
+.half.ripple::before,.half.ripple::after{animation:ripple .9s ease-out backwards}
+@keyframes ripple{0%{opacity:0;clip-path:circle(0)}40%{opacity:.85;clip-path:circle(75%)}60%{opacity:.85}100%{opacity:var(--o);clip-path:circle(75%)}}
+
+.hand{position:relative;align-self:end;height:24cqw}
+.card{position:absolute;top:0;left:var(--x);width:17cqw;height:24cqw;border-radius:1.6cqw;background:#fff;border:max(1.5px,.45cqw) solid #000;color:#000;transition:left .25s ease-out,filter .25s;animation:deal .3s calc(var(--d)*130ms) ease-out backwards}
+.card.green{color:var(--fill)}
+/* When hands are compared, the cards outside the winning five step back. */
+.card.out{filter:brightness(.5)}
+.card b{position:absolute;left:1.2cqw;top:.9cqw;font-size:6.8cqw;line-height:1;letter-spacing:-.05em}
+.card svg{position:absolute;fill:currentColor}
+.card .small{left:1.2cqw;top:8.2cqw;width:3.9cqw}
+.card .big{right:1.2cqw;bottom:1.2cqw;width:9.2cqw}
+.card.back{background:var(--ground);border-color:#6a6a6e}
+.card.back::before{content:"";position:absolute;inset:0;border-radius:1.2cqw;background:#77777c;-webkit-mask:var(--zebra) 30% 40%/420% auto;mask:var(--zebra) 30% 40%/420% auto}
+.card.flip{animation:flip .3s ease-out}
+@keyframes deal{from{opacity:0;transform:translate(30cqw,-12cqw) rotate(8deg)}}
+@keyframes flip{from{transform:scaleX(0)}}
+
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad button{height:54px;padding:0 4px;font-variant-numeric:tabular-nums}
+.pad .n{font-size:21px}
+#all{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#all svg{flex:none;width:19px;height:19px;fill:none;stroke:#f2c230;stroke-width:5.4}
+#all .nails{stroke:#5a4204;stroke-width:1.7;stroke-linecap:round}
+#all:disabled svg{opacity:.4}
+@media(max-width:375px){#all{padding:0;gap:4px;font-size:15px}#all svg{width:17px;height:17px}}
+.pad .two{grid-column:span 2}.pad .four{grid-column:span 4}
+dialog{width:min(320px,calc(100vw - 32px));padding:20px;border:1.5px solid #6a6a6e;border-radius:16px;background:#141416;color:#fff}
+dialog::backdrop{background:#000b}
+dialog h2{font-size:22px;margin:0 0 14px}
+dialog p{margin:-6px 0 16px;font-weight:500;line-height:1.35;color:#c9c9c9}
+dialog div{display:grid;gap:8px}
+dialog button{min-height:50px}
+#coach{display:flex;align-items:center;justify-content:space-between;background:none}
+#coach::after{content:"";width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px,#fff 10px,#0000 10.5px) #4a4a4f}
+#coach[aria-checked=true]::after{background:radial-gradient(circle at 32px,#fff 10px,#0000 10.5px) #22944d}
+#menu .step{grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;margin-bottom:6px;text-align:center}
+.step button{padding:0;font-size:25px;line-height:1}
+.step output{font-size:21px;font-variant-numeric:tabular-nums}
+.plain{background:none;border-color:transparent}
+@media(min-width:700px){
+main{--side:clamp(280px,min(100vw - 312px,(100dvh - 40px)/1.25),640px);width:auto;grid-template-columns:var(--side) 240px;grid-template-rows:auto auto;gap:20px 24px;justify-content:center;padding:20px 0}
+#board{grid-row:1/3}header{align-self:end;flex-direction:column;align-items:stretch}#pads{align-self:start}h1{font-size:34px}
+.pad{grid-template-columns:repeat(2,minmax(0,1fr))}.pad button{height:58px}.pad .four{grid-column:span 2}#pads{min-height:256px}#play .two{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.card,.card.flip,.half.ripple::before,.half.ripple::after{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Hold'em</h1><p id="points"></p></div><button id="new">New game</button></header>
+<div id="board" role="group" aria-label="Hold'em table">
+<section class="half" id="dealer-half" aria-label="Dealer's hand"><p><span>Dealer</span><b id="dealer-total"></b></p><div class="hand" id="dealer" role="img"></div></section>
+<section id="shared" aria-label="Shared cards"><div class="hand" id="table" role="img"></div></section>
+<p id="news" role="status"></p>
+<section class="half" id="you-half" aria-label="Your hand"><p><span id="tip" role="status"></span><b id="you-total"></b></p><div class="hand" id="you" role="img"></div></section>
+</div>
+<div id="pads">
+<div class="pad" id="ready"><button class="n" id="add10" data-add="10">+10</button><button class="n" id="add25" data-add="25">+25</button><button class="n" id="add50" data-add="50">+50</button><button class="n" id="add100" data-add="100">+100</button><button id="clear">Clear</button><button id="all">All in<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 2C2 10 3.5 19.5 12 19.5S22 10 17.8 2"/><path class="nails" d="M5.3 7.5v0M5.6 13.2v0M9 18.3v0M15 18.3v0M18.4 13.2v0M18.7 7.5v0"/></svg></button><button id="deal" class="go two"></button></div>
+<div class="pad" id="play" hidden><button id="check" class="go two">Check</button><button id="bet" class="two">Bet</button><button id="fold" class="four">Fold</button></div>
+</div>
+</main>
+<dialog id="menu" aria-labelledby="menu-title"><h2 id="menu-title">New game</h2><p id="rules">Make the best five cards from your two and the five you share with the dealer. You can bet as the cards come out. Every bet is the points you chose to play, and the dealer can bet or fold too.</p><div><button id="coach" role="switch" aria-checked="false">Coach mode</button><div class="step" role="group" aria-label="Starting points"><button id="less" aria-label="Fewer starting points">−</button><output id="start"></output><button id="more" aria-label="More starting points">+</button></div><button id="restart" class="go">Start new game</button><button id="close" class="plain">Keep playing</button></div></dialog>
+
+<script>
+// The rules of the game. Nothing here touches the page, so it can move to another app as it is.
+// A card is a number from 0 to 51: the rank is card % 13 (0 is the ace), the suit is card / 13 rounded down.
+// Every round uses one freshly shuffled deck.
+const Holdem = (() => {
+  const START = 300, RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], SUITS = ["spades", "hearts", "clubs", "diamonds"];
+  const HANDS = ["High card", "Pair", "Two pair", "Three of a kind", "Straight", "Flush", "Full house", "Four of a kind", "Straight flush"];
+  const WORDS = {2: "2s", 3: "3s", 4: "4s", 5: "5s", 6: "6s", 7: "7s", 8: "8s", 9: "9s", 10: "10s", 11: "jacks", 12: "queens", 13: "kings", 14: "aces"};
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // The best rank of a straight in a set of ranks (bit 2 to bit 14), or 0. The ace also counts as 1.
+  function straight(bits) {
+    if (bits & 1 << 14) bits |= 2;
+    for (let top = 14; top > 4; top--) if ((bits >> top - 4 & 31) === 31) return top;
+    return 0;
+  }
+  // One number for the best five of 2 to 7 cards: the kind of hand first, then the ranks that break ties, 4 bits each.
+  function score(cards) {
+    const counts = new Uint8Array(15), suits = [0, 0, 0, 0], perSuit = [0, 0, 0, 0];
+    let bits = 0;
+    for (const c of cards) {
+      const r = c % 13 ? c % 13 + 1 : 14, s = Math.floor(c / 13);
+      counts[r]++; bits |= 1 << r; suits[s] |= 1 << r; perSuit[s]++;
+    }
+    const pack = (kind, ranks) => { let n = kind; for (let i = 0; i < 5; i++) n = n * 16 + (ranks[i] || 0); return n; };
+    const top = (set, n, ...not) => { const out = []; for (let r = 14; r > 1 && out.length < n; r--) if (set & 1 << r && !not.includes(r)) out.push(r); return out; };
+    const flush = perSuit.findIndex(n => n > 4);
+    if (flush >= 0) { const s = straight(suits[flush]); if (s) return pack(8, [s]); }
+    let four = 0; const threes = [], twos = [];
+    for (let r = 14; r > 1; r--) if (counts[r] === 4) four = four || r; else if (counts[r] === 3) threes.push(r); else if (counts[r] === 2) twos.push(r);
+    if (four) return pack(7, [four, ...top(bits, 1, four)]);
+    if (threes.length && threes.length + twos.length > 1) return pack(6, [threes[0], Math.max(threes[1] || 0, twos[0] || 0)]);
+    if (flush >= 0) return pack(5, top(suits[flush], 5));
+    const s = straight(bits); if (s) return pack(4, [s]);
+    if (threes.length) return pack(3, [threes[0], ...top(bits, 2, threes[0])]);
+    if (twos.length > 1) return pack(2, [twos[0], twos[1], ...top(bits, 1, twos[0], twos[1])]);
+    if (twos.length) return pack(1, [twos[0], ...top(bits, 3, twos[0])]);
+    return pack(0, top(bits, 5));
+  }
+  // The name of a hand, such as "Pair of kings".
+  function name(cards) {
+    const n = score(cards), kind = Math.floor(n / 16 ** 5), rank = Math.floor(n / 16 ** 4) % 16;
+    if (kind === 0) return (rank > 10 ? WORDS[rank].slice(0, -1).replace(/^./, a => a.toUpperCase()) : rank) + " high";
+    return kind === 1 ? "Pair of " + WORDS[rank] : kind === 8 && rank === 14 ? "Royal flush" : HANDS[kind];
+  }
+  // The five cards that make the hand.
+  function bestFive(cards) {
+    const best = score(cards), n = cards.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const five = cards.filter((c, k) => k !== i && k !== j); if (score(five) === best) return five; }
+    return cards;
+  }
+
+  // How often two cards win against two unknown ones, from 0 to 1, by dealing out the rest many times. A tie counts as half.
+  function chance(two, table, times, accept) {
+    const seen = new Set([...two, ...table]), rest = [...Array(52).keys()].filter(c => !seen.has(c)), need = 7 - table.length;
+    let won = 0, n = 0;
+    for (let t = 0; t < times; t++) {
+      for (let i = 0; i < need; i++) { const j = i + Math.floor(Math.random() * (rest.length - i)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+      const other = [rest[0], rest[1]], all = [...table, ...rest.slice(2, need)];
+      if (accept && !accept(other)) continue;
+      const a = score([...two, ...all]), b = score([...other, ...all]);
+      won += a > b ? 1 : a === b ? .5 : 0; n++;
+    }
+    return n ? won / n : .5;
+  }
+
+  // The dealer only looks at its own cards and the table. It bets when it is likely ahead, and now and then as a bluff.
+  const STRONG = .6, BLUFF = .12, WEAK = .34;
+  const dealerBets = (hand, table, times) => chance(hand, table, times) > STRONG || Math.random() < BLUFF;
+  const dealerCalls = g => chance(g.dealer, g.table, 300) > WEAK;
+
+  const create = (points = START) => ({points, stake: 25, bet: 0, inPlay: 0, toCall: 0, deck: [], you: [], dealer: [], table: [], phase: "ready", said: "", result: null});
+  function deal(g, deck = shuffle([...Array(52).keys()])) {
+    if (g.phase !== "ready" || g.stake < 1 || g.stake > g.points) return;
+    g.deck = deck; g.points -= g.stake; g.bet = g.inPlay = g.stake; g.toCall = 0; g.said = ""; g.result = null; g.table = [];
+    g.you = [deck.pop()]; g.dealer = [deck.pop()]; g.you.push(deck.pop()); g.dealer.push(deck.pop());
+    g.phase = g.points ? "play" : "dealer";
+  }
+  // One bet: what you chose to play, or the points you have left if that is less.
+  const betSize = g => Math.min(g.bet, g.points);
+  const canBet = g => g.phase === "play" && !g.toCall && g.points > 0;
+  const pay = (g, n) => { g.points -= n; g.inPlay += n; };
+  function end(g, kind, fold) {
+    const won = kind === "win" ? g.inPlay : kind === "tie" ? 0 : -g.inPlay;
+    g.points += g.inPlay + won;
+    g.result = {kind, won, fold: !!fold};
+    g.inPlay = g.toCall = 0; g.phase = "ready"; g.stake = Math.min(g.stake, g.points);
+  }
+  // Check, or call when the dealer has bet.
+  function check(g) {
+    if (g.phase !== "play") return;
+    g.said = "";
+    if (g.toCall) { pay(g, g.toCall); g.toCall = 0; g.phase = "dealer"; }
+    else if (dealerBets(g.dealer, g.table, 300)) g.toCall = betSize(g);
+    else { g.said = "check"; g.phase = "dealer"; }
+  }
+  function bet(g) {
+    if (!canBet(g)) return;
+    const n = betSize(g);
+    if (dealerCalls(g)) { pay(g, n); g.said = "call"; g.phase = "dealer"; }
+    else end(g, "win", true);
+  }
+  const fold = g => { if (g.phase === "play" && g.toCall) end(g, "lose", true); };
+  // One dealer step: puts the next cards on the table, or compares the hands. Returns false when the round is over.
+  // With no points left to bet, the rest of the cards come without stopping.
+  function dealerStep(g) {
+    if (g.table.length < 5) {
+      for (let n = g.table.length ? 1 : 3; n; n--) g.table.push(g.deck.pop());
+      g.said = "";
+      if (g.points) g.phase = "play";
+      return true;
+    }
+    const a = score([...g.you, ...g.table]), b = score([...g.dealer, ...g.table]);
+    end(g, a > b ? "win" : a < b ? "lose" : "tie");
+    return false;
+  }
+  // The coach: your chance to win, and the move that fits it. After a dealer bet it counts only the hands the dealer would bet.
+  const VALUE = .5;
+  function advise(g) {
+    const win = g.toCall ? chance(g.you, g.table, 500, other => dealerBets(other, g.table, 30)) : chance(g.you, g.table, 2000);
+    const move = g.toCall ? win * 2 * (g.inPlay + g.toCall) > g.toCall ? "check" : "fold" : win > VALUE ? "bet" : "check";
+    return {move, win};
+  }
+  return {START, RANKS, SUITS, score, name, bestFive, chance, create, deal, betSize, canBet, check, bet, fold, dealerStep, advise};
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = "zebra-holdem", B = Holdem;
+const STEM = "M10.7 13v9.5h2.6V13z", LOBE = "a5 5 0 1 0 0 10 5 5 0 1 0 0-10z";
+const SHAPES = ["M12 1.5 4.4 9.1A5.374 5.374 0 0 0 12 16.7 5.374 5.374 0 0 0 19.6 9.1z" + STEM, "M12 20.5 4.4 12.9A5.374 5.374 0 0 1 12 5.3 5.374 5.374 0 0 1 19.6 12.9z",
+  `M12 1.5${LOBE}M6.7 9.5${LOBE}M17.3 9.5${LOBE}M10.7 8v14.5h2.6V8z`, "M12 2 20 12 12 22 4 12z"];
+const count = n => `${n.toLocaleString("en")} ${n === 1 ? "point" : "points"}`;
+const name = c => `${B.RANKS[c % 13]} of ${B.SUITS[Math.floor(c / 13)]}`;
+let game, timer, lastPhase, advice = {}, coach = false, startWith = B.START;
+// Starting points move in steps of 50.
+const STEP = 50, MOST = 2000;
+try { const n = +localStorage.getItem(KEY + "-start"); if (n >= STEP && n <= MOST && n % STEP === 0) startWith = n; } catch {}
+try { coach = localStorage.getItem(KEY + "-coach") === "on"; } catch {}
+
+const valid = g => g && ["points", "stake", "bet", "inPlay", "toCall"].every(k => Number.isInteger(g[k]) && g[k] >= 0) && ["ready", "play", "dealer"].includes(g.phase)
+  && [g.deck, g.you, g.dealer, g.table].every(a => Array.isArray(a) && a.every(c => Number.isInteger(c) && c >= 0 && c < 52)) && [0, 3, 4, 5].includes(g.table.length) && (g.phase === "ready" || g.you.length === 2 && g.dealer.length === 2);
+
+// Cards already on the table stay as they are, so only new ones slide in. Cards still to come lie face down.
+function drawHand(el, cards, size, hidden, first, best) {
+  const shown = Array.from({length: size}, (_, i) => hidden || i >= cards.length ? "back" : cards[i]);
+  // Positions are percentages of the hand's width.
+  const w = 18.5, step = Math.min(w + 2, (100 - w) / (size - 1)), left = (100 - w - step * (size - 1)) / 2;
+  shown.forEach((c, i) => {
+    let card = el.children[i];
+    if (!card) { card = document.createElement("div"); card.style.setProperty("--d", first === null ? 0 : size === 2 ? i * 2 + first : first); el.append(card); }
+    card.style.setProperty("--x", left + step * i + "%");
+    card.classList.toggle("out", !!best && !best.includes(c));
+    if (card.dataset.c === String(c)) return;
+    const flip = card.dataset.c === "back";
+    card.dataset.c = c;
+    card.className = "card" + (c === "back" ? " back" : Math.floor(c / 13) % 2 ? " green" : "") + (flip ? " flip" : "") + (best && !best.includes(c) ? " out" : "");
+    const svg = size => `<svg class="${size}" viewBox="0 0 24 24"><path d="${SHAPES[Math.floor(c / 13)]}"/></svg>`;
+    card.innerHTML = c === "back" ? "" : `<b>${B.RANKS[c % 13]}</b>${svg("small")}${svg("big")}`;
+  });
+  el.setAttribute("aria-label", !cards.length ? "No cards yet" : hidden ? "Two face-down cards" : cards.map(name).join(", "));
+}
+function news() {
+  const {phase, result: r, inPlay, toCall, said, points} = game;
+  if (toCall) return `Dealer bets ${toCall.toLocaleString("en")}. Call or fold?`;
+  if (phase !== "ready") return `${said === "call" ? "Dealer calls. " : said === "check" ? "Dealer checks. " : !points ? "All in! " : ""}Playing for ${count(inPlay)}`;
+  if (!r) return "Choose your points";
+  if (r.kind === "win") return `${r.fold ? "Dealer folds. " : ""}You win ${count(r.won)}`;
+  if (r.kind === "tie") return "Tie. You keep your points";
+  return `${r.fold ? "You fold. " : "Dealer wins. "}You lose ${count(-r.won)}`;
+}
+// The coach works by dealing many hands, so its answer is kept until the cards or the bet change.
+function best() {
+  if (!coach || game.phase !== "play") return null;
+  const key = [game.you, game.table, game.toCall, game.inPlay].join("/");
+  if (advice.key !== key) advice = {key, ...B.advise(game)};
+  return advice;
+}
+// The coach's line, such as "Bet, 62% to win".
+function tip() {
+  const a = best();
+  return a ? `<em>${a.move === "check" ? game.toCall ? "Call" : "Check" : a.move === "bet" ? "Bet" : "Fold"}</em>, ${Math.round(a.win * 100)}% to win` : "";
+}
+function draw(fresh) {
+  const {phase, points, stake, you, dealer, table, toCall, result} = game, won = result && result.won > 0;
+  if (fresh) for (const id of ["you", "dealer", "table"]) $(id).replaceChildren();
+  // The dealer's cards turn over only when the hands are compared.
+  const compared = !!result && !result.fold, hidden = !(compared || game.shown);
+  const five = !compared ? null : result.kind === "lose" ? B.bestFive([...dealer, ...table]) : result.kind === "win" ? B.bestFive([...you, ...table]) : null;
+  drawHand($("dealer"), dealer, 2, hidden, fresh ? 1 : null, result?.kind === "lose" ? five : null);
+  drawHand($("table"), table, 5, false, fresh ? 4 : null, five);
+  drawHand($("you"), you, 2, false, fresh ? 0 : null, result?.kind === "win" ? five : null);
+  $("dealer-total").textContent = dealer.length && !hidden ? B.name([...dealer, ...table]) : "";
+  $("you-total").textContent = you.length ? B.name([...you, ...table]) : "";
+  $("points").textContent = count(points);
+  if ($("news").textContent !== news()) $("news").textContent = news();
+  const line = tip(); if ($("tip").innerHTML !== line) $("tip").innerHTML = line;
+  $("coach").setAttribute("aria-checked", coach);
+  $("start").textContent = count(startWith); $("less").disabled = startWith <= STEP; $("more").disabled = startWith >= MOST;
+  // The green button is Check or Call, or the coach's move when the coach is on.
+  const move = best()?.move ?? "check";
+  for (const id of ["check", "bet", "fold"]) $(id).classList.toggle("go", id === move);
+  $("you-half").classList.toggle("zebra", !!won);
+  const ready = phase === "ready";
+  $("ready").hidden = !ready; $("play").hidden = ready;
+  for (const b of document.querySelectorAll("[data-add]")) b.disabled = stake >= points;
+  $("all").disabled = stake >= points; $("clear").disabled = !stake;
+  $("deal").disabled = !stake; $("deal").textContent = stake ? `Play ${stake.toLocaleString("en")}` : "Play";
+  $("deal").setAttribute("aria-label", stake ? `Play for ${count(stake)}` : "Play");
+  $("check").disabled = phase !== "play"; $("check").textContent = toCall ? `Call ${toCall.toLocaleString("en")}` : "Check";
+  $("bet").disabled = !B.canBet(game); $("bet").textContent = !toCall && points && phase !== "ready" ? `Bet ${B.betSize(game).toLocaleString("en")}` : "Bet";
+  $("fold").disabled = !toCall; $("fold").textContent = toCall || !points ? "Fold" : "Fold (free check)";
+  // Keep keyboard players on the main button when the buttons change.
+  if (lastPhase && lastPhase !== phase && !$("menu").open && (document.activeElement === document.body || $("pads").contains(document.activeElement)))
+    $(ready ? "deal" : "check").focus({preventScroll: true});
+  lastPhase = phase;
+  try { localStorage.setItem(KEY, JSON.stringify(game)); } catch {}
+}
+// The next cards come out, or the dealer turns over its cards and the round ends.
+function dealerTurn(wait) {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (game.table.length === 5 && !game.shown) { game.shown = true; draw(); return dealerTurn(900); }
+    if (B.dealerStep(game)) { draw(); if (game.phase === "dealer") dealerTurn(1000); return; }
+    finish();
+  }, wait);
+}
+function finish() {
+  draw();
+  if (game.result.won > 0) { const h = $("you-half"); h.classList.remove("ripple"); void h.offsetWidth; h.classList.add("ripple"); }
+  if (!game.points) timer = setTimeout(outOfPoints, 1800);
+}
+function act(move) {
+  if (game.phase !== "play") return;
+  move(game);
+  if (game.phase === "ready") return finish();
+  draw();
+  if (game.phase === "dealer") dealerTurn(700);
+}
+function deal() {
+  if (game.phase !== "ready" || !game.stake) return;
+  game.shown = false; B.deal(game); draw(true);
+  if (game.phase === "dealer") dealerTurn(1400);
+}
+const setStake = n => { if (game.phase === "ready") { game.stake = Math.min(n, game.points); draw(); } };
+function restart() { clearTimeout(timer); game = B.create(startWith); draw(true); }
+const isOut = () => game.phase === "ready" && !game.points;
+// The same menu opens from the button and when the points run out.
+function openMenu() {
+  $("menu-title").textContent = isOut() ? "Out of points :(" : "New game";
+  $("rules").hidden = $("close").hidden = isOut();
+  if (!$("menu").open) $("menu").showModal();
+}
+function outOfPoints() { if (isOut()) openMenu(); }
+function changeStart(by) {
+  startWith = Math.min(MOST, Math.max(STEP, startWith + by)); draw();
+  try { localStorage.setItem(KEY + "-start", startWith); } catch {}
+}
+
+function toggleCoach() {
+  coach = !coach; draw();
+  try { localStorage.setItem(KEY + "-coach", coach ? "on" : "off"); } catch {}
+}
+$("coach").addEventListener("click", toggleCoach);
+for (const b of document.querySelectorAll("[data-add]")) b.addEventListener("click", () => setStake(game.stake + +b.dataset.add));
+$("clear").addEventListener("click", () => setStake(0));
+$("all").addEventListener("click", () => setStake(game.points));
+$("deal").addEventListener("click", deal);
+$("check").addEventListener("click", () => act(B.check));
+$("bet").addEventListener("click", () => act(B.bet));
+$("fold").addEventListener("click", () => act(B.fold));
+$("new").addEventListener("click", openMenu);
+$("less").addEventListener("click", () => changeStart(-STEP));
+$("more").addEventListener("click", () => changeStart(STEP));
+$("restart").addEventListener("click", () => { restart(); $("menu").close(); });
+$("close").addEventListener("click", () => $("menu").close());
+$("menu").addEventListener("click", e => { if (e.target === $("menu") && !isOut()) $("menu").close(); });
+// Escape can't skip starting again once the points have run out.
+$("menu").addEventListener("cancel", e => { if (isOut()) e.preventDefault(); });
+$("menu").addEventListener("close", outOfPoints);
+addEventListener("keydown", e => {
+  if ($("menu").open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === "c") act(B.check);
+  else if (k === "b") act(B.bet);
+  else if (k === "f") act(B.fold);
+  else if (k === "h") toggleCoach();
+  else if ((k === "enter" || k === " ") && document.activeElement === document.body) deal();
+  else return;
+  e.preventDefault();
+});
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({game}));
+const boot = data => {
+  let saved = data?.game;
+  if (!valid(saved)) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  game = valid(saved) ? saved : B.create();
+  draw(true);
+  if (game.phase === "dealer") dealerTurn(800); else outOfPoints();
+};
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
+</script>
+</body>
+</html>
