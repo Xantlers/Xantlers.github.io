@@ -18,7 +18,7 @@ h1{font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 28px;text-align:le
 /* Always two buttons per row. Change 240px to resize them. */
 nav,.apps div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gap)}
 nav{--gap:clamp(12px,3vw,20px);max-width:calc(480px + var(--gap))}
-a,button{display:grid;align-content:start;width:100%;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .15s}
+a,button,.two{display:grid;align-content:start;width:100%;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .15s}
 a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 img{grid-area:1/1;display:block;width:100%;height:auto;aspect-ratio:4/3}
 span{grid-area:2/1;padding:9px 12px 10px;font-size:20px}
@@ -38,11 +38,22 @@ button[aria-expanded=true] span::after{margin-top:5px;transform:rotate(225deg)}
 /* The inner space leaves room for a button's outline and its lift. */
 .apps div{overflow:hidden;row-gap:var(--gap);margin:0 -8px;padding:0 8px}
 .apps div::before,.apps div::after{content:"";grid-column:1/-1;height:0}
-.apps a{transform:scale(.85);transition:transform .3s ease,border-color .15s}
-.apps.open a{transform:none;border-color:var(--grn)}
-@media (hover:hover){a:hover,button:hover,.apps.open a:hover{transform:translateY(-4px)}.apps.open a:hover{transition-duration:.15s}:is(a,button):hover small{opacity:1;transform:none}}
+.apps div>*{transform:scale(.85);transition:transform .3s ease,border-color .15s}
+.apps.open div>*{transform:none;border-color:var(--grn)}
+@media (hover:hover){a:hover,button:hover,.apps.open div>:hover{transform:translateY(-4px)}.apps.open div>:hover{transition-duration:.15s}:is(a,button,.two):hover small{opacity:1;transform:none}}
 nav>a{grid-area:3/1;margin-top:var(--gap)}
-@media (prefers-reduced-motion:reduce){nav *,nav ::after{transition:none!important}a:hover,button:hover,.apps.open a:hover,small{transform:none}}
+@media (prefers-reduced-motion:reduce){nav *,nav ::after{transition:none!important}a:hover,button:hover,.apps.open div>:hover,small{transform:none}}
+/* An app that comes in two forms has a button for each over its picture. The picture itself opens the first one. */
+.two{position:relative}
+/* The description never stretches the picture, however narrow the tile is. */
+.two small{align-items:start;padding-bottom:58px;height:0;min-height:100%;overflow:hidden}
+.two p{grid-area:1/1;align-self:end;display:flex;gap:8px;margin:0;padding:10px;z-index:1}
+.two p a{flex:1;width:auto;padding:8px 0;overflow:visible;white-space:nowrap;border-color:var(--grn);border-radius:9px;font-size:clamp(16px,4.4vw,18px);text-align:center;transform:none!important}
+.two p a:first-child::before{content:"";position:absolute;inset:0}
+.two p a+a{position:relative}
+.two:focus-within small{opacity:1;transform:none}
+/* Where there is a mouse they appear with the description. On a touch screen they always show. */
+@media (hover:hover){.two p{opacity:0;transition:opacity .18s}.two:is(:hover,:focus-within) p{opacity:1}.two p a:hover{background:var(--grn);color:#000}}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
 .teeth{display:block;width:177px;fill:#fff;mix-blend-mode:difference;position:sticky;top:100vh;margin-top:36px}
 /* The four drawings take turns, a tenth of a second each. */
@@ -63,7 +74,7 @@ nav>a{grid-area:3/1;margin-top:var(--gap)}
 <section class="apps" id="tools-apps" aria-label="Tools"><div>
 <a href="/TabTool/"><img src="tabulator.webp" width="800" height="600" alt=""><span>TABulator</span><small>A basic set of calculators for Test and Balance field work</small></a>
 <a href="/Moonrise/"><img src="phase.webp" width="800" height="600" alt=""><span>Moonrise</span><small>A clean and simple moon phase and solar system info tool</small></a>
-<a href="/zebrarp/"><img src="zebrarp.webp" width="800" height="600" alt=""><span>ZebrArp</span><small>An analogue style drone synth with an arpeggiator and chorus</small></a>
+<article class="two"><img src="zebrarp.webp" width="800" height="600" alt=""><span>ZebrArp</span><small>An analogue style drone synth with an arpeggiator and chorus</small><p><a href="/zebrarp/" aria-label="ZebrArp on the web">Web</a><a href="https://github.com/Xantlers/ZebrArp" aria-label="ZebrArp plug-in for music software">Plug-in</a></p></article>
 </div></section>
 <button type="button" id="games-button" aria-expanded="false" aria-controls="games-apps"><img src="games.webp" width="800" height="600" alt=""><span>Games</span><small>Sudoku, chess, blackjack and hold'em</small></button>
 <section class="apps" id="games-apps" aria-label="Games"><div>
