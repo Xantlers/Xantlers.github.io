@@ -21,6 +21,8 @@ body{margin:0;color:#fff;font:600 17px/1.2 -apple-system,system-ui,"Segoe UI",Ro
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--ground) 8%,#404044);-webkit-mask:var(--zebra) center bottom;mask:var(--zebra) center bottom}
 main{--side:clamp(280px,min(100vw - 24px,100dvh - 230px),600px);width:var(--side);min-height:calc(100% - 66px);margin:auto;padding:12px 0;display:grid;gap:12px;align-content:center}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* The menu from menu.js, left of the title. Its space is kept while it loads. */
+.title{display:flex;align-items:center;gap:10px;min-width:0}burger-menu{flex:none;width:42px;height:48px}
 h1{font-size:26px;line-height:1.05;margin:0}
 #points{margin:2px 0 0;font-size:15px;font-weight:500;color:#c9c9c9;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);min-height:46px;padding:0 14px}
@@ -89,10 +91,11 @@ main{--side:clamp(280px,min(100vw - 312px,100dvh - 106px),640px);width:auto;grid
 .pad{grid-template-columns:repeat(2,minmax(0,1fr))}.pad button{height:58px}.pad .four{grid-column:span 2}#pads{min-height:256px}#play .two{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){.card,.card.flip,.half.ripple::before,.half.ripple::after{animation:none;transition:none}}
 </style>
+<script src="/menu.js" type="module"></script>
 </head>
 <body>
 <main>
-<header><div><h1>Blackjack</h1><p id="points"></p></div><button id="new">New game</button></header>
+<header><div class="title"><burger-menu></burger-menu><div><h1>Blackjack</h1><p id="points"></p></div></div><button id="new">New game</button></header>
 <div id="board" role="group" aria-label="Blackjack table">
 <section class="half" id="dealer-half" aria-label="Dealer's hand"><p><span>Dealer</span><b id="dealer-total"></b></p><div class="hand" id="dealer" role="img"></div></section>
 <p id="news" role="status"></p>

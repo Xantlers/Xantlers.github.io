@@ -4,7 +4,7 @@ The home page for Tooth.Horse. Tools and Games open on the page to show their ap
 
 To add an app, copy one of the `<a>` lines near the bottom of `index.html` into Tools or Games, then change its link, picture, name and description. Pictures are 800 by 600. Add the app to the list at the top of `menu.js` as well: search and the Tools and Games pages read that list.
 
-The menu is `menu.js`. A page shows it with `<burger-menu></burger-menu>` and that script. `page.css` is the look of the Tools, Games and About pages. The About page, `about/index.html`, is filler for now.
+The menu is `menu.js`. A page shows it with `<burger-menu></burger-menu>` and that script. The four games have it too. ZebrArp, TABulator and Moonrise do not. `page.css` is the look of the Tools, Games and About pages. The About page, `about/index.html`, is filler for now.
 
 The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, the hold'em game, `holdem/index.html`, and the chess game, `chess/index.html`, work the same way.
 

@@ -47,7 +47,7 @@ customElements.define("burger-menu", class extends HTMLElement {
     // The shadow root keeps the page's own button and link styles out of the menu.
     const root = this.attachShadow({mode: "open"});
     root.innerHTML = `<style>
-:host{position:relative;z-index:10;flex:none;display:block;font:700 22px/1.2 "Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;color:#fff}
+:host{position:relative;z-index:10;flex:none;display:block;font-size:22px;font-weight:700;line-height:1.2;color:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 #burger{display:grid;gap:7px;align-content:center;width:48px;height:48px;margin-left:-6px;padding:0 6px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -58,7 +58,7 @@ customElements.define("burger-menu", class extends HTMLElement {
 #burger[aria-expanded=true] i:nth-child(3){transform:translateY(-11px) rotate(-45deg)}
 :focus-visible{outline:4px solid #fff;outline-offset:2px}
 #panel{position:absolute;top:calc(100% + 8px);left:0;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;padding:12px;border:2px solid #3cc46e;border-radius:12px;background:#000}
-input{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:2px solid #a6a6a6;border-radius:8px;background:#161616;color:#fff;font:inherit;font-size:20px;font-weight:500;appearance:none}
+input{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:2px solid #a6a6a6;border-radius:8px;background:#161616;color:#fff;font:inherit;font-size:20px;font-weight:500;appearance:none;-webkit-user-select:text;user-select:text}
 input::placeholder{color:#c4c4c4;opacity:1}
 a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 12px;border-radius:8px;color:inherit;text-decoration:none}
 a small{color:#c4c4c4;font-size:16px;font-weight:500}
@@ -87,6 +87,8 @@ p{margin:0;padding:11px 12px;font-weight:500}
     const toggle = open => {
       if (open) { input.value = ""; draw(); }
       panel.hidden = !open;
+      // Moves the panel left where it would run off the right side of the screen.
+      if (open) panel.style.left = Math.min(0, document.documentElement.clientWidth - 16 - this.getBoundingClientRect().left - panel.offsetWidth) + "px";
       burger.setAttribute("aria-expanded", open);
     };
 
@@ -96,7 +98,10 @@ p{margin:0;padding:11px 12px;font-weight:500}
       if (event.key === "Enter" && !event.isComposing && input.value.trim()) list.querySelector("a")?.click();
     });
     this.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); toggle(false); burger.focus(); }
+      if (panel.hidden) return;
+      // Typing in the open menu must not reach a game's keyboard controls.
+      event.stopPropagation();
+      if (event.key === "Escape") { event.preventDefault(); toggle(false); burger.focus(); }
     });
     // A tap elsewhere, or moving on with the Tab key, closes the menu.
     document.addEventListener("pointerdown", event => { if (!event.composedPath().includes(this)) toggle(false); });

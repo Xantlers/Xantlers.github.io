@@ -21,6 +21,8 @@ body{margin:0;color:#fff;font:600 17px/1.2 -apple-system,system-ui,"Segoe UI",Ro
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--ground) 8%,#404044);-webkit-mask:var(--zebra) center bottom;mask:var(--zebra) center bottom}
 main{--side:clamp(280px,min(100vw - 24px,100dvh - 230px),600px);width:var(--side);min-height:calc(100% - 66px);margin:auto;padding:12px 0;display:grid;gap:12px;align-content:center}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* The menu from menu.js, left of the title. Its space is kept while it loads. */
+.title{display:flex;align-items:center;gap:10px;min-width:0}burger-menu{flex:none;width:42px;height:48px}
 h1{font-size:26px;line-height:1.05;margin:0}
 #news{margin:2px 0 0;font-size:15px;font-weight:500;color:#c9c9c9}
 #new{white-space:nowrap}
@@ -87,10 +89,11 @@ main{--side:clamp(280px,min(100vw - 312px,100dvh - 106px),640px);width:auto;grid
 #taken p{height:30px}#taken .piece{width:27px;height:27px}#taken .piece+.piece{margin-left:-13px}}
 @media(prefers-reduced-motion:reduce){#board .nudge,#board .zebra::before{animation:none}}
 </style>
+<script src="/menu.js" type="module"></script>
 </head>
 <body>
 <main>
-<header><div><h1>Chess</h1><p id="news" role="status"></p></div><button id="new">New game</button></header>
+<header><div class="title"><burger-menu></burger-menu><div><h1>Chess</h1><p id="news" role="status"></p></div></div><button id="new">New game</button></header>
 <div id="board" role="group" aria-label="Chess board"></div>
 <div id="pad"><div id="taken"><p id="theirs"></p><p id="yours"></p></div><button id="undo">Undo</button></div>
 </main>
