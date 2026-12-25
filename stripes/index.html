@@ -43,9 +43,9 @@ background:repeating-conic-gradient(#55555a 0 25%,#77777c 0 50%) 0 0/20px 20px}
 #panel>*{padding:12px 14px}
 #panel>*+*{border-top:1.5px solid #4a4a4f}
 
-#sliders{display:grid;gap:4px}
-#sliders label{display:grid;grid-template-columns:1fr auto;font-size:15px}
-#sliders output{color:#c9c9c9;font-weight:500;font-variant-numeric:tabular-nums}
+#sliders,#spots{display:grid;gap:4px}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}
+output{color:#c9c9c9;font-weight:500;font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;border-radius:8px;background:none;cursor:pointer;touch-action:pan-y}
 /* Green up to the handle. The handle is 22px wide, so its middle runs from 11px to 11px short of the end. */
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;box-shadow:0 0 0 1px #6a6a6e;background:linear-gradient(90deg,var(--grn) calc(11px + (100% - 22px)*var(--v)),#000 0)}
@@ -56,6 +56,12 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px
 fieldset{margin:0;border:0;display:grid;gap:10px}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 h2{font-size:16px;margin:0}
+/* The spine's switch covers its whole row. */
+#spine-on{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:0;border:0;background:none;font-size:16px}
+#spine-on::after{content:"";width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px,#fff 10px,#0000 10.5px) #4a4a4f}
+#spine-on[aria-checked=true]::after{background:radial-gradient(circle at 32px,#fff 10px,#0000 10.5px) #22944d}
+/* With the spine on, dragging the picture moves it. */
+#view.drag{cursor:grab;touch-action:none}#view.drag:active{cursor:grabbing}
 /* A row of choices where one is picked. */
 .pick{display:flex;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);overflow:hidden}
 .pick button{min-height:36px;min-width:38px;padding:0 10px;border:0;border-radius:0;background:none;font-size:15px;color:#c9c9c9}
@@ -97,6 +103,7 @@ header{flex-direction:column;align-items:stretch}
 <div id="stage"><div id="view"><canvas role="img" aria-label="Your zebra stripe pattern"></canvas></div></div>
 <div id="panel">
 <div id="sliders"></div>
+<fieldset id="spine" aria-label="Spine"><button id="spine-on" role="switch">Spine</button><div id="spots"></div></fieldset>
 <fieldset id="stripes" aria-label="Stripes"></fieldset>
 <fieldset id="ground" aria-label="Background"></fieldset>
 <div id="save"><select id="preset" aria-label="Image size"></select>
@@ -124,6 +131,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
 precision highp float;precision highp int;
 uniform vec2 size;uniform uint seed;
 uniform float density,curve,ragged,thick,ghost;
+uniform vec4 spine;
 uniform vec4 forks[${FORKS}];
 uniform vec4 colors[4];uniform ivec2 blend;
 out vec4 result;
@@ -148,6 +156,12 @@ vec4 paint(vec4 a,vec4 b,int way,vec2 at){
 void main(){
   vec2 at=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
   vec2 p=(at-.5)*size/sqrt(size.x*size.y);
+  // The spine is the cosine and sine of its angle, how far it sits from the middle, and 1 or 0 for on or off. The stripes turn with it, so they always run away from it.
+  p=vec2(p.x*spine.x+p.y*spine.y,p.y*spine.x-p.x*spine.y);
+  // How far this spot is from the spine, which wavers a little. Below 0 is one side and above is the other.
+  float off=p.y-spine.z+curve*(.035*noise(vec2(p.x*1.6,.5),9u)+.25/density*noise(vec2(p.x*density*.3,.5),10u));
+  // Stripes sweep back as they leave the spine, and the two sides don't quite line up. The spine covers the join.
+  p.x+=spine.w*(curve*.8*(sqrt(off*off+.02)-.14)+sign(off)*.17/density);
   // Bend the page. Everything after this follows the bends.
   p.x+=curve*(.17*noise(p*vec2(.9,1.2),1u)+.06*noise(p*vec2(2.,2.8),2u)+.45/density*noise(p*density*vec2(.22,.16),3u));
   // Phase counts stripes from left to right: one more stripe for every full turn.
@@ -166,6 +180,9 @@ void main(){
   float width=thick+max(curve,ragged)*.2*noise(q*vec2(.6,.13),4u);
   float fray=ragged*(.17*noise(q*vec2(1.6,.7),5u)+.13*noise(q*vec2(4.5,1.7),6u)+.1*noise(q*vec2(12.,3.6),7u));
   width+=fray;
+  // Close to the spine every stripe widens until they all meet, so the gaps between them end in points.
+  float core=.08+.25*thick,reach=1.+.6*max(curve,ragged)*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
+  width+=spine.w*1.6*exp(-near*near*.9-near*1.1);
   float soft=clamp(fwidth(away-width),1e-4,.5);
   float ink=clamp((width-away)/soft+.5,0.,1.);
   // Ghosts are faint, thin stripes in the gaps. They come and go.
@@ -190,17 +207,18 @@ void main(){
   // The color parts are multiplied by how solid the color is, which is how a canvas keeps see-through ones.
   const color = hex => hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0];
 
-  // The sliders run from 0 to 100. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle}.
+  // The sliders run from 0 to 100. The spine is {on, angle: -90 to 90 degrees, move: -50 to 50, from one edge to the other}. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle}.
   return (s, width, height) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     // A device that can't manage this size quietly makes a smaller picture.
     if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) return false;
     gl.viewport(0, 0, width, height);
     const density = 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
+    const {along, across, cos, sin} = makeStripes.turn(s.spine, width / unit, height / unit);
     // Forks grow one after another as the slider moves, and crowded patterns get more of them.
     const amount = s.forks / 100 * FORKS * (.35 + .65 * s.density / 100), forks = [];
     for (let i = 0; i < FORKS; i++) {
-      const x = (roll() - .5) * width / unit, y = (roll() - .5) * height / unit * 1.2, long = .06 + .22 * roll(), side = roll() < .65 ? 1 : -1;
+      const x = (roll() - .5) * along, y = (roll() - .5) * across * 1.2, long = .06 + .22 * roll(), side = roll() < .65 ? 1 : -1;
       forks.push(x, y, long * Math.min(1, Math.max(0, amount - i)), side);
     }
     gl.uniform2f(at("size"), width, height);
@@ -210,6 +228,7 @@ void main(){
     gl.uniform1f(at("ragged"), s.ragged / 100);
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
     gl.uniform1f(at("ghost"), s.ghost / 100);
+    gl.uniform4f(at("spine"), cos, sin, s.spine.move / 100 * across, s.spine.on ? 1 : 0);
     gl.uniform4fv(at("forks"), forks);
     gl.uniform4fv(at("colors"), [s.stripes, s.ground].flatMap(({fill, colors: [a, b]}) => fill === "none" ? [null, null] : [a, fill === "gradient" ? b : a]).flatMap(color));
     gl.uniform2i(at("blend"), s.stripes.way, s.ground.way);
@@ -217,17 +236,24 @@ void main(){
     return true;
   };
 };
+// How a picture of this shape measures along and across its spine. With the spine off the stripes run straight up and down.
+makeStripes.turn = (spine, wide, high) => {
+  const turn = spine.on ? spine.angle * Math.PI / 180 : 0, cos = Math.cos(turn), sin = Math.sin(turn);
+  return {cos, sin, along: Math.abs(cos) * wide + Math.abs(sin) * high, across: Math.abs(sin) * wide + Math.abs(cos) * high};
+};
 </script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
 const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["forks", "Forks"], ["ghost", "Ghost stripes"]];
+const SPOTS = [["angle", "Rotate", 90, "°"], ["move", "Move", 50, ""]];
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop wallpaper", 3840, 2160], ["Phone wallpaper", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
 const LEAST = 16, MOST = 4096;
 const START = {
   seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, forks: 50, ghost: 0,
+  spine: {on: false, angle: 0, move: 0},
   stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
   ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0},
   preset: 0, wide: 2000, high: 1500,
@@ -236,10 +262,10 @@ const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Numbe
 
 // ---- Keeping the settings in this browser ----
 const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
-const valid = s => s && whole(s.seed, 0, 2 ** 31) && SLIDERS.every(([k]) => whole(s[k], 0, 100)) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
+const valid = s => s && whole(s.seed, 0, 2 ** 31) && SLIDERS.every(([k]) => whole(s[k], 0, 100)) && s.spine && typeof s.spine.on === "boolean" && SPOTS.every(([k, , most]) => whole(s.spine[k], -most, most)) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
   && whole(s.preset, 0, SIZES.length - 1) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST);
 let state = copy(START), earlier = [];
-try { const saved = JSON.parse(localStorage.getItem(KEY)); if (valid(saved)) state = saved; } catch {}
+try { const saved = {...copy(START), ...JSON.parse(localStorage.getItem(KEY))}; if (valid(saved)) state = saved; } catch {}
 let saving;
 const save = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }, 300); };
 
@@ -263,6 +289,23 @@ canvas.addEventListener("webglcontextrestored", () => { draw = makeStripes(canva
 // ---- The controls ----
 $("sliders").innerHTML = SLIDERS.map(([k, name]) => `<label>${name}<output></output><input type="range" id="${k}" min="0" max="100"></label>`).join("");
 for (const [k] of SLIDERS) $(k).addEventListener("input", event => { state[k] = +event.target.value; show(); });
+
+$("spots").innerHTML = SPOTS.map(([k, name, most]) => `<label>${name}<output></output><input type="range" id="${k}" min="${-most}" max="${most}"></label>`).join("");
+for (const [k] of SPOTS) $(k).addEventListener("input", event => { state.spine[k] = +event.target.value; show(); });
+$("spine-on").addEventListener("click", () => { state.spine.on = !state.spine.on; show(); });
+// Dragging the picture moves the spine. Only the part of the drag that goes across it counts.
+let drag = null;
+view.addEventListener("pointerdown", event => {
+  if (!state.spine.on || event.button) return;
+  drag = {x: event.clientX, y: event.clientY, move: state.spine.move}; view.setPointerCapture(event.pointerId); event.preventDefault();
+});
+view.addEventListener("pointermove", event => {
+  if (!drag) return;
+  const box = canvas.getBoundingClientRect(), {cos, sin, across} = makeStripes.turn(state.spine, box.width, box.height);
+  const by = (event.clientY - drag.y) * cos - (event.clientX - drag.x) * sin;
+  state.spine.move = Math.min(50, Math.max(-50, Math.round(drag.move + by / across * 100))); show();
+});
+for (const end of ["pointerup", "pointercancel"]) view.addEventListener(end, () => { drag = null; });
 
 for (const [k, name, fills] of [["stripes", "Stripes", ["solid", "gradient"]], ["ground", "Background", ["solid", "gradient", "none"]]]) {
   $(k).innerHTML = `<div class="line"><h2>${name}</h2><div class="pick">${fills.map(f => `<button data-fill="${f}"${f === "none" ? ' title="See-through"' : ""}>${FILLS[f]}</button>`).join("")}</div></div>
@@ -300,6 +343,8 @@ $("download").addEventListener("click", () => {
 // Puts the settings on the page.
 function show() {
   for (const [k] of SLIDERS) { const input = $(k); input.value = state[k]; input.style.setProperty("--v", state[k] / 100); input.previousElementSibling.textContent = state[k]; }
+  for (const [k, , most, unit] of SPOTS) { const input = $(k), n = state.spine[k]; input.value = n; input.style.setProperty("--v", (n + most) / 2 / most); input.previousElementSibling.textContent = String(n).replace("-", "−") + unit; }
+  $("spine-on").setAttribute("aria-checked", state.spine.on); $("spots").hidden = !state.spine.on; view.classList.toggle("drag", state.spine.on);
   for (const k of ["stripes", "ground"]) {
     const {fill, colors, way} = state[k], [one, two] = $(k).querySelectorAll("input");
     one.value = colors[0]; two.value = colors[1];
