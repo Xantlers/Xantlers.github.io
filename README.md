@@ -8,7 +8,7 @@ The menu is `menu.js`. A page shows it with `<burger-menu></burger-menu>` and th
 
 The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it saves the game in the player's browser. The blackjack game, `blackjack/index.html`, the hold'em game, `holdem/index.html`, and the chess game, `chess/index.html`, work the same way.
 
-The drone synth, ZebrArp, is `zebrarp/index.html`, also one file with no libraries. Its sound is made in the page, and it saves the knob settings in the player's browser. The plug-in download, `zebrarp/ZebrArp-mac.zip`, is a copy of the newest release from [Xantlers/ZebrArp](https://github.com/Xantlers/ZebrArp/releases).
+The drone synth, ZebrArp, is `zebrarp/index.html`, also one file with no libraries. Its sound is made in the page, and it saves the knob settings in the player's browser. Its Plug-in button asks for Windows or Mac; that popup is in `menu.js`. The downloads, `zebrarp/ZebrArp-windows.zip` and `zebrarp/ZebrArp-mac.zip`, are copies of the newest release from [Xantlers/ZebrArp](https://github.com/Xantlers/ZebrArp/releases).
 
 The zebra and giraffe pattern maker is `stripes/index.html`, also one file with no libraries. The browser's graphics chip draws the pattern (WebGL 2), and the PNG is the same drawing at full size. The SVG is that drawing traced into curves. It saves the settings in the player's browser.
 

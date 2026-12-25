@@ -4,7 +4,7 @@
 const apps = [
   {group: "Tools", name: "TABulator", href: "/TabTool/", picture: "/tabulator.webp", about: "A basic set of calculators for Test and Balance field work", words: "hvac air balancing calculator"},
   {group: "Tools", name: "Moonrise", href: "/Moonrise/", picture: "/phase.webp", about: "A clean and simple moon phase and solar system info tool", words: "planets sun astronomy"},
-  {group: "Tools", name: "ZebrArp", href: "/zebrarp/", picture: "/zebrarp.webp", about: "An analogue style drone synth with an arpeggiator and chorus", words: "music sound synthesizer plug-in plugin mac", plugin: "/zebrarp/ZebrArp-mac.zip"},
+  {group: "Tools", name: "ZebrArp", href: "/zebrarp/", picture: "/zebrarp.webp", about: "An analogue style drone synth with an arpeggiator and chorus", words: "music sound synthesizer plug-in plugin vst windows mac", plugin: "/zebrarp/ZebrArp-mac.zip"},
   {group: "Tools", name: "Stripes", href: "/stripes/", picture: "/stripes.webp", about: "A zebra and giraffe pattern maker that saves your design as an image", words: "zebra giraffe pattern generator wallpaper texture picture png"},
   {group: "Tools", name: "Pinstripes", href: "/pinstripes/", picture: "/pinstripes.webp", about: "A hot rod pinstripe maker that saves your design as an image", words: "hotrod hot rod kustom pattern generator picture png svg"},
   {group: "Games", name: "Sudoku", href: "/sudoku/", picture: "/sudoku.webp", about: "A light sudoku with notes, three levels and no timer", words: "numbers puzzle"},
@@ -25,10 +25,38 @@ for (const nav of document.querySelectorAll(".tiles[data-group]")) {
   for (const app of apps.filter(app => app.group === nav.dataset.group)) {
     const inside = `<img src="${app.picture}" width="800" height="600" alt=""><span>${app.name}</span><small>${app.about}</small>`;
     nav.insertAdjacentHTML("beforeend", app.plugin
-      ? `<article class="two">${inside}<p><a href="${app.href}" aria-label="${app.name} on the web">Web</a><a href="${app.plugin}" download title="Downloads the plug-in for Mac" aria-label="Download the ${app.name} plug-in for Mac">Plug-in</a></p></article>`
+      ? `<article class="two">${inside}<p><a href="${app.href}" aria-label="${app.name} on the web">Web</a><a href="${app.plugin}" data-plugin="${app.name}" aria-label="Download the ${app.name} plug-in">Plug-in</a></p></article>`
       : `<a href="${app.href}">${inside}</a>`);
   }
 }
+
+// A Plug-in button, <a href="....-mac.zip" data-plugin="name">, asks which computer it is for.
+// The Windows download sits beside the Mac one and has the same name but for its ending.
+document.addEventListener("click", event => {
+  const link = event.target.closest?.("a[data-plugin]");
+  if (!link) return;
+  event.preventDefault();
+  const popup = document.createElement("dialog"), mac = link.getAttribute("href");
+  popup.setAttribute("aria-label", `${link.dataset.plugin} plug-in`);
+  popup.innerHTML = `<style>
+dialog.plugin{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border:2px solid #3cc46e;border-radius:12px;background:#000;color:#fff;font:700 22px/1.2 "Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif}
+dialog.plugin::backdrop{background:#000000b3}
+dialog.plugin div{display:flex;gap:10px;margin-top:14px}
+dialog.plugin a{display:block;flex:1;width:auto;padding:12px 0;border:2px solid #3cc46e;border-radius:9px;background:#000;color:#fff;font:inherit;text-align:center;text-decoration:none;transform:none}
+dialog.plugin a:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (hover:hover){dialog.plugin a:hover{background:#3cc46e;color:#000;transform:none}}
+</style>${link.dataset.plugin} plug-in for<div><a href="${mac.replace("-mac.zip", "-windows.zip")}" download>Windows</a><a href="${mac}" download>Mac</a></div>`;
+  popup.className = "plugin";
+  // Choosing one closes it, and so does a tap beside it or the Escape key.
+  popup.addEventListener("click", event => {
+    const box = popup.getBoundingClientRect(), {clientX: x, clientY: y} = event;
+    const beside = event.target === popup && (x < box.left || x > box.right || y < box.top || y > box.bottom);
+    if (beside || event.target.closest("a")) setTimeout(() => popup.close());
+  });
+  popup.addEventListener("close", () => popup.remove());
+  document.body.append(popup);
+  popup.showModal();
+});
 
 // Ignores capitals and punctuation, so "holdem" finds Hold'em.
 const plain = text => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
