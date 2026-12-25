@@ -49,6 +49,8 @@ header .row>button{flex:1 1 auto;padding:0 11px;font-size:16px}
 background:repeating-conic-gradient(#55555a 0 25%,#77777c 0 50%) 0 0/20px 20px}
 #frame.glide{transition:left .2s,top .2s,width .2s,height .2s}
 #frame canvas{display:block;width:100%;height:100%}
+/* With a circle gradient, dragging the picture moves it. */
+#frame canvas.drag{cursor:grab;touch-action:none}#frame canvas.drag:active{cursor:grabbing}
 #frame button{position:absolute;width:40px;height:40px;min-height:0;margin:-20px;padding:0;border:0;border-radius:0;background:none;touch-action:none}
 #frame button::after{content:"";position:absolute;inset:14px;background:#fff;box-shadow:0 0 0 1.5px #000}
 #frame .corner::after{inset:12px}
@@ -360,10 +362,12 @@ const makePinstripes = (() => {
 const $ = id => document.getElementById(id), KEY = "pinstripes";
 const SLIDERS = [["angular", "Angularity"], ["thick", "Thickness"], ["complex", "Complexity"], ["node", "Node position"], ["focus", "Focus"]];
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
-const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle out"]];
+const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "Circle. Drag the picture to move it."]], CIRCLE = 3;
+// Every gradient has these two, and a circle has a center too. The starting values run it evenly from edge to edge. The same as in Stripes.
+const FADES = [["mid", "Position"], ["scale", "Scale", 0, 200, "%"]], EVEN = {mid: 50, scale: 100, x: 50, y: 50};
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Hood", 2000, 2600], ["Large print", 4096, 4096]];
 const LEAST = 64, MOST = 4096, MANY = 4;
-const element = (link, angular, thick, complex, node, fill, ...colors) => ({link, angular, thick, complex, node, focus: 0, fill, colors, way: 0});
+const element = (link, angular, thick, complex, node, fill, ...colors) => ({link, angular, thick, complex, node, focus: 0, fill, colors, way: 0, ...EVEN});
 // Green, grey and black, like the rest of the site.
 const START = {
   seed: "0000000000000013", count: 3, wide: 2400, high: 1800,
@@ -373,7 +377,7 @@ const START = {
     element(false, 62, 40, 12, 50, "solid", "#6a6a6e", "#dcdcdc"),
     element(false, 50, 40, 12, 50, "gradient", "#a6a6a6", "#3cc46e"),
   ],
-  ground: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
+  ground: {fill: "solid", colors: ["#000000", "#07682c"], way: 0, ...EVEN},
 };
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
@@ -383,7 +387,7 @@ const newSeed = () => Array.from(crypto.getRandomValues(new Uint32Array(16)), n 
 const seedNumber = seed => /^\d+$/.test(seed) && +seed <= 2 ** 31 ? +seed : [...seed].reduce((sum, letter) => { sum = Math.imul(sum ^ letter.charCodeAt(), 0x5BD1E995); return sum ^ sum >>> 15; }, 0x2F0B4C47) >>> 0;
 
 // ---- Keeping the settings in this browser ----
-const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
+const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3) && FADES.every(([k, , low = 0, high = 100]) => whole(p[k], low, high)) && [p.x, p.y].every(n => n >= 0 && n <= 100);
 const valid = s => s && /^[0-9A-Z]{16}$/.test(s.seed) && whole(s.count, 1, MANY) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST) && validPaint(s.ground, Object.keys(FILLS))
   && Array.isArray(s.elements) && s.elements.length === MANY && s.elements.every(e => validPaint(e, ["solid", "gradient"]) && typeof e.link === "boolean" && SLIDERS.every(([k]) => whole(e[k], 0, 100)));
 let state = copy(START), earlier = [];
@@ -395,8 +399,9 @@ try {
     [...saved.elements, saved.ground].forEach((paint, i) => { if (paint.colors.join(" ") === first[i]) paint.colors = copy((START.elements[i] ?? START.ground).colors); });
   }
   if (typeof saved.seed === "number") saved.seed = String(saved.seed).padStart(16, "0");
-  // Settings saved before a slider was added get its starting value.
+  // Settings saved before a control was added get its starting value.
   saved.elements = saved.elements.map((e, i) => ({...copy(START.elements[i]), ...e}));
+  saved.ground = {...EVEN, ...saved.ground};
   if (valid(saved)) state = saved;
 } catch {}
 let saving;
@@ -409,8 +414,16 @@ const stage = $("stage"), frame = $("frame"), canvas = frame.querySelector("canv
 // A linked element uses element 1's sliders. Its own are kept for when it is unlinked.
 const settings = i => state.elements[i && state.elements[i].link ? 0 : i];
 const design = () => makePinstripes(seedNumber(state.seed), state.elements.slice(0, state.count).map((_, i) => settings(i)), state.wide, state.high);
-// Where a gradient runs in a box: [x1, y1, x2, y2] for a line, or [x, y, radius] for a circle.
-const run = (way, [l, t, r, b]) => way === 3 ? [(l + r) / 2, (t + b) / 2, Math.hypot(r - l, b - t) / 2] : [l, t, way ? r : l, way === 1 ? t : b];
+// Where a gradient runs in a box, as a line [x1, y1, x2, y2] or a circle [x, y, radius], and the colors along it.
+// mid is where the two colors are half and half, and scale is how much room the change takes. It always takes at least a dot, so that a sudden one still has a smooth edge.
+function blend({colors: [a, b], way, mid, scale, x, y}, [left, top, right, bottom], dot) {
+  const w = right - left, h = bottom - top, long = way === CIRCLE ? Math.hypot(w, h) / 2 : Math.hypot(way && w, way !== 1 && h);
+  const room = Math.max(scale / 100, dot / long), from = mid / 100 - room / 2, to = from + room;
+  if (way !== CIRCLE) return {at: [from, to].flatMap(n => [way ? left + w * n : left, way === 1 ? top : top + h * n]), stops: [[0, a], [1, b]]};
+  // A circle can't start before its middle, so a blend that would is already partway there.
+  const begun = Math.max(0, -from / room), middle = "#" + [1, 3, 5].map(i => { const [p, q] = [a, b].map(c => parseInt(c.slice(i, i + 2), 16)); return Math.round(p + (q - p) * begun).toString(16).padStart(2, "0"); }).join("");
+  return {at: [left + w * x / 100, top + h * y / 100, to * long], stops: [[Math.max(0, from / to), middle], [1, b]]};
+}
 
 function paint(target, scale) {
   const {wide, high, ground} = state, w = Math.max(1, Math.round(wide * scale)), h = Math.max(1, Math.round(high * scale));
@@ -418,10 +431,11 @@ function paint(target, scale) {
   const pen = target.getContext("2d");
   if (!pen) return false;
   pen.setTransform(w / wide, 0, 0, h / high, 0, 0);
-  const ink = ({fill, colors, way}, box) => {
-    if (fill === "solid") return colors[0];
-    const at = run(way, box), g = way === 3 ? pen.createRadialGradient(at[0], at[1], 0, ...at) : pen.createLinearGradient(...at);
-    colors.forEach((c, i) => g.addColorStop(i, c)); return g;
+  const ink = (color, box) => {
+    if (color.fill === "solid") return color.colors[0];
+    const {at, stops} = blend(color, box, wide / w), g = color.way === CIRCLE ? pen.createRadialGradient(at[0], at[1], 0, ...at) : pen.createLinearGradient(...at);
+    for (const stop of stops) g.addColorStop(...stop);
+    return g;
   };
   if (ground.fill !== "none") { pen.fillStyle = ink(ground, [0, 0, wide, high]); pen.fillRect(0, 0, wide, high); }
   // Element 1 goes on last, on top of the others.
@@ -430,10 +444,10 @@ function paint(target, scale) {
 }
 function vector() {
   const {wide, high, ground} = state, defs = [], n = x => +x.toFixed(2);
-  const ink = ({fill, colors, way}, box, id) => {
-    if (fill === "solid") return colors[0];
-    const at = run(way, box).map(n), stops = colors.map((c, i) => `<stop offset="${i}" stop-color="${c}"/>`).join("");
-    defs.push(way === 3 ? `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${at[0]}" cy="${at[1]}" r="${at[2]}">${stops}</radialGradient>` : `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${at[0]}" y1="${at[1]}" x2="${at[2]}" y2="${at[3]}">${stops}</linearGradient>`);
+  const ink = (color, box, id) => {
+    if (color.fill === "solid") return color.colors[0];
+    const blended = blend(color, box, 1), at = blended.at.map(n), stops = blended.stops.map(([i, c]) => `<stop offset="${+i.toFixed(5)}" stop-color="${c}"/>`).join("");
+    defs.push(color.way === CIRCLE ? `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${at[0]}" cy="${at[1]}" r="${at[2]}">${stops}</radialGradient>` : `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${at[0]}" y1="${at[1]}" x2="${at[2]}" y2="${at[3]}">${stops}</linearGradient>`);
     return `url(#${id})`;
   };
   const back = ground.fill === "none" ? "" : `<rect width="${wide}" height="${high}" fill="${ink(ground, [0, 0, wide, high], "background")}"/>`;
@@ -496,30 +510,56 @@ for (const [sx, sy, name] of [[-1, -1, "top left corner"], [1, -1, "top right co
   });
   frame.append(b);
 }
+
+// Dragging the picture moves a circle gradient. With more than one, it moves the one whose controls were used last.
+let moving = null, latest = "";
+const circle = () => {
+  const showing = [...state.elements.keys(), "ground"].filter(k => { const {fill, way} = state.elements[k] ?? state.ground; return !(k >= state.count) && fill === "gradient" && way === CIRCLE; });
+  return showing.includes(latest) ? latest : showing[0];
+};
+canvas.addEventListener("pointerdown", event => {
+  const k = circle();
+  if (k === undefined || event.button) return;
+  // An element's circle is placed in the box around that element, and the background's in the whole picture.
+  const color = state.elements[k] ?? state.ground, [left, top, right, bottom] = k === "ground" ? [0, 0, state.wide, state.high] : design()[k].box;
+  moving = {color, left: event.clientX, top: event.clientY, x: color.x, y: color.y, w: (right - left) * zoom, h: (bottom - top) * zoom}; canvas.setPointerCapture(event.pointerId); event.preventDefault();
+});
+canvas.addEventListener("pointermove", event => {
+  if (!moving) return;
+  const to = (from, by) => Math.min(100, Math.max(0, Math.round((from + by * 100) * 10) / 10));
+  moving.color.x = to(moving.x, (event.clientX - moving.left) / moving.w); moving.color.y = to(moving.y, (event.clientY - moving.top) / moving.h); show();
+});
+for (const end of ["pointerup", "pointercancel"]) canvas.addEventListener(end, () => { moving = null; });
+
 const watch = new ResizeObserver(() => { frame.classList.remove("glide"); fit(true); });
 watch.observe(stage);
 
 // ---- The controls ----
 const pick = (key, list) => list.map(([value, sign, says]) => `<button data-${key}="${value}"${says ? ` title="${says}" aria-label="${says}"` : ""}>${sign}</button>`).join("");
 const colors = name => `<input type="color" aria-label="${name} color"><input type="color" aria-label="${name} second color"><div class="pick ways">${pick("way", WAYS.map(([sign, says], i) => [i, sign, says]))}</div>`;
+const slider = (attribute, name, low = 0, high = 100, about = "") => `<label>${name}<output></output><input type="range" ${attribute} min="${low}" max="${high}"${about && ` aria-label="${about} ${name.toLowerCase()}"`}></label>`;
+const fades = name => `<div class="sliders fade">${FADES.map(([k, says, low, high]) => slider(`data-fade="${k}"`, says, low, high, `${name} gradient`)).join("")}</div>`;
 const fills = list => pick("fill", list.map(f => [f, FILLS[f]]));
 $("count").innerHTML = pick("count", Array.from({length: MANY}, (_, i) => [i + 1, i + 1]));
 $("count").addEventListener("click", event => { const {count} = event.target.dataset; if (count) { state.count = +count; show(); } });
 $("elements").innerHTML = START.elements.map((_, i) => `<section aria-label="Element ${i + 1}">
 <div class="bar"><h2>Element ${i + 1}</h2><button class="link" title="${i ? "Follow element 1's sliders" : "Make every element follow this one's sliders"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.400"/></svg>${i ? "Link" : "Link all"}</button></div>
-<div class="sliders">${SLIDERS.map(([k, name]) => `<label>${name}<output></output><input type="range" id="${k}-${i + 1}" data-key="${k}" min="0" max="100"></label>`).join("")}</div>
-<div class="bar"><span>Color</span><div class="pick">${fills(["solid", "gradient"])}</div></div><div class="paint">${colors(`Element ${i + 1}`)}</div></section>`).join("");
+<div class="sliders">${SLIDERS.map(([k, name]) => slider(`id="${k}-${i + 1}" data-key="${k}"`, name)).join("")}</div>
+<div class="bar"><span>Color</span><div class="pick">${fills(["solid", "gradient"])}</div></div><div class="paint">${colors(`Element ${i + 1}`)}</div>${fades(`Element ${i + 1}`)}</section>`).join("");
 $("ground").querySelector(".fills").innerHTML = fills(Object.keys(FILLS));
 $("ground").querySelector(".paint").innerHTML = colors("Background");
+$("ground").insertAdjacentHTML("beforeend", fades("Background"));
 const cards = [...$("elements").children];
 
 for (const [card, paintOf] of [...cards.map((card, i) => [card, () => state.elements[i]]), [$("ground"), () => state.ground]]) {
+  for (const type of ["click", "input"]) card.addEventListener(type, () => { latest = card === $("ground") ? "ground" : cards.indexOf(card); });
   card.addEventListener("click", event => {
     const {fill, way} = event.target.closest("button")?.dataset ?? {};
     if (fill) paintOf().fill = fill;
     if (way) paintOf().way = +way;
     if (fill || way) show();
   });
+  card.querySelectorAll("[data-fade]").forEach(input => input.addEventListener("input", () => { paintOf()[input.dataset.fade] = +input.value; show(); }));
   card.querySelectorAll("[type=color]").forEach((input, i) => input.addEventListener("input", () => { paintOf().colors[i] = input.value; show(); }));
 }
 const others = () => state.elements.slice(1, state.count), allLinked = () => state.count > 1 && others().every(e => e.link);
@@ -557,6 +597,8 @@ function randomize() {
     const s = full / 100, l = light / 100, part = k => { const a = (k + hue / 30 + 24) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(a - 3, 9 - a, 1)))).toString(16).padStart(2, "0"); };
     return "#" + part(0) + part(8) + part(4);
   };
+  // Gradients vary, but keep both of their colors in the picture. Half of the circles stay in the middle.
+  const fade = () => { const middle = Math.random() < .5; return {mid: n(25, 75), scale: Math.round(r(20, 150)), x: middle ? 50 : n(10, 90), y: middle ? 50 : n(10, 90)}; };
   remember("seed", "count", "elements", "ground");
   state.seed = newSeed(); state.count = one([2, 3, 3, 4]);
   const dark = Math.random() < .8, hue = r(0, 360), node = n(20, 80), spread = one([[0, 180, 30, 210], [0, 120, 240, 60], [0, 25, 50, 180], [0, 150, 210, 30]]);
@@ -565,12 +607,12 @@ function randomize() {
     const own = hue + spread[i] + 360, full = Math.random() < .2 ? r(0, 12) : r(60, 95);
     Object.assign(e, {
       angular: n(0, 100), thick: n(20, 80), complex: Math.round(65 * Math.random() ** 1.5), node: Math.min(100, Math.max(0, node + n(0, 40) - 20)), focus: Math.random() < .4 ? 0 : n(10, 100),
-      fill: Math.random() < .7 ? "gradient" : "solid", colors: [hex(own, full, light()), hex(own + r(-60, 60), full, light())], way: one([0, 0, 0, 1, 2, 3]),
+      fill: Math.random() < .7 ? "gradient" : "solid", colors: [hex(own, full, light()), hex(own + r(-60, 60), full, light())], way: one([0, 0, 0, 1, 2, 3]), ...fade(),
     });
   });
   // A see-through background stays see-through.
   const base = r(0, 360), shade = () => dark ? hex(base, r(0, 45), r(3, 13)) : hex(base, r(5, 50), r(87, 96));
-  Object.assign(state.ground, {fill: state.ground.fill === "none" ? "none" : Math.random() < .3 ? "gradient" : "solid", colors: [shade(), shade()], way: one([0, 1, 2, 3])});
+  Object.assign(state.ground, {fill: state.ground.fill === "none" ? "none" : Math.random() < .3 ? "gradient" : "solid", colors: [shade(), shade()], way: one([0, 1, 2, 3]), ...fade()});
 }
 $("random").addEventListener("click", () => { randomize(); show(); });
 
@@ -592,22 +634,24 @@ $("svg").addEventListener("click", () => download(new Blob([vector()], {type: "i
 function show() {
   const press = (b, on) => b.setAttribute("aria-pressed", on);
   for (const b of $("count").children) press(b, +b.dataset.count === state.count);
-  const color = (card, {fill, colors: [a, b], way}) => {
+  const set = (input, n, low = 0, high = 100, unit = "") => { input.value = n; input.style.setProperty("--v", (n - low) / (high - low)); input.previousElementSibling.textContent = n + unit; };
+  const color = (card, {fill, colors: [a, b], way, ...rest}) => {
     const [one, two] = card.querySelectorAll("[type=color]");
-    one.value = a; two.value = b; two.hidden = card.querySelector(".ways").hidden = fill !== "gradient"; card.querySelector(".paint").hidden = fill === "none";
+    one.value = a; two.value = b; two.hidden = card.querySelector(".ways").hidden = card.querySelector(".fade").hidden = fill !== "gradient"; card.querySelector(".paint").hidden = fill === "none";
     card.querySelectorAll("[data-fill]").forEach(b => press(b, b.dataset.fill === fill)); card.querySelectorAll("[data-way]").forEach(b => press(b, +b.dataset.way === way));
+    for (const [k, , ...range] of FADES) set(card.querySelector(`[data-fade=${k}]`), rest[k], ...range);
   };
   cards.forEach((card, i) => {
     card.hidden = i >= state.count;
     const linked = i > 0 && state.elements[i].link, link = card.querySelector(".link");
     press(link, i ? linked : allLinked()); link.hidden = !i && state.count < 2;
     card.querySelectorAll("[data-key]").forEach(input => {
-      const n = settings(i)[input.dataset.key];
-      input.value = n; input.disabled = linked; input.style.setProperty("--v", n / 100); input.previousElementSibling.textContent = n;
+      set(input, settings(i)[input.dataset.key]); input.disabled = linked;
     });
     color(card, state.elements[i]);
   });
   color($("ground"), state.ground);
+  canvas.classList.toggle("drag", circle() !== undefined);
   const same = SIZES.findIndex(([, w, h]) => w === state.wide && h === state.high);
   $("preset").value = same < 0 ? "custom" : same; $("wide").value = state.wide; $("high").value = state.high;
   $("seed").value = state.seed; $("back").disabled = !earlier.length; $("news").textContent = "";
