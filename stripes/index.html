@@ -149,7 +149,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
   const fragment = `#version 300 es
 precision highp float;precision highp int;
 uniform vec2 size;uniform uint seed;
-uniform float density,curve,ragged,thick,ghost;
+uniform float density,curve,ragged,thick,ghost,tiger;
 uniform vec2 turn,spine;
 uniform bool giraffe;uniform vec4 shape,edge,wall;uniform float pixel;
 uniform vec4 forks[${FORKS}];
@@ -196,7 +196,11 @@ vec2 stripes(vec2 p){
   float away=acos(clamp(cos(phase),-1.,1.)*.99999)/PI;
   // Stripes swell and taper along their length, and raggedness frays their edges.
   vec2 q=p*density;
-  float width=thick+min(max(curve,ragged),1.)*.2*noise(q*vec2(.6,.13),4u);
+  // A tiger's stripes are cut into lengths that narrow to a point at both ends. Neighbours take turns, so each point runs in between two others.
+  // Close to the spine they stay whole, so that they still grow out of it.
+  float piece=cos(PI*q.x)*cos(2.*PI*(q.y*.1+.9*noise(q*vec2(.21,.05),15u)))+.55*noise(q*vec2(.55,.12),16u);
+  if(on>0.)piece=max(piece,1.-abs(off)*density*.32);
+  float width=thick*(1.+tiger*(1.15*piece-.62))+min(max(curve,ragged),1.)*.2*noise(q*vec2(.6,.13),4u);
   float fray=ragged*(.17*noise(q*vec2(1.6,.7),5u)+.13*noise(q*vec2(4.5,1.7),6u)+.1*noise(q*vec2(12.,3.6),7u));
   width+=fray;
   // Close to the spine every stripe widens until they all meet, so the gaps between them end in points.
@@ -310,6 +314,7 @@ void main(){
     gl.uniform1f(at("curve"), giraffe ? s.curve / 100 : steep(s.curve));
     gl.uniform1f(at("ragged"), s.ragged / 100 * (1 + (s.ragged / 100) ** 2));
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
+    gl.uniform1f(at("tiger"), s.tiger / 100);
     gl.uniform1f(at("ghost"), s.ghost / 100);
     gl.uniform2f(at("turn"), cos, sin);
     gl.uniform2f(at("spine"), s.move / 100 * across, s.spine / 100);
@@ -337,7 +342,7 @@ makeStripes.turn = (angle, wide, high) => {
 {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
 // The first five are for both animals. The rest are for the zebra only.
-const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["angle", "Rotate", -180, 180, "°"], ["forks", "Forks"], ["ghost", "Ghost stripes"], ["spine", "Spine"], ["move", "Move", -50, 50]], BOTH = SLIDERS.slice(0, 5);
+const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["angle", "Rotate", -180, 180, "°"], ["forks", "Forks"], ["tiger", "Tiger"], ["ghost", "Ghost stripes"], ["spine", "Spine"], ["move", "Move", -50, 50]], BOTH = SLIDERS.slice(0, 5);
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
@@ -350,7 +355,7 @@ function kindColors(kind) {
   return {stripes: {fill: "solid", colors: [patch, "#000000"], way: 0}, ground: {fill: "solid", colors: [line, "#ffffff"], way: 0}};
 }
 const START = {
-  seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, angle: 0, forks: 50, ghost: 0,
+  seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, angle: 0, forks: 50, tiger: 0, ghost: 0,
   spine: 0, move: 0,
   stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
   ghosts: {fill: "solid", colors: ["#a6a6a6", "#3cc46e"], way: 0},
