@@ -381,7 +381,10 @@ try {
 const isGiraffe = () => state.animal === "giraffe", now = () => isGiraffe() ? state.giraffe : state;
 const picture = () => ({...state, ...now(), giraffe: state.giraffe});
 let saving;
-const save = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }, 300); };
+const write = () => { clearTimeout(saving); saving = null; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const save = () => { clearTimeout(saving); saving = setTimeout(write, 300); };
+// Leaving right after a change still saves it.
+addEventListener("pagehide", () => { if (saving) write(); });
 
 // ---- The picture ----
 const view = $("view"), canvas = view.querySelector("canvas");
