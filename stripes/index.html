@@ -147,7 +147,7 @@ header{flex-direction:column;align-items:stretch}
 const makeStripes = canvas => {
   const gl = canvas.getContext("webgl2", {antialias: false});
   if (!gl) return null;
-  const FORKS = 40;
+  const FORKS = 80;
   const vertex = `#version 300 es
 void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
   const fragment = `#version 300 es
@@ -190,20 +190,20 @@ float stripes(vec2 p){
   // A fork is a point that the phase turns once around, so there is one stripe more above it than below. Each comes with an opposite one further along, where the extra stripe ends.
   float phase=2.*PI*density*p.x;
   for(int i=0;i<${FORKS};i++){
-    vec4 f=forks[i];
+    vec4 f=forks[i];if(f.z<=0.)break;
     // The two sit a little to either side, so that the extra stripe joins a different neighbour at each end.
     float lean=(fract(f.x*97.)*2.-1.)*min(f.z*.5,1.6/density);
-    if(f.z>0.)phase+=f.w*(atan((p.y-f.y+f.z)*.4,p.x-f.x+lean)-atan((p.y-f.y-f.z)*.4,p.x-f.x-lean));
+    phase+=f.w*(atan((p.y-f.y+f.z)*.4,p.x-f.x+lean)-atan((p.y-f.y-f.z)*.4,p.x-f.x-lean));
   }
   // 0 in the middle of a stripe and 1 halfway to the next.
   float away=acos(clamp(cos(phase),-1.,1.)*.99999)/PI;
   // Stripes swell and taper along their length, and raggedness frays their edges.
   vec2 q=p*density;
-  float width=thick+max(curve,min(ragged,1.))*.2*noise(q*vec2(.6,.13),4u);
+  float width=thick+min(max(curve,ragged),1.)*.2*noise(q*vec2(.6,.13),4u);
   float fray=ragged*(.17*noise(q*vec2(1.6,.7),5u)+.13*noise(q*vec2(4.5,1.7),6u)+.1*noise(q*vec2(12.,3.6),7u));
   width+=fray;
   // Close to the spine every stripe widens until they all meet, so the gaps between them end in points.
-  float core=.08+.25*thick,reach=1.+.6*max(curve,min(ragged,1.))*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
+  float core=.08+.25*thick,reach=1.+.6*min(max(curve,ragged),1.)*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
   width+=spine.y*(1.6+.5*ragged)*exp(-near*near*.9-near*1.1);
   float soft=clamp(fwidth(away-width),1e-4,.5);
   float ink=clamp((width-away)/soft+.5,0.,1.);
@@ -277,6 +277,8 @@ void main(){
   gl.useProgram(program);
   const at = name => gl.getUniformLocation(program, name);
 
+  // The zebra's curve and forks climb faster toward the top of their sliders, up to 2. So does raggedness, a little sooner.
+  const steep = n => n / 100 * (1 + (n / 100) ** 3);
   // Random numbers that are the same every time for the same seed.
   const dice = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   // The color parts are multiplied by how solid the color is, which is how a canvas keeps see-through ones.
@@ -292,7 +294,7 @@ void main(){
     const density = giraffe ? 2 + 22 * (s.density / 100) ** 1.4 : 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
     const {along, across, cos, sin} = makeStripes.turn(s.angle, width / unit, height / unit);
     // Forks grow one after another as the slider moves, and crowded patterns get more of them.
-    const amount = s.forks / 100 * FORKS * (.35 + .65 * s.density / 100), forks = [];
+    const amount = steep(s.forks) * FORKS / 2 * (.35 + .65 * s.density / 100), forks = [];
     for (let i = 0; i < FORKS; i++) {
       const x = (roll() - .5) * along, y = (roll() - .5) * across * 1.2, long = .06 + .22 * roll(), side = roll() < .65 ? 1 : -1;
       forks.push(x, y, long * Math.min(1, Math.max(0, amount - i)), side);
@@ -305,8 +307,7 @@ void main(){
     gl.uniform4fv(at("edge"), edge);
     gl.uniform4fv(at("wall"), wall);
     gl.uniform1f(at("pixel"), 1 / unit);
-    gl.uniform1f(at("curve"), s.curve / 100);
-    // Raggedness climbs faster toward the top of its slider, up to 2.
+    gl.uniform1f(at("curve"), giraffe ? s.curve / 100 : steep(s.curve));
     gl.uniform1f(at("ragged"), s.ragged / 100 * (1 + (s.ragged / 100) ** 2));
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
     gl.uniform1f(at("ghost"), s.ghost / 100);
