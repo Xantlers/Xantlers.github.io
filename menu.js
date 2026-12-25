@@ -5,7 +5,7 @@ const apps = [
   {group: "Tools", name: "TABulator", href: "/TabTool/", picture: "/tabulator.webp", about: "A basic set of calculators for Test and Balance field work", words: "hvac air balancing calculator"},
   {group: "Tools", name: "Moonrise", href: "/Moonrise/", picture: "/phase.webp", about: "A clean and simple moon phase and solar system info tool", words: "planets sun astronomy"},
   {group: "Tools", name: "ZebrArp", href: "/zebrarp/", picture: "/zebrarp.webp", about: "An analogue style drone synth with an arpeggiator and chorus", words: "music sound synthesizer plug-in plugin mac", plugin: "/zebrarp/ZebrArp-mac.zip"},
-  {group: "Tools", name: "Stripes", href: "/stripes/", picture: "/stripes.webp", about: "A zebra stripe pattern maker that saves your design as an image", words: "zebra pattern generator wallpaper texture picture png"},
+  {group: "Tools", name: "Stripes", href: "/stripes/", picture: "/stripes.webp", about: "A zebra and giraffe pattern maker that saves your design as an image", words: "zebra giraffe pattern generator wallpaper texture picture png"},
   {group: "Games", name: "Sudoku", href: "/sudoku/", picture: "/sudoku.webp", about: "A light sudoku with notes, three levels and no timer", words: "numbers puzzle"},
   {group: "Games", name: "Blackjack", href: "/blackjack/", picture: "/blackjack.webp", about: "A simple blackjack played for points, with a coach mode", words: "cards 21"},
   {group: "Games", name: "Hold'em", href: "/holdem/", picture: "/holdem.webp", about: "A simple hold'em against the dealer, with a coach mode", words: "cards texas poker"},

@@ -10,6 +10,6 @@ The sudoku game is `sudoku/index.html`. It is one file with no libraries, and it
 
 The drone synth, ZebrArp, is `zebrarp/index.html`, also one file with no libraries. Its sound is made in the page, and it saves the knob settings in the player's browser. The plug-in download, `zebrarp/ZebrArp-mac.zip`, is a copy of the newest release from [Xantlers/ZebrArp](https://github.com/Xantlers/ZebrArp/releases).
 
-The zebra pattern maker is `stripes/index.html`, also one file with no libraries. The browser's graphics chip draws the pattern (WebGL 2), and the download is the same drawing at full size. It saves the settings in the player's browser.
+The zebra and giraffe pattern maker is `stripes/index.html`, also one file with no libraries. The browser's graphics chip draws the pattern (WebGL 2), and the download is the same drawing at full size. It saves the settings in the player's browser.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.

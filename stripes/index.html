@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zebra stripes</title>
-<meta name="description" content="Make your own zebra stripe pattern with sliders and colors, then download it as an image. No account.">
+<title>Zebra and giraffe patterns</title>
+<meta name="description" content="Make your own zebra stripes or giraffe patches with sliders and colors, then download them as an image. No account.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#0b0b0c">
@@ -61,6 +61,11 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px
 fieldset{margin:0;border:0;display:grid;gap:10px}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 h2{font-size:16px;margin:0}
+#panel>#animal{padding:0;border:0;border-bottom:1.5px solid #4a4a4f;border-radius:0;background:none}
+#panel>#animal+*{border-top:0}
+#animal button{flex:1;min-height:46px;font-size:17px}
+#panel>#kind-row{padding-bottom:0}#kind-row+#sliders{border-top:0}
+#kind{grid-column:1/-1;margin-top:6px;font-size:17px;width:100%}
 /* The spine's switch covers its whole row. */
 #spine-on{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:0;border:0;background:none;font-size:16px}
 #spine-on::after{content:"";width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px,#fff 10px,#0000 10.5px) #4a4a4f}
@@ -112,8 +117,10 @@ header{flex-direction:column;align-items:stretch}
 <path d="M265.2 251.5C263.2 249.4 263 248.5 263 241.5C263 236.3 262.9 235.4 262.5 234C262.1 232.7 262 231.7 262 228C262 224.3 261.9 223.3 261.5 222C261.2 221 261 219.7 261 218.5C261 217.3 260.8 216 260.5 215C260.2 214.1 260 213.2 260 213C260 212.8 259.8 211.9 259.5 211C259.2 210.1 259 209 259 208.5C259 208 258.6 206.2 258 204.5C257.4 202.8 257 201 257 200.5C257 198.5 254.7 192.5 253.3 190.7C250.2 186.9 250.3 184.4 253.7 182.2C255.8 180.9 257.6 181.4 259.5 183.9C260.7 185.5 266 200.6 266 202.5C266 203.6 267.2 207.4 268.1 209.1C268.4 209.8 268.8 210.9 269 211.5C270.6 217.5 274.5 219.4 281 217.1C283.9 216.2 284.1 216.1 289.2 212.1C290.2 211.3 292.8 207.5 294 205C299.4 193.6 279.7 167.7 271.6 175.6C270.8 176.3 270.5 176.9 269.8 179.9C269.4 181.5 266.9 183.8 265.5 183.8C260.6 183.8 260.7 173.4 265.7 169C270.6 164.6 280.5 165.2 286.8 170.3C287.5 170.9 288.6 171.8 289.3 172.2C291 173.4 294.4 177.5 295.9 180.1C296.3 180.7 297.3 182.3 298 183.5C299.4 185.6 302 192.7 302 194C302 194.3 302.2 195.1 302.5 196C306.7 209.3 292.5 226 276.9 226C270.5 226 271 225.1 271 236.5C271 243.8 271.1 245.8 271.4 246.6C273 251 268.3 254.7 265.2 251.5zM50.3 251.2C48.1 250.5 47.3 249.9 44.2 246.6C36.9 239.1 39.2 217.1 46.9 219.2C50 220.1 50.6 222.6 49 227.5C45.9 237 50.2 245.7 57 243.5C57.9 243.2 58.8 243 59 243C59.6 243 63.9 241.6 64.9 241.1C65.3 240.8 67.2 240.1 69.1 239.5C71 238.8 73.2 237.9 73.9 237.4C74.7 236.9 75.8 236.3 76.5 236C81.4 234.1 85 230.1 85 226.6C85 220.9 84.1 219.6 67.5 203C60.1 195.6 53.6 188.8 53 188.1C52.5 187.3 50.7 185.2 49 183.5C47.3 181.8 45.5 179.8 45 179C44.5 178.2 42.7 176.2 41 174.5C39.3 172.8 37.6 170.9 37.2 170.2C36.8 169.6 36 168.6 35.5 168C35 167.4 33.9 165.8 33 164.5C32.1 163.2 30.9 161.5 30.3 160.8C29.7 160 28.9 158.8 28.6 158.1C28.2 157.4 27.5 156.3 27 155.5C26.5 154.7 25.8 153.6 25.5 153C25.2 152.4 24.5 151.3 24 150.5C21.2 146.3 15 131.6 15 129C15 128.8 14.8 127.9 14.5 127C13.8 124.7 13.8 114.3 14.5 112C14.8 111.1 15 110.3 15 110C15 108.9 17.6 101.6 18.6 100.2C19.1 99.3 20 97.9 20.5 97C21 96.1 21.9 94.7 22.6 93.9C24.5 91.4 26 89.5 27 87.9C28.3 86.2 41 73.3 42.7 72.2C43.3 71.8 44.5 70.9 45.2 70.3C46 69.7 47.2 68.9 47.9 68.6C48.6 68.2 49.7 67.5 50.5 67C53.7 64.8 62.3 61 64 61C64.2 61 65.1 60.8 66 60.5C81 55.7 103.9 69.5 95.9 78.5C93.6 80.9 89.7 79.8 89.1 76.6C88.6 73.4 87.8 72.4 84.4 70.7C78.9 68 73.2 67.2 69 68.5C68.1 68.8 67.2 69 67 69C66 69 59.6 71.3 58.3 72.1C57.6 72.6 56.1 73.4 55 74C52.1 75.5 49.5 77.2 47 79.5C45.8 80.6 44.4 81.8 43.8 82.2C42.3 83.1 40 85.5 39 87C38.6 87.5 37.3 89.1 36 90.5C34.8 91.8 33.4 93.4 32.9 94.1C31.8 95.6 29.9 98.2 28.4 100.1C24.3 105.3 21 118.2 22.5 123C22.8 123.9 23 125.2 23 126C23 127.5 24.9 133.8 26 136C26.3 136.6 26.8 137.7 27 138.4C27.3 139.1 27.8 140.2 28.2 140.8C28.6 141.4 29.9 143.7 31 146C33.7 151.3 39.6 160.2 43.8 165.2C44.7 166.3 45.7 167.5 46 168C46.3 168.5 47.5 169.9 48.5 171C49.5 172.1 50.7 173.6 51.1 174.2C51.6 174.8 53.7 177.2 55.9 179.4C58.1 181.6 60.2 183.8 60.5 184.4C62.4 186.9 79.8 204.6 81.9 205.9C82.6 206.4 83.6 207.4 84.1 208.1C84.6 208.8 86 210.4 87.2 211.8C89.7 214.3 92.5 219.2 92.9 221.4C93 221.9 93.3 223.1 93.5 224C96 232.3 87.3 241.8 72.5 247C71.6 247.3 70.5 247.8 70 248C68.8 248.6 61.6 251 61 251C60.8 251 59.9 251.2 59 251.5C56.5 252.3 53 252.2 50.3 251.2zM175.6 249.7C173 248.5 171 243.6 171 238.5C171 236.3 170.9 235.2 170.5 234C170.1 232.7 170 231.7 170 229C170 226.3 170.1 225.3 170.5 224C170.9 222.8 171 221.7 171 219.5C171 217.3 170.9 216.2 170.5 215C169.7 212.6 170 211.4 172 208.5C173.4 206.4 174.7 203.7 175 202C176.1 195.9 185.9 182.7 191.6 179.7C192.4 179.3 193.6 178.6 194.2 178.2C195.3 177.5 199.1 176 200 176C200.2 176 201.1 175.8 202 175.5C205.8 174.3 213.1 175.9 216.1 178.7C221.9 184.1 223.2 186.9 220.8 189.5C218.7 191.9 217.2 191.5 213 187.5C209.3 184 209.2 183.9 205 184C197.7 184.2 186.3 193.7 184.1 201.2C183.9 202 183.2 203.6 182.6 204.9C180 210 179.2 215.9 180.5 220C180.8 220.9 181 222 181 222.5C181 223 181.2 224.1 181.5 225C181.8 225.9 182 227.2 182 228C182 228.8 182.2 230.1 182.5 231C185.5 240.4 181.2 252.1 175.6 249.7zM227.6 240.9C225.9 239.5 225.6 237.8 226.5 235C226.8 234.1 227 233.2 227 233C227 232.8 227.2 231.9 227.5 231C228 229.6 228 228.7 228 222C228 215.3 228 214.4 227.5 213C227.2 212.1 227 211.2 227 211C227 210.7 226.6 209.3 226.1 207.9C224.5 203.1 225.9 200.2 229.6 200.2C231.7 200.2 236 209.2 236 213.5C236 214 236.2 215.1 236.5 216C236.9 217.3 237 218.3 237 221.5C237 224.7 236.9 225.7 236.5 227C236.2 227.9 236 229.2 236 230C236 230.8 235.8 232 235.6 232.6C235.4 233.2 235.1 234.3 235 235C234 240.3 230.2 243.3 227.6 240.9zM419 236.5C418.1 236.2 416.9 236 415.6 236C414.3 236 413 235.8 412 235.5C411.1 235.2 410 235 409.5 235C408.9 235 408 234.8 407.4 234.6C406.9 234.4 405.6 234.1 404.8 233.9C403.9 233.7 402.2 233.3 401 233C399.8 232.7 398.1 232.3 397.2 232.1C392.7 231.1 390.3 229.8 389.6 228.1C388.1 224.6 392.2 221.9 396.6 223.4C397.6 223.7 400 224.3 402.3 224.8C403 224.9 404 225.1 404.7 225.2C407 225.7 409.4 226.3 410.4 226.6C411 226.8 411.9 227 412.5 227C413 227 414.1 227.2 415 227.5C415.9 227.8 417.2 228 418 228C418.8 228 420.1 228.2 421 228.5C426.6 230.3 434.6 227.9 435.8 224C437.7 217.5 433.2 211.6 423.5 208C422.5 207.6 420.9 207 420.1 206.6C419.3 206.3 418.3 206 418 206C417.7 206 416.7 205.7 415.9 205.4C415.1 205 413.5 204.4 412.5 204C411.5 203.6 409.9 203 409 202.5C408.1 202.1 406.7 201.4 405.8 201.1C399.2 198.6 393 190.8 393 185C393 176.5 405.7 164 414.5 164C415 164 416.1 163.8 417 163.5C423.6 161.4 431.3 166.2 431 172.4C430.6 178.9 423.1 180.7 422.1 174.5C421.7 171.8 418.9 171.2 414.2 172.8C405.6 175.6 400.5 182.2 402.2 188C402.9 190.4 408.9 194.1 416 196.5C417.7 197.1 419.5 197.7 419.9 197.9C420.3 198.2 422.1 198.9 424 199.5C432.1 202.4 433.9 203.4 438.4 208C448.4 218 446 233.8 434 236C433.3 236.1 432.2 236.4 431.6 236.6C429.8 237.2 420.9 237.1 419 236.5zM334.4 230.6C333.8 230.4 332.5 230.1 331.5 230C319 228.5 315 213 323.1 196.9C324 195.1 324.9 193 325.1 192.3C325.6 190.9 329.4 186.7 331.7 185.2C332.4 184.8 333.4 184 334 183.5C336.2 181.7 339.4 179.8 341.4 179C342.5 178.6 344.1 178 344.9 177.6C348.6 176.1 358.1 176.9 360.1 178.9C367.2 186 354.7 197 339.6 197C332.2 197 331.6 197.3 329.9 201.8C329.6 202.7 329 204.1 328.7 204.9C328.3 205.7 328 206.8 328 207.4C328 208 327.8 209.1 327.5 210C324.8 218.4 332.9 225.4 342 222.5C342.9 222.2 344 222 344.5 222C345.1 222 346 221.8 346.6 221.6C347.1 221.4 348.4 221.1 349.2 220.9C350.1 220.7 351.7 220.3 352.6 220.1C353.6 219.9 355.1 219.4 356 219C361.5 216.6 363.7 216.5 365.6 218.8C367.9 221.5 365.7 225.1 361.1 226C360.4 226.1 357.3 227.1 354.2 228.1C349 229.8 348.3 230 346.5 230C345.3 230 344 230.2 343 230.5C341 231.1 336 231.2 334.4 230.6zM131.2 229.1C129 227.9 128.5 226.1 129.5 223C130.1 221 130.3 172 129.7 170.8C129.3 169.9 110.7 169.6 108.4 170.4C107.7 170.6 106.4 170.9 105.6 171C104.3 171.2 103.8 171.4 102.8 172.2C98.6 175.7 92.4 170.6 95.1 165.8C97 162.7 100.2 162 113.5 162C123.7 162 124.5 162 126 161.5C126.9 161.2 127.8 161 128.1 161C130.1 161 130.2 160 129.7 133.5C129.6 127.5 130.1 121.8 130.9 120.4C133.8 114.7 140.6 120.6 138.5 127C137.6 130 137.8 159.3 138.7 160.3C139.7 161.2 146.2 161.4 149 160.5C154.6 158.7 180.3 160 182.6 162.2C185.4 164.8 183.4 168.9 179.7 168.4C175.9 167.9 151.7 168 150 168.5C148.7 168.9 147.7 169 143.9 169C137.2 169 138 165.3 138 197.5C138 228.3 138.2 226 135.8 228.5C134.3 230 133.3 230.1 131.2 229.1zM347.7 187.2C349.9 186.1 350.1 185.6 348.2 185.8C346.8 186 343.7 187.4 343.5 188C343.4 188.6 345.9 188.1 347.7 187.2zM228.8 161.8C224.5 159.5 228.5 145.2 233.4 145.2C236.9 145.2 237.8 148 236.1 153.2C235.6 154.6 235.1 156.4 235 157.1C234.2 161.1 231.4 163.3 228.8 161.8z" transform="translate(0 1800)"/>
 </g>
 </svg></h1></div><div class="row"><button id="back" title="Go back to the pattern before the last shuffle">Back</button><button id="shuffle" class="go" title="A new pattern with the same settings">Shuffle</button><button id="reset">Reset</button></div></header>
-<div id="stage"><div id="view"><canvas role="img" aria-label="Your zebra stripe pattern"></canvas></div></div>
+<div id="stage"><div id="view"><canvas role="img" aria-label="Your pattern"></canvas></div></div>
 <div id="panel">
+<div class="pick" id="animal" role="group" aria-label="Animal"><button data-animal="zebra">Zebra</button><button data-animal="giraffe">Giraffe</button></div>
+<div id="kind-row"><label>Type<select id="kind"></select></label></div>
 <div id="sliders"></div>
 <fieldset id="spine" aria-label="Spine"><button id="spine-on" role="switch">Spine</button><div id="spots"></div></fieldset>
 <fieldset id="stripes" aria-label="Stripes"></fieldset>
@@ -146,6 +153,7 @@ precision highp float;precision highp int;
 uniform vec2 size;uniform uint seed;
 uniform float density,curve,ragged,thick,ghost;
 uniform vec4 spine;
+uniform bool giraffe;uniform vec4 shape,edge,wall;uniform float pixel;
 uniform vec4 forks[${FORKS}];
 uniform vec4 colors[4];uniform ivec2 blend;
 out vec4 result;
@@ -167,9 +175,8 @@ vec4 paint(vec4 a,vec4 b,int way,vec2 at){
   float t=way==0?at.y:way==1?at.x:way==2?(at.x+at.y)/2.:length(at-.5)*sqrt(2.);
   return mix(a,b,clamp(t,0.,1.));
 }
-void main(){
-  vec2 at=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
-  vec2 p=(at-.5)*size/sqrt(size.x*size.y);
+// Zebra: how much of the stripe color goes here, from 0 to 1.
+float stripes(vec2 p){
   // The spine is the cosine and sine of its angle, how far it sits from the middle, and 1 or 0 for on or off. The stripes turn with it, so they always run away from it.
   p=vec2(p.x*spine.x+p.y*spine.y,p.y*spine.x-p.x*spine.y);
   // How far this spot is from the spine, which wavers a little. Below 0 is one side and above is the other.
@@ -202,9 +209,60 @@ void main(){
   // Ghosts are faint, thin stripes in the gaps. They come and go.
   float thin=(1.-thick)*(.12+.4*ghost)*(.75+1.3*noise(q*vec2(.5,.11),8u))+fray*.5;
   float shade=clamp((thin-(1.-away))/soft+.5,0.,1.)*min(1.,ghost*6.)*(.18+.42*ghost);
-  vec4 back=paint(colors[2],colors[3],blend.y,at);
-  float cover=max(ink,shade);
-  result=mix(back,paint(colors[0],colors[1],blend.x,at),cover);
+  return max(ink,shade);
+}
+// Giraffe: every patch grows from a seed point until it nearly meets its neighbours, as on the animal.
+// shape is how unevenly the seeds are spread, how long patches are, which way they lean and how far their sides wander.
+// edge is half the line between patches, how deep its thorns cut into them, how many thorns there are and how much the line's corners fill in.
+// wall is how many lines are missing, how many stop partway, and how deep and how many the small thorns are.
+vec2 spot(ivec2 c){
+  uvec3 v=uvec3(uvec2(c+32768),seed+77u)*1664525u+1013904223u;
+  v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;
+  return vec2(v.xy>>8u)/16777216.;
+}
+// Thorns at random places along a line, some long and most short.
+float thorns(float along,float many,vec2 own,uint layer){
+  vec2 at=vec2(along*many,0)+own*90.;float tall=clamp(.45+1.3*noise(at*.8,layer+20u),0.,1.),thin=max(0.,1.-2.6*abs(noise(at,layer)));
+  return thin*thin*tall;
+}
+float patches(vec2 p){
+  p+=curve*.16*vec2(noise(p*1.4,21u),noise(p*1.4,22u));
+  float c=cos(shape.z),n=sin(shape.z);
+  vec2 q=vec2(p.x*c-p.y*n,(p.x*n+p.y*c)/shape.y)*density;
+  q+=curve*shape.w*(vec2(noise(q*.8,23u),noise(q*.8,24u))+.4*vec2(noise(q*2.3,25u),noise(q*2.3,26u)));
+  // Find the nearest seed.
+  ivec2 home=ivec2(floor(q)),mine=home;vec2 to=vec2(0);float best=9.;
+  for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){
+    ivec2 c=home+ivec2(x,y);vec2 d=vec2(c)+.5+shape.x*(spot(c)-.5)-q;
+    if(dot(d,d)<best){best=dot(d,d);to=d;mine=c;}
+  }
+  // Then the distance to each side it shares with a neighbour. Adding them softly fills in the corners.
+  float sum=0.,sharp=mix(60.,9.,edge.w);
+  for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){
+    if(x==0&&y==0)continue;
+    ivec2 c=mine+ivec2(x,y);
+    vec2 d=vec2(c)+.5+shape.x*(spot(c)-.5)-q,middle=(to+d)*.5;
+    float side=dot(middle,normalize(d-to));
+    // Both patches must agree on their shared side, so its luck comes from the two together.
+    bool first=c.x<mine.x||(c.x==mine.x&&c.y<mine.y);
+    vec2 luck=spot(mine+c+ivec2(900,mine.x*c.x+7*mine.y*c.y)),along=normalize(d-to);along=first?along:-along;
+    float run=dot(middle,vec2(-along.y,along.x));vec2 own=luck+(first?0.:.37);
+    // Thorns lean a little as they run in from the line.
+    float at=run+side*(own.y-.6)*1.2,cut=edge.y*thorns(at,edge.z,own,27u)+wall.z*thorns(at,wall.w,own,31u);
+    if(luck.x<wall.x)side+=.5;
+    else if(luck.x<wall.x+wall.y)side+=max(0.,run*(luck.y<.5?1.:-1.)+.12)*.7;
+    sum+=exp(-sharp*(side-cut));
+  }
+  float inside=-log(sum)/sharp;
+  float gap=edge.x*mix(2.6,.16,thick)*(1.+.5*noise(q*1.3,32u))+max(0.,.5-thick)*.25;
+  gap-=ragged*(.07*noise(q*3.4,28u)+.07*noise(q*8.,29u)+.06*noise(q*19.,30u));
+  return clamp((inside-max(gap,.004))/(pixel*density*1.3)+.5,0.,1.);
+}
+void main(){
+  vec2 at=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
+  vec2 p=(at-.5)*size/sqrt(size.x*size.y);
+  float cover=giraffe?patches(p):stripes(p);
+  result=mix(paint(colors[2],colors[3],blend.y,at),paint(colors[0],colors[1],blend.x,at),cover);
 }`;
   const program = gl.createProgram();
   for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -227,7 +285,8 @@ void main(){
     // A device that can't manage this size quietly makes a smaller picture.
     if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) return false;
     gl.viewport(0, 0, width, height);
-    const density = 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
+    const giraffe = s.animal === "giraffe", {shape, edge, wall} = makeStripes.kinds[s.giraffe.kind];
+    const density = giraffe ? 2 + 22 * (s.density / 100) ** 1.4 : 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
     const {along, across, cos, sin} = makeStripes.turn(s.spine, width / unit, height / unit);
     // Forks grow one after another as the slider moves, and crowded patterns get more of them.
     const amount = s.forks / 100 * FORKS * (.35 + .65 * s.density / 100), forks = [];
@@ -238,6 +297,11 @@ void main(){
     gl.uniform2f(at("size"), width, height);
     gl.uniform1ui(at("seed"), s.seed);
     gl.uniform1f(at("density"), density);
+    gl.uniform1i(at("giraffe"), giraffe);
+    gl.uniform4fv(at("shape"), shape);
+    gl.uniform4fv(at("edge"), edge);
+    gl.uniform4fv(at("wall"), wall);
+    gl.uniform1f(at("pixel"), 1 / unit);
     gl.uniform1f(at("curve"), s.curve / 100);
     gl.uniform1f(at("ragged"), s.ragged / 100);
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
@@ -250,6 +314,13 @@ void main(){
     return true;
   };
 };
+// The kinds of giraffe. The shader says what the numbers mean.
+makeStripes.kinds = [
+  {name: "Masai", shape: [.85, 1, 0, .3], edge: [.042, .42, 2.8, .1], wall: [.1, .3, .11, 6], colors: ["#3b2b27", "#b08a72"]},
+  {name: "Reticulated", shape: [.9, 1.1, 0, .06], edge: [.068, 0, 1, .15], wall: [.04, .04, .02, 6], colors: ["#54261a", "#d3c6bb"]},
+  {name: "South African", shape: [.85, 1.1, 0, .22], edge: [.055, .2, 2.6, .12], wall: [.1, .12, .09, 7], colors: ["#6e3f19", "#d9b98c"]},
+  {name: "Thornicroft's", shape: [.95, 1.6, .5, .16], edge: [.052, .3, 1.7, .12], wall: [.02, .4, .06, 6], colors: ["#4c352c", "#c9b8ac"]},
+];
 // How a picture of this shape measures along and across its spine. With the spine off the stripes run straight up and down.
 makeStripes.turn = (spine, wide, high) => {
   const turn = spine.on ? spine.angle * Math.PI / 180 : 0, cos = Math.cos(turn), sin = Math.sin(turn);
@@ -259,17 +330,27 @@ makeStripes.turn = (spine, wide, high) => {
 <script>
 {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
-const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["forks", "Forks"], ["ghost", "Ghost stripes"]];
+// The first four are for both animals. The rest are for the zebra only.
+const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["forks", "Forks"], ["ghost", "Ghost stripes"]], BOTH = SLIDERS.slice(0, 4);
 const SPOTS = [["angle", "Rotate", 90, "°"], ["move", "Move", 50, ""]];
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop wallpaper", 3840, 2160], ["Phone wallpaper", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
 const LEAST = 16, MOST = 4096;
+const KINDS = makeStripes.kinds;
+// Each kind of giraffe comes with its own colors. The second ones are for gradients.
+function kindColors(kind) {
+  const [patch, line] = KINDS[kind].colors;
+  return {stripes: {fill: "solid", colors: [patch, "#000000"], way: 0}, ground: {fill: "solid", colors: [line, "#ffffff"], way: 0}};
+}
 const START = {
   seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, forks: 50, ghost: 0,
   spine: {on: false, angle: 0, move: 0},
   stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
   ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0},
+  // Giraffe mode keeps its own settings, so going back and forth loses nothing.
+  animal: "zebra",
+  giraffe: {kind: 0, density: 20, curve: 50, ragged: 22, thick: 50, ...kindColors(0)},
   preset: 0, wide: 2000, high: 1500,
 };
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
@@ -277,9 +358,13 @@ const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Numbe
 // ---- Keeping the settings in this browser ----
 const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
 const valid = s => s && whole(s.seed, 0, 2 ** 31) && SLIDERS.every(([k]) => whole(s[k], 0, 100)) && s.spine && typeof s.spine.on === "boolean" && SPOTS.every(([k, , most]) => whole(s.spine[k], -most, most)) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
+  && ["zebra", "giraffe"].includes(s.animal) && s.giraffe && whole(s.giraffe.kind, 0, KINDS.length - 1) && BOTH.every(([k]) => whole(s.giraffe[k], 0, 100)) && validPaint(s.giraffe.stripes, ["solid", "gradient"]) && validPaint(s.giraffe.ground, Object.keys(FILLS))
   && whole(s.preset, 0, SIZES.length - 1) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST);
 let state = copy(START), earlier = [];
 try { const saved = {...copy(START), ...JSON.parse(localStorage.getItem(KEY))}; if (valid(saved)) state = saved; } catch {}
+// The settings that the controls change now: the zebra's own, or the giraffe's.
+const isGiraffe = () => state.animal === "giraffe", now = () => isGiraffe() ? state.giraffe : state;
+const picture = () => ({...state, ...now(), giraffe: state.giraffe});
 let saving;
 const save = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }, 300); };
 
@@ -292,7 +377,7 @@ function redraw() {
   waiting ||= requestAnimationFrame(() => {
     waiting = 0;
     const box = canvas.getBoundingClientRect(), sharp = Math.min(devicePixelRatio || 1, 2);
-    if (draw && box.width) draw(state, Math.max(1, Math.round(box.width * sharp)), Math.max(1, Math.round(box.height * sharp)));
+    if (draw && box.width) draw(picture(), Math.max(1, Math.round(box.width * sharp)), Math.max(1, Math.round(box.height * sharp)));
   });
 }
 new ResizeObserver(redraw).observe(canvas);
@@ -302,7 +387,15 @@ canvas.addEventListener("webglcontextrestored", () => { draw = makeStripes(canva
 
 // ---- The controls ----
 $("sliders").innerHTML = SLIDERS.map(([k, name]) => `<label>${name}<output></output><input type="range" id="${k}" min="0" max="100"></label>`).join("");
-for (const [k] of SLIDERS) $(k).addEventListener("input", event => { state[k] = +event.target.value; show(); });
+for (const [k] of SLIDERS) $(k).addEventListener("input", event => { now()[k] = +event.target.value; show(); });
+$("animal").addEventListener("click", event => { const {animal} = event.target.dataset; if (animal) { state.animal = animal; show(); } });
+$("kind").innerHTML = KINDS.map(({name}, i) => `<option value="${i}">${name}</option>`).join("");
+$("kind").addEventListener("change", event => {
+  // A new kind brings its colors along, except where they have been changed by hand.
+  const g = state.giraffe, was = kindColors(g.kind), next = kindColors(g.kind = +event.target.value);
+  for (const k of ["stripes", "ground"]) if (g[k].colors[0] === was[k].colors[0]) g[k].colors[0] = next[k].colors[0];
+  show();
+});
 
 $("spots").innerHTML = SPOTS.map(([k, name, most]) => `<label>${name}<output></output><input type="range" id="${k}" min="${-most}" max="${most}"></label>`).join("");
 for (const [k] of SPOTS) $(k).addEventListener("input", event => { state.spine[k] = +event.target.value; show(); });
@@ -310,7 +403,7 @@ $("spine-on").addEventListener("click", () => { state.spine.on = !state.spine.on
 // Dragging the picture moves the spine. Only the part of the drag that goes across it counts.
 let drag = null;
 view.addEventListener("pointerdown", event => {
-  if (!state.spine.on || event.button) return;
+  if (isGiraffe() || !state.spine.on || event.button) return;
   drag = {x: event.clientX, y: event.clientY, move: state.spine.move}; view.setPointerCapture(event.pointerId); event.preventDefault();
 });
 view.addEventListener("pointermove", event => {
@@ -326,11 +419,11 @@ for (const [k, name, fills] of [["stripes", "Stripes", ["solid", "gradient"]], [
 <div class="line paint"><input type="color" aria-label="${name} color"><input type="color" aria-label="${name} second color"><div class="pick ways">${WAYS.map(([sign, says], i) => `<button data-way="${i}" title="${says}" aria-label="${says}">${sign}</button>`).join("")}</div></div>`;
   $(k).addEventListener("click", event => {
     const {fill, way} = event.target.closest("button")?.dataset ?? {};
-    if (fill) state[k].fill = fill;
-    if (way) state[k].way = +way;
+    if (fill) now()[k].fill = fill;
+    if (way) now()[k].way = +way;
     if (fill || way) show();
   });
-  $(k).querySelectorAll("input").forEach((input, i) => input.addEventListener("input", () => { state[k].colors[i] = input.value; show(); }));
+  $(k).querySelectorAll("input").forEach((input, i) => input.addEventListener("input", () => { now()[k].colors[i] = input.value; show(); }));
 }
 
 $("preset").innerHTML = SIZES.map(([name, w, h], i) => `<option value="${i}">${name}${w ? ` (${w} × ${h})` : ""}</option>`).join("");
@@ -339,16 +432,16 @@ for (const k of ["wide", "high"]) $(k).addEventListener("change", event => { sta
 
 $("shuffle").addEventListener("click", () => { earlier.push(state.seed); state.seed = Math.floor(Math.random() * 2 ** 31); show(); });
 $("back").addEventListener("click", () => { state.seed = earlier.pop(); show(); });
-$("reset").addEventListener("click", () => { state = copy(START); earlier = []; show(); });
+$("reset").addEventListener("click", () => { state = {...copy(START), animal: state.animal}; earlier = []; show(); });
 
 $("download").addEventListener("click", () => {
   const [w, h] = size(), big = document.createElement("canvas"), drawBig = makeStripes(big);
   const done = says => { $("news").textContent = says; big.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); };
-  if (!drawBig?.(state, w, h)) return done("This device can't make an image that big. Try a smaller size.");
+  if (!drawBig?.(picture(), w, h)) return done("This device can't make an image that big. Try a smaller size.");
   big.toBlob(blob => {
     if (!blob) return done("This device can't make an image that big. Try a smaller size.");
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob); link.download = `zebra-stripes-${w}x${h}.png`; link.click();
+    link.href = URL.createObjectURL(blob); link.download = `${isGiraffe() ? "giraffe-patches" : "zebra-stripes"}-${w}x${h}.png`; link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     done(`Made a ${w} × ${h} image.`);
   }, "image/png");
@@ -356,11 +449,18 @@ $("download").addEventListener("click", () => {
 
 // Puts the settings on the page.
 function show() {
-  for (const [k] of SLIDERS) { const input = $(k); input.value = state[k]; input.style.setProperty("--v", state[k] / 100); input.previousElementSibling.textContent = state[k]; }
+  const giraffe = isGiraffe();
+  for (const b of $("animal").children) b.setAttribute("aria-pressed", b.dataset.animal === state.animal);
+  $("kind-row").hidden = !giraffe; $("spine").hidden = giraffe; $("kind").value = state.giraffe.kind;
+  $("stripes").querySelector("h2").textContent = giraffe ? "Patches" : "Stripes";
+  for (const [k] of SLIDERS) {
+    const input = $(k), n = now()[k]; input.parentElement.hidden = n === undefined;
+    if (n !== undefined) { input.value = n; input.style.setProperty("--v", n / 100); input.previousElementSibling.textContent = n; }
+  }
   for (const [k, , most, unit] of SPOTS) { const input = $(k), n = state.spine[k]; input.value = n; input.style.setProperty("--v", (n + most) / 2 / most); input.previousElementSibling.textContent = String(n).replace("-", "−") + unit; }
-  $("spine-on").setAttribute("aria-checked", state.spine.on); $("spots").hidden = !state.spine.on; view.classList.toggle("drag", state.spine.on);
+  $("spine-on").setAttribute("aria-checked", state.spine.on); $("spots").hidden = !state.spine.on; view.classList.toggle("drag", state.spine.on && !giraffe);
   for (const k of ["stripes", "ground"]) {
-    const {fill, colors, way} = state[k], [one, two] = $(k).querySelectorAll("input");
+    const {fill, colors, way} = now()[k], [one, two] = $(k).querySelectorAll("input");
     one.value = colors[0]; two.value = colors[1];
     two.hidden = $(k).querySelector(".ways").hidden = fill !== "gradient";
     $(k).querySelector(".paint").hidden = fill === "none";
