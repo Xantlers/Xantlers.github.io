@@ -14,14 +14,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:i
 :focus-visible{outline:4px solid #fff;outline-offset:3px}
 .top{display:flex;align-items:center;gap:10px;margin:12px 0 24px}
 burger-menu{flex:none;width:42px;height:48px}
-h1{font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0}
-/* Sarah's hand-drawn Tools and Games. They invert and move like the title. */
+h1{margin:0}
+/* Sarah's hand-drawn page names. They invert and move like the title. */
 .name{mix-blend-mode:difference}
 .name svg{display:block;height:80px;fill:#fff}
 .tools g{animation:tools .6s steps(6) infinite}
 .games g{animation:games .7s steps(7) infinite}
 @keyframes tools{to{transform:translateY(-1680px)}}
 @keyframes games{to{transform:translateY(-1960px)}}
+.about g{animation:about .6s steps(6) infinite}
+@keyframes about{to{transform:translateY(-1680px)}}
 .text{max-width:500px;padding:20px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:20px;font-weight:500;line-height:1.3}
 .text p{margin:0}
 /* Always two apps per row. Change 240px to resize them. */
@@ -47,7 +49,7 @@ h1{font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0}
 @media (hover:hover){.tiles .two p{opacity:0;transition:opacity .18s}.tiles .two:is(:hover,:focus-within) p{opacity:1}.tiles .two p a:hover{background:var(--grn);color:#000}}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
 .teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;position:sticky;top:100vh;margin-top:32px}
-/* On Tools and Games the teeth move too. */
+/* The teeth move too. */
 .teeth g{animation:teeth .4s steps(4) infinite}
 @keyframes teeth{to{transform:translateY(-800px)}}
 @media (prefers-reduced-motion:reduce){.name g,.teeth g{animation:none}}
