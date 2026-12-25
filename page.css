@@ -10,7 +10,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:i
 .home svg{display:block;width:100%;fill:#fff}
 .home g{animation:title .6s steps(6) infinite}
 @keyframes title{to{transform:translateY(-840px)}}
-@media (prefers-reduced-motion:reduce){.home g{animation:none}}
+@media (prefers-reduced-motion:reduce){:root:not([data-animations=on]) .home g{animation:none}}
 :focus-visible{outline:4px solid #fff;outline-offset:3px}
 .top{display:flex;align-items:center;gap:10px;margin:12px 0 24px}
 burger-menu{flex:none;width:42px;height:48px}
@@ -47,9 +47,11 @@ h1{margin:0}
 .tiles .two:focus-within small{opacity:1;transform:none}
 /* Where there is a mouse they appear with the description. On a touch screen they always show. */
 @media (hover:hover){.tiles .two p{opacity:0;transition:opacity .18s}.tiles .two:is(:hover,:focus-within) p{opacity:1}.tiles .two p a:hover{background:var(--grn);color:#000}}
-/* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
-.teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;position:sticky;top:100vh;margin-top:32px}
+/* The last row: the teeth, and the switch from animations.js. The blend mode inverts whatever is behind it. */
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;max-width:500px;mix-blend-mode:difference;position:sticky;top:100vh;margin-top:32px}
+/* Sarah's teeth signature. */
+.teeth{display:block;width:128px;fill:#fff}
 /* The teeth move too. */
 .teeth g{animation:teeth .4s steps(4) infinite}
 @keyframes teeth{to{transform:translateY(-800px)}}
-@media (prefers-reduced-motion:reduce){.name g,.teeth g{animation:none}}
+@media (prefers-reduced-motion:reduce){:root:not([data-animations=on]) .name g,:root:not([data-animations=on]) .teeth g{animation:none}}
