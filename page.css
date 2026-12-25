@@ -26,6 +26,10 @@ h1{margin:0}
 @keyframes about{to{transform:translateY(-1680px)}}
 .text{max-width:500px;padding:20px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:20px;font-weight:500;line-height:1.3}
 .text p{margin:0}
+.text+.text{margin-top:20px}
+.text h2{margin:0 0 12px;font-size:26px;line-height:1.1}
+.text p+p{margin-top:14px}
+.text a{color:var(--grn)}
 /* Always two apps per row. Change 240px to resize them. */
 .tiles{--gap:clamp(12px,3vw,20px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);max-width:calc(480px + var(--gap))}
 .tiles a,.two{display:grid;align-content:start;width:100%;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .15s}
