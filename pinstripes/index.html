@@ -27,7 +27,7 @@ h1{margin:0}
 .name svg{display:block;height:64px;max-width:100%;fill:#fff}
 .name g{animation:name .8s steps(8) infinite}
 @keyframes name{to{transform:translateY(-2400px)}}
-button,select,input[type=number]{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--key);min-height:46px;padding:0 14px;white-space:nowrap}
+button,select,input[type=number],#seed{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--key);min-height:46px;padding:0 14px;white-space:nowrap}
 input[type=number]{-webkit-user-select:text;user-select:text;font-variant-numeric:tabular-nums}
 button,select{cursor:pointer;touch-action:manipulation}
 select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 14px center var(--key)}
@@ -38,9 +38,9 @@ button:disabled{color:#77777c;border-color:#3c3c40;cursor:default}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100vw - 24px,560px);margin:auto;padding:12px 0 24px}
 header{display:grid;gap:10px}
 .row{display:flex;gap:8px}.row>*{flex:1}
-#seed-row label{display:flex;align-items:center;gap:8px;flex:1.7;font-size:15px}
-#seed{flex:1;width:0}
-#more-row>*{flex:1 1 auto;padding:0 10px}
+#seed-row{font-size:15px}
+#seed{margin-top:6px;width:100%;font-size:17px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;-webkit-user-select:text;user-select:text}
+header .row>button{flex:1 1 auto;padding:0 11px;font-size:16px}
 
 /* The picture stays in view while the controls scroll away under it. */
 #stage{position:sticky;top:0;z-index:2;height:44dvh;margin:0 calc(50% - 50vw);background:var(--ground);border-block:1.5px solid #3c3c40;overflow:hidden}
@@ -86,8 +86,11 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:0}
 .size{display:flex;align-items:center;gap:8px;color:#c9c9c9}
 .size input{flex:1;width:0;color:#fff}
 #preset{width:100%}
+#png,#svg{flex:1 1 auto}
 #news{margin:0;font-size:15px;font-weight:500;color:#c9c9c9}
 #news:empty{display:none}
+#license{width:min(100vw - 24px,560px);margin:0 auto;padding:4px 0 12px;text-align:right;font-size:14px;font-weight:500;color:#c9c9c9}
+#license a{color:#fff;white-space:nowrap}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
 /* The space below is a border, because Safari shows the next drawing of the strip in padding. */
 .teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;margin:4px auto 0;border-bottom:16px solid #0000;pointer-events:none}
@@ -99,6 +102,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:0}
 .name svg{height:80px}
 main{width:min(100vw - 40px,1600px);grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;gap:16px 24px;padding:20px 0}
 #stage{grid-area:1/1/3/2;top:20px;height:calc(100dvh - 40px);margin:0;border:0;background:none}
+#license{width:min(100vw - 40px,1600px)}
 }
 </style>
 <script src="/animations.js"></script>
@@ -119,12 +123,11 @@ main{width:min(100vw - 40px,1600px);grid-template:auto minmax(0,1fr)/minmax(0,1f
 <path d="M57.1 164.2C55.8 161.7 54.3 153.5 52 135.6C50.3 122.2 49.6 119.5 47.8 118.1C45.9 116.5 45.9 116.3 47.4 114.8C49.1 113.1 48.6 110.3 39.6 67.5C37 55.6 36.2 42.7 37.9 40.2C38.4 39.4 39.5 39 40.5 39.2C42 39.5 42.3 40.9 42.5 49.5C42.7 58.1 48.5 91.8 52.8 109.5C53.6 112.4 53.6 112.4 61 104.9C73.8 92 80.1 79.1 80.8 64.4C81.3 53.1 79.2 47.3 72 40.6C65.7 34.7 58.6 32.5 48 33.3C38.1 34 33.8 35.6 34.1 38.4C34.5 43.5 32.7 44.6 29.7 41.2C23.7 34.6 33.8 28 50.1 28C61.4 28 68 30.4 75.4 37.1C83.1 44.1 85.5 49.9 85.5 62C85.5 78.8 78.2 94.1 62.8 109.3L53.9 118.2 57 139.8C58.7 151.7 60.6 162 61.1 162.7C61.7 163.4 61.9 164.4 61.5 165C60.5 166.6 58.2 166.2 57.1 164.2zM285.7 159.8C283.7 158 278.3 152.3 273.6 147.2C263.7 136.5 263.3 135 268.2 127.4C273.2 119.5 276 112.8 276 108.5C276 100 269.7 97 265.9 103.5C263.5 107.4 261.5 108 260.5 105C259.5 101.9 263 96.8 267.1 95.2C274.8 92.3 281.5 98.6 281.3 108.6C281.1 114.5 279.7 118.2 274.1 127.6C271.8 131.4 270.1 134.7 270.2 135.1C270.4 135.5 275.6 141.3 281.8 147.9C289.2 155.8 293 160.6 292.6 161.5C291.7 163.8 289.7 163.3 285.7 159.8zM127.9 157.3C126.6 154.1 127.2 142 129.6 120.5C131.9 100 134.8 98.5 139 115.7C147.5 150.9 159.1 143.3 153.4 106.3C152 97.4 151.9 95.7 153.1 94.9C155.7 93.4 156.9 96.4 159.1 109C162.3 127.7 160.8 138.4 154.5 142.6C151.3 144.7 147.1 143.7 143.7 140.2C141.1 137.5 136 127.6 136 125.2C136 122.7 134 124.1 133.9 126.8C133.8 128.3 133.5 136.2 133.1 144.5C132.6 157.7 132.3 159.5 130.8 159.8C129.6 160 128.6 159.2 127.9 157.3zM310.4 155.9C308.3 153.5 307.9 144.2 309.1 120C309.8 107.3 310.4 105.5 313.7 108.1C315 109.3 315.2 111 314.6 119.5C312.6 150 312.6 149.8 314.4 152.5C317.5 157.3 314.2 160.1 310.4 155.9zM260.1 152.2C259.6 150.2 258.9 145.6 258.5 142C258.2 138.4 257 129.9 255.8 123.1C254 111.8 253.9 110.7 255.4 109.2C257.6 106.9 258.4 108.2 260.3 118C261.7 125.4 265 150.7 265 154.6C265 157.9 261.1 156 260.1 152.2zM336.6 153.8C336.1 152.3 334.7 120.7 334.6 110.5C334.5 104.1 334.7 103.5 336.6 103.2C338.7 102.9 338.8 103.4 339.5 114.5C339.9 120.8 340.7 126.3 341.2 126.6C342.9 127.7 349.1 120.7 352.1 114.5C355.4 107.6 356 99.8 353.4 96.2C351.3 93.2 349.6 93.4 345 97.6C338.8 103.2 335.3 100.4 340.6 94.1C343.5 90.6 349.5 88.4 353.4 89.4C361.2 91.3 362.6 106.5 356.2 118.3C353.7 122.9 343.9 133 341.9 133C341.4 133 341 137.9 341 144C341 154.4 340.9 155 339 155C337.9 155 336.8 154.4 336.6 153.8zM183.6 149.9C182.2 148.8 181 147 181 145.9C181 143 183.8 142.4 186.1 144.9C188.4 147.3 191.2 147 194.4 144C197.4 141.1 195.7 137.4 187.1 128.6C178 119.2 176 115.8 176 109.5C176 93.7 198.6 78.3 200.2 93C200.6 96.2 197.3 96.9 195.4 94.1C194 92.2 193.7 92.1 191.1 93.4C186.2 96 181 104.5 181 109.9C181 113.6 185.5 120.3 192.5 127C199 133.2 201 136.5 201 141.2C201 149.5 190 155 183.6 149.9zM419.5 151C418.6 149.6 420.8 147 422.9 147C425.8 147 444.3 142 448.7 140C455.9 136.8 456.1 134.9 450.4 122.8C443.1 107.4 443.7 100.6 453 94.2C458.9 90.2 466.6 92.4 464.6 97.6C464 99.1 460 99.6 460 98.1C460 96.5 454.1 99 452.5 101.3C449.8 105.1 450.7 110.8 455.5 121C460.7 131.9 461.1 135.6 457.5 139.8C454 143.9 447.6 146.7 435 149.6C422.9 152.3 420.4 152.5 419.5 151zM99.8 147.8C99.5 147.1 100.2 140.9 101.2 134C103.4 119.3 103.2 106.3 100.5 100.7C97.3 93.9 101.6 91.4 105.3 97.8C108.2 102.7 108.7 116.5 106.5 132.6C105.6 139.7 104.4 146.3 103.9 147.2C102.8 149.3 100.4 149.6 99.8 147.8zM225 139.5C224.1 138.4 223.6 132.4 223.2 119C222.9 108.5 222.5 100 222.2 100C221.9 100 220.8 100.8 219.8 101.7C218.1 103.2 217.8 103.2 216.3 101.8C214.1 99.6 215.2 97.3 219.5 95.3C222.8 93.7 223 93.4 223 88.4C223 85 223.5 82.8 224.5 82C226.9 80 228.4 82.3 228.1 87.5C228 90 228.1 92 228.3 92C228.6 92 233.5 90.9 239.2 89.5C253.1 86.2 259.5 85.8 259.5 88.4C259.5 90.1 257.9 90.7 248.5 92.6C242.4 93.8 235.5 95.5 233 96.2L228.5 97.6 228.5 119C228.5 140.5 228 143.2 225 139.5zM395.3 135.8C385.8 132.7 382.3 121.6 387.3 110.6C394.8 94.2 416.7 82.3 424.7 90.2C431.6 97.2 421.6 107.8 402.5 114C390.2 117.9 390 118 390 122.2C390 129.4 397.2 132.6 412.2 131.9C418.9 131.5 419.5 131.7 419.5 133.5C419.5 134.7 418.6 135.7 417 136.1C413.2 137.2 398.9 136.9 395.3 135.8zM400.6 108.9C413.3 105 421 99.8 421 95.3C421 88.4 402.3 96.5 395 106.6C391.4 111.7 391.5 111.7 400.6 108.9zM95.9 80.3C94 75.3 93.6 67.4 95.2 66.7C97.6 65.8 98.6 67.2 99.4 72C100.8 80.1 100.6 82.4 98.8 82.8C97.6 83 96.6 82.2 95.9 80.3zM310.6 57.4C309.2 55.9 308 53.8 308 52.7C308 49.5 312.2 43 314.2 43C316.7 43 317.6 45.7 315.8 47.8C313 51 313 52.8 315.6 54.4C316.9 55.3 318 56.9 318 58C318 60.9 313.8 60.6 310.6 57.4z" transform="translate(0 2100)"/>
 </g>
 </svg></h1></div>
-<div class="row" id="seed-row"><label>Seed<input id="seed" type="number" inputmode="numeric" min="0" max="2147483647" step="1"></label><button id="shuffle" class="go" title="A new design with the same settings">Shuffle</button></div>
-<div class="row" id="more-row"><button id="back" title="Undo the last shuffle, randomize or reset">Back</button><button id="random" title="New seed, elements, sliders and colors. The image size and links stay.">Randomize all</button><button id="reset" title="Put every setting back to how it started">Reset</button></div>
+<div class="row"><button id="back" title="Go back to before the last Shuffle, Random, Reset or new seed">Back</button><button id="shuffle" class="go" title="A new design with the same settings">Shuffle</button><button id="random" class="go" title="Random elements, sliders, colors and design. The image size and links stay.">Random</button><button id="reset" title="Put every setting back to how it started">Reset</button></div>
 </header>
 <div id="stage"><div id="frame"><canvas role="img" aria-label="Your pinstripes"></canvas></div><p id="measure"></p></div>
 <div id="panel">
-<section><div class="bar"><h2>Elements</h2><div class="pick" id="count" role="group" aria-label="Number of elements"></div></div></section>
+<section><label id="seed-row">Seed<input id="seed" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" title="The same seed and settings always make the same design. Type any letters and numbers, up to 16."></label><div class="bar"><h2>Elements</h2><div class="pick" id="count" role="group" aria-label="Number of elements"></div></div></section>
 <div id="elements" style="display:contents"></div>
 <section id="ground"><div class="bar"><h2>Background</h2><div class="pick fills"></div></div><div class="paint"></div></section>
 <section><h2>Image size</h2><select id="preset" aria-label="Image size"></select>
@@ -132,6 +135,7 @@ main{width:min(100vw - 40px,1600px);grid-template:auto minmax(0,1fr)/minmax(0,1f
 <div class="row"><button id="png" class="go">Download PNG</button><button id="svg">SVG</button></div><p id="news" role="status"></p></section>
 </div>
 </main>
+<p id="license">Page and pinstripes © 2026 Tooth.Horse, <a rel="license" title="Free to use with credit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <svg class="teeth" viewBox="3 28 473 181" role="img" aria-label="Five hand-drawn teeth">
 <g>
 <path d="M202.4 192.7C196 185.1 190.9 150.8 190 109.3C189.7 97 189.1 84 188.6 80.3C187.8 74 187.9 73.2 189.2 67.6C190 64.3 190.8 60.5 191.1 59C193 48 208.5 41.9 222.3 46.7C227.5 48.5 227.7 48.4 234.1 45.1C247.4 38.1 260.6 36.1 268.3 40C276.7 44.2 278.8 57.9 274.2 77.3C273.1 81.9 271.7 88.4 271 91.7C270.4 95 268.6 103.8 267 111.3C263.2 129.5 262 137.3 261.9 145.1C261.9 153.9 260.6 162 259.3 162.9C255.7 165.1 253.4 159.5 245.2 129.1C243.4 122.3 237 121.4 233.9 127.5C231.2 132.8 224.8 154.3 222.3 166.5C221.8 169.1 215.5 185 213.4 189.2C210.7 194.6 205.4 196.2 202.4 192.7zM143.1 189.5C141.6 187.7 140.7 185.1 139 176.3C135.6 158.7 135.4 155.7 137.3 136.5C138.2 128.2 137.6 124.7 135.6 124.7C134.2 124.7 133.5 126.7 132 134.7C126.4 166.7 116.8 166 115.6 133.7C115.4 128.5 115 121.5 114.7 118C113.4 105 111.9 91.4 111 84.3C108.5 65.5 109.8 53 114.9 46.9C115.7 45.9 116.8 44.3 117.3 43.5C121.4 35.6 134.7 35.1 142.9 42.6C147.8 47 148 47 152 41.1C155.8 35.4 164.7 32.4 168.4 35.5C175.3 41.3 176.3 47.1 176.3 78.7C176.3 110.1 176.5 109.1 165.8 142.7C163.4 150.2 160.3 160.1 159 164.7C151.8 188.9 148 194.9 143.1 189.5zM209.4 184C212.9 177.2 216.7 166.7 218.1 160.2C219.5 153.6 220.5 150.1 225.5 134.2C229.2 122.4 233.1 118 240 118C246.3 118 249.2 121.7 251.7 132.7C254.1 142.9 256.6 146.4 256.7 139.5C256.7 135.9 258.3 125.3 259.9 118.3C260.7 115 262.6 105.6 264.3 97.3C265.9 89.1 268.1 78.6 269.1 74C271.1 64.7 271.5 54.1 270.1 49.9C266.4 38.9 242.4 42.9 224.9 57.5C221.6 60.3 221.2 60.4 220 59C219.2 58.1 219.3 56.9 220.4 53.5C221.5 49.7 210.6 48.7 204 52C199.7 54.2 197.8 56.5 196.6 61C196.2 62.5 195.4 65.4 194.9 67.5C193.7 71.5 194 88.8 195.4 98.1C195.7 100.4 196 109.5 196 118.3C196 140.1 198.2 160 202.5 177C205.6 189.6 206.2 190.2 209.4 184zM150.2 174.8C151.5 170.9 153.8 163.3 155.3 158C158 148.8 159.7 143.4 161.3 139C171.1 111.9 174.4 82 170.7 55C168.6 40.1 162.3 35.4 156.2 44.4C150.1 53.4 146.2 54.1 139.4 47.1C126.7 34.1 112.6 49.3 115.3 73.1C118.8 104.5 119.9 115.5 120.7 128.3C122.1 151 123.6 152 127 132.3C129.2 119.8 134.4 114.8 140.2 120C142.3 121.9 142.3 121.9 142.1 142.5C141.9 162.6 141.9 163.2 143.7 172C146.3 185 146.8 185.2 150.2 174.8zM65.5 177C64.6 176.4 63.6 174.4 63 172.1C56.6 149.7 49.1 129.6 44.9 124.2C41 119 36.3 123.4 33 135.3C29.5 148 25.4 152.3 20.8 148C16.9 144.4 11.2 128.7 8.6 114.7C6.5 103.7 8 55.8 10.5 51.8C12 49.4 21.8 41.2 25.4 39.4C30.8 36.7 39.6 36.4 45.7 38.7C49.4 40.1 49.4 40.1 53.2 38.5C67.2 32.3 81.3 34.8 88.1 44.7C94 53.2 96.8 67.9 95.4 83C95 87.4 94.5 93.5 94.3 96.7C93.8 103.3 89.1 126.4 85.6 139.3C78.6 165 74.3 175.1 69.6 177.1C66.9 178.2 67.3 178.2 65.5 177zM444.1 169.2C438.4 166.4 436.4 160.7 435.3 144.2C434.4 130.1 433.5 128 428.2 128C424.5 128 420 135.4 420 141.4C420 144.4 417.2 150.1 415.1 151.4C409.7 154.7 405.2 152.4 399 143C391.7 131.9 390.8 129.4 388.7 115C388 109.9 386.9 104.2 386.4 102.3C385.9 100.5 384.7 96.1 383.8 92.7C382.4 87.7 382 84.8 382 79.2C382 75.1 381.7 71.3 381.2 70.3C379.4 66.4 386.6 53.2 394.6 45.5C402.7 37.6 410.1 36.2 420.3 40.3C424.9 42.2 424.9 42.2 429.3 40.8C446.6 35.2 459.9 43.8 464.7 63.7C467.3 74.3 467.3 108.9 464.7 135.1C464.1 140.6 463.4 143.5 460.6 150.6C453.2 170 450.9 172.6 444.1 169.2zM71.6 165.5C76.2 155.7 86.2 116.2 89 96.5C90.3 86.9 90.4 66.4 89 60C85.8 44.7 74.1 36.8 61 41.1C54.4 43.2 54.4 43.7 60.8 50.6C68.9 59.6 69.1 59.8 68.2 61.2C66.4 64.1 64.6 63.1 56.5 54.4C42.4 39.4 32.8 38 21.2 49.2C14.3 55.9 12.7 63.6 12.7 90C12.7 112 15.4 126.9 21.8 139.6C23.8 143.6 25.2 142.8 27 136.5C30.7 123.4 32.7 119.7 37.4 117.3C44.9 113.5 53.9 123.4 58.7 141C59.5 143.9 61.2 148.9 62.4 152C63.6 155.2 65.2 160.1 66 163C68.1 170.9 68.8 171.3 71.6 165.5zM318.5 167.3C317.4 166.6 312 159.9 310.8 157.6C309.6 155.3 306.1 143.7 304.3 136C301.4 123.7 299.7 117 296.7 106.7C294 97.4 293.8 96.4 293.3 84.3C293 77.4 292.6 70.3 292.3 68.7C291.5 63.1 295.5 55.7 301.5 51.7C305.8 48.8 309.6 48.6 316.4 50.8C324.6 53.4 330.9 52.8 337.6 48.8C358.4 36.2 364 46.3 364 96.2C364 120.2 363.9 120.8 357.3 126.9C351.6 132.3 347.6 130.2 343.7 119.7C336.8 101.1 331.5 100.9 335.1 119.4C338.1 134.8 336.2 152.7 330.9 158.8C329.3 160.8 327.4 163.1 326.9 164.1C324.9 167.3 321.1 168.8 318.5 167.3zM449.6 163.2C450.6 161.7 453.4 154.6 457 144.6C459.5 137.6 461.1 122 461.7 97C462.5 67.3 457.7 50.8 446.8 46.1C437.8 42.3 427.9 44.5 433 49.3C433.9 50.2 435.6 52.6 436.7 54.6C437.9 56.7 439.7 59.3 440.8 60.4C442.9 62.7 443.1 64.4 441.2 65.6C439.3 66.8 436.9 65 434.2 60.5C430.7 54.7 425.1 49 423.5 49.7C420.3 51.2 417.7 50.5 417.6 48.1C417.6 44.4 411.9 42.4 406 44C399.4 45.8 385.9 62.8 388 66.8C388.5 67.6 388.6 69.2 388.4 70.6C386.9 78.6 387.5 86.5 390 95C391.4 99.7 393 107.6 395 119.7C397.4 134.1 409.2 151.1 413.1 145.8C413.5 145.4 414.3 142.3 414.9 139C417.9 124.2 425.6 118.8 435.3 124.7C438.4 126.6 440 130.6 440 136.7C440.1 143.1 442.2 158.5 443.3 160.7C445.5 164.9 447.9 165.8 449.6 163.2zM324.9 157.7C330.9 150.8 332.5 140.1 329.9 123.3C325.4 93.2 336.9 88 347.8 115.3C351.5 124.7 352.8 125.4 356.2 119.9C358.7 115.9 359.6 109.3 359.1 99C358.8 94.6 358.4 85 358 77.7C356.5 46.1 353.2 43.5 333.3 58.5C330 61 329.1 61.1 326.8 59.3C325.9 58.6 324.3 58 323.3 58C322.3 58 318.9 57.2 315.7 56.3C301.3 52.2 298 56.9 298.7 80.3C299.2 95.7 299.5 97.5 303.3 109.7C304.4 113 305.9 118.5 306.7 122C312.3 146.1 314.8 154 318.7 159.4C320.6 162 321.2 161.9 324.9 157.7z"/>
@@ -358,11 +362,11 @@ const SLIDERS = [["angular", "Angularity"], ["thick", "Thickness"], ["complex", 
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle out"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Hood", 2000, 2600], ["Large print", 4096, 4096]];
-const LEAST = 64, MOST = 4096, MANY = 4, SEEDS = 2 ** 31 - 1;
+const LEAST = 64, MOST = 4096, MANY = 4;
 const element = (link, angular, thick, complex, node, fill, ...colors) => ({link, angular, thick, complex, node, focus: 0, fill, colors, way: 0});
 // Green, grey and black, like the rest of the site.
 const START = {
-  seed: 13, count: 3, wide: 2400, high: 1800,
+  seed: "0000000000000013", count: 3, wide: 2400, high: 1800,
   elements: [
     element(false, 62, 55, 25, 50, "gradient", "#3cc46e", "#1d8a48"),
     element(false, 55, 50, 25, 50, "gradient", "#dcdcdc", "#7c7c80"),
@@ -373,9 +377,14 @@ const START = {
 };
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
+// A seed is 16 letters and numbers, as in Stripes. The design needs it as one number. One that is all digits and small enough is that number, which is how seeds were saved at first.
+const LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const newSeed = () => Array.from(crypto.getRandomValues(new Uint32Array(16)), n => LETTERS[n % 36]).join("");
+const seedNumber = seed => /^\d+$/.test(seed) && +seed <= 2 ** 31 ? +seed : [...seed].reduce((sum, letter) => { sum = Math.imul(sum ^ letter.charCodeAt(), 0x5BD1E995); return sum ^ sum >>> 15; }, 0x2F0B4C47) >>> 0;
+
 // ---- Keeping the settings in this browser ----
 const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
-const valid = s => s && whole(s.seed, 0, SEEDS) && whole(s.count, 1, MANY) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST) && validPaint(s.ground, Object.keys(FILLS))
+const valid = s => s && /^[0-9A-Z]{16}$/.test(s.seed) && whole(s.count, 1, MANY) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST) && validPaint(s.ground, Object.keys(FILLS))
   && Array.isArray(s.elements) && s.elements.length === MANY && s.elements.every(e => validPaint(e, ["solid", "gradient"]) && typeof e.link === "boolean" && SLIDERS.every(([k]) => whole(e[k], 0, 100)));
 let state = copy(START), earlier = [];
 try {
@@ -385,6 +394,7 @@ try {
     const first = ["#ffe21f #ee3a34", "#2f86cc #c4e8f7", "#f3efe4 #8a8f98", "#19c2a4 #d9f26b", "#231f20 #4a1015"];
     [...saved.elements, saved.ground].forEach((paint, i) => { if (paint.colors.join(" ") === first[i]) paint.colors = copy((START.elements[i] ?? START.ground).colors); });
   }
+  if (typeof saved.seed === "number") saved.seed = String(saved.seed).padStart(16, "0");
   // Settings saved before a slider was added get its starting value.
   saved.elements = saved.elements.map((e, i) => ({...copy(START.elements[i]), ...e}));
   if (valid(saved)) state = saved;
@@ -398,7 +408,7 @@ addEventListener("pagehide", () => { if (saving) write(); });
 const stage = $("stage"), frame = $("frame"), canvas = frame.querySelector("canvas");
 // A linked element uses element 1's sliders. Its own are kept for when it is unlinked.
 const settings = i => state.elements[i && state.elements[i].link ? 0 : i];
-const design = () => makePinstripes(state.seed, state.elements.slice(0, state.count).map((_, i) => settings(i)), state.wide, state.high);
+const design = () => makePinstripes(seedNumber(state.seed), state.elements.slice(0, state.count).map((_, i) => settings(i)), state.wide, state.high);
 // Where a gradient runs in a box: [x1, y1, x2, y2] for a line, or [x, y, radius] for a circle.
 const run = (way, [l, t, r, b]) => way === 3 ? [(l + r) / 2, (t + b) / 2, Math.hypot(r - l, b - t) / 2] : [l, t, way ? r : l, way === 1 ? t : b];
 
@@ -529,9 +539,14 @@ for (const k of ["wide", "high"]) { $(k).min = LEAST; $(k).max = MOST; $(k).addE
 // What Back returns to: the parts of the settings that each step changed.
 const remember = (...keys) => { earlier.push(copy(Object.fromEntries(keys.map(k => [k, state[k]])))); if (earlier.length > 200) earlier.shift(); };
 const reseed = seed => { if (seed === state.seed) return; remember("seed"); state.seed = seed; };
-const anySeed = () => Math.floor(Math.random() * 1e6);
-$("shuffle").addEventListener("click", () => { reseed(anySeed()); show(); });
-$("seed").addEventListener("change", event => { const n = event.target.valueAsNumber; if (Number.isFinite(n)) reseed(Math.min(SEEDS, Math.max(0, Math.round(n)))); show(); });
+$("shuffle").addEventListener("click", () => { reseed(newSeed()); show(); });
+$("seed").addEventListener("focus", event => event.target.select());
+$("seed").addEventListener("change", event => {
+  // A short seed gets zeros in front.
+  const typed = event.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 16).padStart(16, "0");
+  if (/[0-9A-Z]/i.test(event.target.value)) reseed(typed);
+  show();
+});
 $("back").addEventListener("click", () => { const last = earlier.pop(); Object.assign(state, last); if (last.wide) fit(true); show(); });
 $("reset").addEventListener("click", () => { remember(...Object.keys(state)); state = copy(START); fit(true); show(); });
 
@@ -543,7 +558,7 @@ function randomize() {
     return "#" + part(0) + part(8) + part(4);
   };
   remember("seed", "count", "elements", "ground");
-  state.seed = anySeed(); state.count = one([2, 3, 3, 4]);
+  state.seed = newSeed(); state.count = one([2, 3, 3, 4]);
   const dark = Math.random() < .8, hue = r(0, 360), node = n(20, 80), spread = one([[0, 180, 30, 210], [0, 120, 240, 60], [0, 25, 50, 180], [0, 150, 210, 30]]);
   const light = () => dark ? r(52, 82) : r(18, 42);
   state.elements.forEach((e, i) => {
