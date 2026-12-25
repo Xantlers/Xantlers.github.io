@@ -32,6 +32,8 @@ h1{margin:0}
 .row{display:flex;flex:1 0 auto;gap:8px}.row button{flex:1}
 button,select,.size input{font:inherit;color:inherit;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);min-height:46px;padding:0 14px;white-space:nowrap}
 button,select{cursor:pointer;touch-action:manipulation}
+/* The same arrow as the Feedback page. The browser's own sits too close to the edge. */
+select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 14px center var(--key)}
 header button{padding:0 11px;font-size:16px}
 button:disabled{color:#77777c;border-color:#3c3c40;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -48,7 +50,7 @@ background:repeating-conic-gradient(#55555a 0 25%,#77777c 0 50%) 0 0/20px 20px}
 #panel>*{padding:12px 14px}
 #panel>*+*{border-top:1.5px solid #4a4a4f}
 
-#sliders,#spots{display:grid;gap:4px}
+#sliders{display:grid;gap:4px}
 label{display:grid;grid-template-columns:1fr auto;font-size:15px}
 output{color:#c9c9c9;font-weight:500;font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;border-radius:8px;background:none;cursor:pointer;touch-action:pan-y}
@@ -122,7 +124,7 @@ header{flex-direction:column;align-items:stretch}
 <div class="pick" id="animal" role="group" aria-label="Animal"><button data-animal="zebra">Zebra</button><button data-animal="giraffe">Giraffe</button></div>
 <div id="kind-row"><label>Type<select id="kind"></select></label></div>
 <div id="sliders"></div>
-<fieldset id="spine" aria-label="Spine"><button id="spine-on" role="switch">Spine</button><div id="spots"></div></fieldset>
+<fieldset id="spine" aria-label="Spine"><button id="spine-on" role="switch">Spine</button><label id="spot">Move<output></output><input type="range" id="move" min="-50" max="50"></label></fieldset>
 <fieldset id="stripes" aria-label="Stripes"></fieldset>
 <fieldset id="ground" aria-label="Background"></fieldset>
 <div id="save"><select id="preset" aria-label="Image size"></select>
@@ -152,7 +154,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
 precision highp float;precision highp int;
 uniform vec2 size;uniform uint seed;
 uniform float density,curve,ragged,thick,ghost;
-uniform vec4 spine;
+uniform vec2 turn,spine;
 uniform bool giraffe;uniform vec4 shape,edge,wall;uniform float pixel;
 uniform vec4 forks[${FORKS}];
 uniform vec4 colors[4];uniform ivec2 blend;
@@ -177,12 +179,11 @@ vec4 paint(vec4 a,vec4 b,int way,vec2 at){
 }
 // Zebra: how much of the stripe color goes here, from 0 to 1.
 float stripes(vec2 p){
-  // The spine is the cosine and sine of its angle, how far it sits from the middle, and 1 or 0 for on or off. The stripes turn with it, so they always run away from it.
-  p=vec2(p.x*spine.x+p.y*spine.y,p.y*spine.x-p.x*spine.y);
   // How far this spot is from the spine, which wavers a little. Below 0 is one side and above is the other.
-  float off=p.y-spine.z+curve*(.035*noise(vec2(p.x*1.6,.5),9u)+.25/density*noise(vec2(p.x*density*.3,.5),10u));
+  // The spine is how far it sits from the middle, and 1 or 0 for on or off. The stripes always run away from it.
+  float off=p.y-spine.x+curve*(.035*noise(vec2(p.x*1.6,.5),9u)+.25/density*noise(vec2(p.x*density*.3,.5),10u));
   // Stripes sweep back as they leave the spine, and the two sides don't quite line up. The spine covers the join.
-  p.x+=spine.w*(curve*.8*(sqrt(off*off+.02)-.14)+sign(off)*.17/density);
+  p.x+=spine.y*(curve*.8*(sqrt(off*off+.02)-.14)+sign(off)*.17/density);
   // Bend the page. Everything after this follows the bends.
   p.x+=curve*(.17*noise(p*vec2(.9,1.2),1u)+.06*noise(p*vec2(2.,2.8),2u)+.45/density*noise(p*density*vec2(.22,.16),3u));
   // Phase counts stripes from left to right: one more stripe for every full turn.
@@ -203,7 +204,7 @@ float stripes(vec2 p){
   width+=fray;
   // Close to the spine every stripe widens until they all meet, so the gaps between them end in points.
   float core=.08+.25*thick,reach=1.+.6*max(curve,ragged)*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
-  width+=spine.w*1.6*exp(-near*near*.9-near*1.1);
+  width+=spine.y*1.6*exp(-near*near*.9-near*1.1);
   float soft=clamp(fwidth(away-width),1e-4,.5);
   float ink=clamp((width-away)/soft+.5,0.,1.);
   // Ghosts are faint, thin stripes in the gaps. They come and go.
@@ -261,6 +262,8 @@ float patches(vec2 p){
 void main(){
   vec2 at=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
   vec2 p=(at-.5)*size/sqrt(size.x*size.y);
+  // Turn the page. Everything but the gradients turns with it.
+  p=vec2(p.x*turn.x+p.y*turn.y,p.y*turn.x-p.x*turn.y);
   float cover=giraffe?patches(p):stripes(p);
   result=mix(paint(colors[2],colors[3],blend.y,at),paint(colors[0],colors[1],blend.x,at),cover);
 }`;
@@ -279,7 +282,7 @@ void main(){
   // The color parts are multiplied by how solid the color is, which is how a canvas keeps see-through ones.
   const color = hex => hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0];
 
-  // The sliders run from 0 to 100. The spine is {on, angle: -90 to 90 degrees, move: -50 to 50, from one edge to the other}. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle}.
+  // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees. The spine is {on, move: -50 to 50, from one edge to the other}. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle}.
   return (s, width, height) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     // A device that can't manage this size quietly makes a smaller picture.
@@ -287,7 +290,7 @@ void main(){
     gl.viewport(0, 0, width, height);
     const giraffe = s.animal === "giraffe", {shape, edge, wall} = makeStripes.kinds[s.giraffe.kind];
     const density = giraffe ? 2 + 22 * (s.density / 100) ** 1.4 : 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
-    const {along, across, cos, sin} = makeStripes.turn(s.spine, width / unit, height / unit);
+    const {along, across, cos, sin} = makeStripes.turn(s.angle, width / unit, height / unit);
     // Forks grow one after another as the slider moves, and crowded patterns get more of them.
     const amount = s.forks / 100 * FORKS * (.35 + .65 * s.density / 100), forks = [];
     for (let i = 0; i < FORKS; i++) {
@@ -306,7 +309,8 @@ void main(){
     gl.uniform1f(at("ragged"), s.ragged / 100);
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
     gl.uniform1f(at("ghost"), s.ghost / 100);
-    gl.uniform4f(at("spine"), cos, sin, s.spine.move / 100 * across, s.spine.on ? 1 : 0);
+    gl.uniform2f(at("turn"), cos, sin);
+    gl.uniform2f(at("spine"), s.spine.move / 100 * across, s.spine.on ? 1 : 0);
     gl.uniform4fv(at("forks"), forks);
     gl.uniform4fv(at("colors"), [s.stripes, s.ground].flatMap(({fill, colors: [a, b]}) => fill === "none" ? [null, null] : [a, fill === "gradient" ? b : a]).flatMap(color));
     gl.uniform2i(at("blend"), s.stripes.way, s.ground.way);
@@ -321,21 +325,20 @@ makeStripes.kinds = [
   {name: "South African", shape: [.85, 1.1, 0, .22], edge: [.055, .2, 2.6, .12], wall: [.1, .12, .09, 7], colors: ["#6e3f19", "#d9b98c"]},
   {name: "Thornicroft's", shape: [.95, 1.6, .5, .16], edge: [.052, .3, 1.7, .12], wall: [.02, .4, .06, 6], colors: ["#4c352c", "#c9b8ac"]},
 ];
-// How a picture of this shape measures along and across its spine. With the spine off the stripes run straight up and down.
-makeStripes.turn = (spine, wide, high) => {
-  const turn = spine.on ? spine.angle * Math.PI / 180 : 0, cos = Math.cos(turn), sin = Math.sin(turn);
+// How a picture of this shape measures along and across its spine, once the pattern is turned. At 0 the stripes run up and down and the spine runs across.
+makeStripes.turn = (angle, wide, high) => {
+  const turn = angle * Math.PI / 180, cos = Math.cos(turn), sin = Math.sin(turn);
   return {cos, sin, along: Math.abs(cos) * wide + Math.abs(sin) * high, across: Math.abs(sin) * wide + Math.abs(cos) * high};
 };
 </script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
-// The first four are for both animals. The rest are for the zebra only.
-const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["forks", "Forks"], ["ghost", "Ghost stripes"]], BOTH = SLIDERS.slice(0, 4);
-const SPOTS = [["angle", "Rotate", 90, "°"], ["move", "Move", 50, ""]];
+// The first five are for both animals. The rest are for the zebra only.
+const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["angle", "Rotate", -180, 180, "°"], ["forks", "Forks"], ["ghost", "Ghost stripes"]], BOTH = SLIDERS.slice(0, 5);
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
-const SIZES = [["Square", 2048, 2048], ["Desktop wallpaper", 3840, 2160], ["Phone wallpaper", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
+const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
 const LEAST = 16, MOST = 4096;
 const KINDS = makeStripes.kinds;
 // Each kind of giraffe comes with its own colors. The second ones are for gradients.
@@ -344,24 +347,29 @@ function kindColors(kind) {
   return {stripes: {fill: "solid", colors: [patch, "#000000"], way: 0}, ground: {fill: "solid", colors: [line, "#ffffff"], way: 0}};
 }
 const START = {
-  seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, forks: 50, ghost: 0,
-  spine: {on: false, angle: 0, move: 0},
+  seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, angle: 0, forks: 50, ghost: 0,
+  spine: {on: false, move: 0},
   stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
   ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0},
   // Giraffe mode keeps its own settings, so going back and forth loses nothing.
   animal: "zebra",
-  giraffe: {kind: 0, density: 20, curve: 50, ragged: 22, thick: 50, ...kindColors(0)},
+  giraffe: {kind: 0, density: 20, curve: 50, ragged: 22, thick: 50, angle: 0, ...kindColors(0)},
   preset: 0, wide: 2000, high: 1500,
 };
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
 // ---- Keeping the settings in this browser ----
 const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
-const valid = s => s && whole(s.seed, 0, 2 ** 31) && SLIDERS.every(([k]) => whole(s[k], 0, 100)) && s.spine && typeof s.spine.on === "boolean" && SPOTS.every(([k, , most]) => whole(s.spine[k], -most, most)) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
-  && ["zebra", "giraffe"].includes(s.animal) && s.giraffe && whole(s.giraffe.kind, 0, KINDS.length - 1) && BOTH.every(([k]) => whole(s.giraffe[k], 0, 100)) && validPaint(s.giraffe.stripes, ["solid", "gradient"]) && validPaint(s.giraffe.ground, Object.keys(FILLS))
+const fits = (s, sliders) => sliders.every(([k, , low = 0, high = 100]) => whole(s[k], low, high));
+const valid = s => s && whole(s.seed, 0, 2 ** 31) && fits(s, SLIDERS) && s.spine && typeof s.spine.on === "boolean" && whole(s.spine.move, -50, 50) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
+  && ["zebra", "giraffe"].includes(s.animal) && s.giraffe && whole(s.giraffe.kind, 0, KINDS.length - 1) && fits(s.giraffe, BOTH) && validPaint(s.giraffe.stripes, ["solid", "gradient"]) && validPaint(s.giraffe.ground, Object.keys(FILLS))
   && whole(s.preset, 0, SIZES.length - 1) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST);
 let state = copy(START), earlier = [];
-try { const saved = {...copy(START), ...JSON.parse(localStorage.getItem(KEY))}; if (valid(saved)) state = saved; } catch {}
+try {
+  // Settings saved before a control was added get its starting value. The angle used to belong to the spine.
+  const old = JSON.parse(localStorage.getItem(KEY)) ?? {}, saved = {...copy(START), angle: old.spine?.on && old.spine.angle || 0, ...old, giraffe: {...copy(START.giraffe), ...old.giraffe}};
+  if (valid(saved)) state = saved;
+} catch {}
 // The settings that the controls change now: the zebra's own, or the giraffe's.
 const isGiraffe = () => state.animal === "giraffe", now = () => isGiraffe() ? state.giraffe : state;
 const picture = () => ({...state, ...now(), giraffe: state.giraffe});
@@ -386,7 +394,7 @@ canvas.addEventListener("webglcontextlost", event => event.preventDefault());
 canvas.addEventListener("webglcontextrestored", () => { draw = makeStripes(canvas); redraw(); });
 
 // ---- The controls ----
-$("sliders").innerHTML = SLIDERS.map(([k, name]) => `<label>${name}<output></output><input type="range" id="${k}" min="0" max="100"></label>`).join("");
+$("sliders").innerHTML = SLIDERS.map(([k, name, low = 0, high = 100]) => `<label>${name}<output></output><input type="range" id="${k}" min="${low}" max="${high}"></label>`).join("");
 for (const [k] of SLIDERS) $(k).addEventListener("input", event => { now()[k] = +event.target.value; show(); });
 $("animal").addEventListener("click", event => { const {animal} = event.target.dataset; if (animal) { state.animal = animal; show(); } });
 $("kind").innerHTML = KINDS.map(({name}, i) => `<option value="${i}">${name}</option>`).join("");
@@ -397,8 +405,7 @@ $("kind").addEventListener("change", event => {
   show();
 });
 
-$("spots").innerHTML = SPOTS.map(([k, name, most]) => `<label>${name}<output></output><input type="range" id="${k}" min="${-most}" max="${most}"></label>`).join("");
-for (const [k] of SPOTS) $(k).addEventListener("input", event => { state.spine[k] = +event.target.value; show(); });
+$("move").addEventListener("input", event => { state.spine.move = +event.target.value; show(); });
 $("spine-on").addEventListener("click", () => { state.spine.on = !state.spine.on; show(); });
 // Dragging the picture moves the spine. Only the part of the drag that goes across it counts.
 let drag = null;
@@ -408,7 +415,7 @@ view.addEventListener("pointerdown", event => {
 });
 view.addEventListener("pointermove", event => {
   if (!drag) return;
-  const box = canvas.getBoundingClientRect(), {cos, sin, across} = makeStripes.turn(state.spine, box.width, box.height);
+  const box = canvas.getBoundingClientRect(), {cos, sin, across} = makeStripes.turn(state.angle, box.width, box.height);
   const by = (event.clientY - drag.y) * cos - (event.clientX - drag.x) * sin;
   state.spine.move = Math.min(50, Math.max(-50, Math.round(drag.move + by / across * 100))); show();
 });
@@ -453,12 +460,13 @@ function show() {
   for (const b of $("animal").children) b.setAttribute("aria-pressed", b.dataset.animal === state.animal);
   $("kind-row").hidden = !giraffe; $("spine").hidden = giraffe; $("kind").value = state.giraffe.kind;
   $("stripes").querySelector("h2").textContent = giraffe ? "Patches" : "Stripes";
-  for (const [k] of SLIDERS) {
-    const input = $(k), n = now()[k]; input.parentElement.hidden = n === undefined;
-    if (n !== undefined) { input.value = n; input.style.setProperty("--v", n / 100); input.previousElementSibling.textContent = n; }
+  const set = (input, n, low = 0, high = 100, unit = "") => { input.value = n; input.style.setProperty("--v", (n - low) / (high - low)); input.previousElementSibling.textContent = String(n).replace("-", "−") + unit; };
+  for (const [k, , ...range] of SLIDERS) {
+    const n = now()[k]; $(k).parentElement.hidden = n === undefined;
+    if (n !== undefined) set($(k), n, ...range);
   }
-  for (const [k, , most, unit] of SPOTS) { const input = $(k), n = state.spine[k]; input.value = n; input.style.setProperty("--v", (n + most) / 2 / most); input.previousElementSibling.textContent = String(n).replace("-", "−") + unit; }
-  $("spine-on").setAttribute("aria-checked", state.spine.on); $("spots").hidden = !state.spine.on; view.classList.toggle("drag", state.spine.on && !giraffe);
+  set($("move"), state.spine.move, -50, 50);
+  $("spine-on").setAttribute("aria-checked", state.spine.on); $("spot").hidden = !state.spine.on; view.classList.toggle("drag", state.spine.on && !giraffe);
   for (const k of ["stripes", "ground"]) {
     const {fill, colors, way} = now()[k], [one, two] = $(k).querySelectorAll("input");
     one.value = colors[0]; two.value = colors[1];
