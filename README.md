@@ -12,6 +12,6 @@ The drone synth, ZebrArp, is `zebrarp/index.html`, also one file with no librari
 
 The zebra and giraffe pattern maker is `stripes/index.html`, also one file with no libraries. The browser's graphics chip draws the pattern (WebGL 2), and the download is the same drawing at full size. It saves the settings in the player's browser.
 
-The hot rod pinstripe maker is `pinstripes/index.html`, also one file with no libraries. A numbered seed picks the lines, and the PNG and SVG downloads are the same drawing at full size. It saves the settings in the player's browser.
+The hot rod pinstripe maker is `pinstripes/index.html`, also one file with no libraries. A seed of 16 letters and numbers, as in Stripes, picks the lines, and the PNG and SVG downloads are the same drawing at full size. It saves the settings in the player's browser.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.
