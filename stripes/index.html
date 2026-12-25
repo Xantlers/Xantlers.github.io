@@ -68,7 +68,7 @@ h2{font-size:16px;margin:0}
 #animal button{flex:1;min-height:46px;font-size:17px}
 #panel>#kind-row{padding-bottom:0}#kind-row+#sliders{border-top:0}
 #kind{grid-column:1/-1;margin-top:6px;font-size:17px;width:100%}
-/* With the spine on, dragging the picture moves it. */
+/* With a circle gradient, dragging the picture moves it. */
 #view.drag{cursor:grab;touch-action:none}#view.drag:active{cursor:grabbing}
 /* A row of choices where one is picked. */
 .pick{display:flex;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);overflow:hidden}
@@ -158,7 +158,7 @@ uniform float density,curve,ragged,thick,ghost,tiger;
 uniform vec2 turn,spine;
 uniform bool giraffe;uniform vec4 shape,edge,wall;uniform float pixel;
 uniform vec4 forks[${FORKS}];
-uniform vec4 colors[6];uniform ivec3 blend;uniform vec2 fade[3];
+uniform vec4 colors[6];uniform ivec3 blend;uniform vec4 fade[3];
 out vec4 result;
 const float PI=3.14159265;
 
@@ -173,10 +173,10 @@ float noise(vec2 p,uint layer){
   return 1.5*mix(mix(dot(slope(i,layer),f),dot(slope(i+o.yx,layer),f-vec2(1,0)),u.x),
     mix(dot(slope(i+o,layer),f-vec2(0,1)),dot(slope(i+1,layer),f-1.),u.x),u.y);
 }
-// Turns a color, or two blended down, across, corner to corner or out from the middle, into the color here.
-// fade is where the two are half and half, and how much room the change takes, where 1 is the whole way.
-vec4 paint(vec4 a,vec4 b,int way,vec2 fade,vec2 at){
-  float t=way==0?at.y:way==1?at.x:way==2?(at.x+at.y)/2.:length(at-.5)*sqrt(2.);
+// Turns a color, or two blended down, across, corner to corner or out from a point, into the color here.
+// fade is where the two are half and half, how much room the change takes, where 1 is the whole way, and the point.
+vec4 paint(vec4 a,vec4 b,int way,vec4 fade,vec2 at){
+  float t=way==0?at.y:way==1?at.x:way==2?(at.x+at.y)/2.:length(at-fade.zw)*sqrt(2.);
   // The change always takes at least a pixel, so that a sudden one still has a smooth edge.
   return mix(a,b,clamp((t-fade.x)/max(fade.y,fwidth(t))+.5,0.,1.));
 }
@@ -295,7 +295,7 @@ void main(){
   // The color parts are multiplied by how solid the color is, which is how a canvas keeps see-through ones.
   const color = hex => hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0];
 
-  // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees, and move, which puts the spine from -50 at one edge to 50 at the other. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle, mid: where its middle is, 0 to 100, scale: how much room it takes, 0 to 200}.
+  // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees, and move, which puts the spine from -50 at one edge to 50 at the other. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 out from a point, mid: where its middle is, 0 to 100, scale: how much room it takes, 0 to 200, x and y: the point, from 0 to 100 across and down}.
   return (s, width, height) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     // A device that can't manage this size quietly makes a smaller picture.
@@ -328,7 +328,7 @@ void main(){
     gl.uniform4fv(at("forks"), forks);
     gl.uniform4fv(at("colors"), [s.stripes, s.ground, s.ghosts].flatMap(({fill, colors: [a, b]}) => fill === "none" ? [null, null] : [a, fill === "gradient" ? b : a]).flatMap(color));
     gl.uniform3i(at("blend"), s.stripes.way, s.ground.way, s.ghosts.way);
-    gl.uniform2fv(at("fade"), [s.stripes, s.ground, s.ghosts].flatMap(({mid, scale}) => [mid / 100, scale / 100]));
+    gl.uniform4fv(at("fade"), [s.stripes, s.ground, s.ghosts].flatMap(({mid, scale, x, y}) => [mid, scale, x, y].map(n => n / 100)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   };
@@ -351,10 +351,10 @@ makeStripes.turn = (angle, wide, high) => {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
 // The first five are for both animals. The rest are for the zebra only.
 const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["angle", "Rotate", -180, 180, "°"], ["forks", "Forks"], ["tiger", "Tiger"], ["ghost", "Ghost stripes"], ["spine", "Spine"], ["move", "Move", -50, 50]], BOTH = SLIDERS.slice(0, 5);
-// Every gradient has these two. The starting values run it evenly from edge to edge.
-const FADES = [["mid", "Position"], ["scale", "Scale", 0, 200, "%"]], EVEN = {mid: 50, scale: 100};
+// Every gradient has these two, and a circle has a center too. The starting values run it evenly from edge to edge.
+const FADES = [["mid", "Position"], ["scale", "Scale", 0, 200, "%"]], EVEN = {mid: 50, scale: 100, x: 50, y: 50};
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
-const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
+const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "Circle. Drag the picture to move it."]], CIRCLE = 3;
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
 const LEAST = 16, MOST = 4096;
 // Giraffe mode starts on the most recognizable kind.
@@ -379,7 +379,7 @@ const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Numbe
 
 // ---- Keeping the settings in this browser ----
 const fits = (s, sliders) => sliders.every(([k, , low = 0, high = 100]) => whole(s[k], low, high));
-const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3) && fits(p, FADES);
+const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3) && fits(p, FADES) && [p.x, p.y].every(n => n >= 0 && n <= 100);
 const valid = s => s && whole(s.seed, 0, 2 ** 31) && fits(s, SLIDERS) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ghosts, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
   && ["zebra", "giraffe"].includes(s.animal) && s.giraffe && whole(s.giraffe.kind, 0, KINDS.length - 1) && fits(s.giraffe, BOTH) && validPaint(s.giraffe.stripes, ["solid", "gradient"]) && validPaint(s.giraffe.ground, Object.keys(FILLS))
   && whole(s.preset, 0, SIZES.length - 1) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST);
@@ -432,17 +432,21 @@ $("kind").addEventListener("change", event => {
   show();
 });
 
-// Dragging the picture moves the spine. Only the part of the drag that goes across it counts.
-let drag = null;
+// Dragging the picture moves a circle gradient. With more than one, it moves the one whose controls were used last.
+let drag = null, latest = "";
+const circle = () => {
+  const showing = ["stripes", "ghosts", "ground"].filter(k => !$(k).hidden && now()[k].fill === "gradient" && now()[k].way === CIRCLE);
+  return now()[showing.includes(latest) ? latest : showing[0]];
+};
 view.addEventListener("pointerdown", event => {
-  if (isGiraffe() || !state.spine || event.button) return;
-  drag = {x: event.clientX, y: event.clientY, move: state.move}; view.setPointerCapture(event.pointerId); event.preventDefault();
+  const paint = circle();
+  if (!paint || event.button) return;
+  drag = {paint, left: event.clientX, top: event.clientY, x: paint.x, y: paint.y}; view.setPointerCapture(event.pointerId); event.preventDefault();
 });
 view.addEventListener("pointermove", event => {
   if (!drag) return;
-  const box = canvas.getBoundingClientRect(), {cos, sin, across} = makeStripes.turn(state.angle, box.width, box.height);
-  const by = (event.clientY - drag.y) * cos - (event.clientX - drag.x) * sin;
-  state.move = Math.min(50, Math.max(-50, Math.round(drag.move + by / across * 100))); show();
+  const box = canvas.getBoundingClientRect(), place = (from, by) => Math.min(100, Math.max(0, Math.round((from + by * 100) * 10) / 10));
+  drag.paint.x = place(drag.x, (event.clientX - drag.left) / box.width); drag.paint.y = place(drag.y, (event.clientY - drag.top) / box.height); show();
 });
 for (const end of ["pointerup", "pointercancel"]) view.addEventListener(end, () => { drag = null; });
 
@@ -450,6 +454,7 @@ for (const [k, name, fills] of [["stripes", "Stripes", ["solid", "gradient"]], [
   $(k).innerHTML = `<div class="line"><h2>${name}</h2><div class="pick">${fills.map(f => `<button data-fill="${f}"${f === "none" ? ' title="See-through"' : ""}>${FILLS[f]}</button>`).join("")}</div></div>
 <div class="line paint"><input type="color" aria-label="${name} color"><input type="color" aria-label="${name} second color"><div class="pick ways">${WAYS.map(([sign, says], i) => `<button data-way="${i}" title="${says}" aria-label="${says}">${sign}</button>`).join("")}</div></div>
 <div class="fade">${FADES.map(([f, says, low, high]) => slider(`data-fade="${f}"`, says, low, high, `${name} gradient`)).join("")}</div>`;
+  for (const type of ["click", "input"]) $(k).addEventListener(type, () => { latest = k; });
   $(k).addEventListener("click", event => {
     const {fill, way} = event.target.closest("button")?.dataset ?? {};
     if (fill) now()[k].fill = fill;
@@ -493,8 +498,7 @@ function show() {
     if (n !== undefined) set($(k), n, ...range);
   }
   // Move only does something when there is a spine, and the ghosts' colors when there are ghosts.
-  const spine = !giraffe && state.spine > 0;
-  $("move").parentElement.hidden = !spine; view.classList.toggle("drag", spine);
+  $("move").parentElement.hidden = giraffe || !state.spine;
   $("ghosts").hidden = giraffe || !state.ghost;
   for (const k of ["stripes", "ghosts", "ground"]) {
     const paint = now()[k] ?? state[k], {fill, colors, way} = paint, [one, two] = $(k).querySelectorAll("[type=color]");
@@ -504,6 +508,7 @@ function show() {
     $(k).querySelector(".paint").hidden = fill === "none";
     for (const b of $(k).querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.fill ? b.dataset.fill === fill : +b.dataset.way === way);
   }
+  view.classList.toggle("drag", Boolean(circle()));
   $("preset").value = state.preset; $("wide").value = state.wide; $("high").value = state.high;
   document.querySelector(".size").hidden = SIZES[state.preset][1] > 0;
   $("back").disabled = !earlier.length; $("news").textContent = "";
