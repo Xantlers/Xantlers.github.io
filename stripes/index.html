@@ -50,7 +50,7 @@ background:repeating-conic-gradient(#55555a 0 25%,#77777c 0 50%) 0 0/20px 20px}
 #panel>*{padding:12px 14px}
 #panel>*+*{border-top:1.5px solid #4a4a4f}
 
-#sliders{display:grid;gap:4px}
+#sliders,.fade{display:grid;gap:4px}
 label{display:grid;grid-template-columns:1fr auto;font-size:15px}
 output{color:#c9c9c9;font-weight:500;font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;border-radius:8px;background:none;cursor:pointer;touch-action:pan-y}
@@ -158,7 +158,7 @@ uniform float density,curve,ragged,thick,ghost,tiger;
 uniform vec2 turn,spine;
 uniform bool giraffe;uniform vec4 shape,edge,wall;uniform float pixel;
 uniform vec4 forks[${FORKS}];
-uniform vec4 colors[6];uniform ivec3 blend;
+uniform vec4 colors[6];uniform ivec3 blend;uniform vec2 fade[3];
 out vec4 result;
 const float PI=3.14159265;
 
@@ -174,9 +174,11 @@ float noise(vec2 p,uint layer){
     mix(dot(slope(i+o,layer),f-vec2(0,1)),dot(slope(i+1,layer),f-1.),u.x),u.y);
 }
 // Turns a color, or two blended down, across, corner to corner or out from the middle, into the color here.
-vec4 paint(vec4 a,vec4 b,int way,vec2 at){
+// fade is where the two are half and half, and how much room the change takes, where 1 is the whole way.
+vec4 paint(vec4 a,vec4 b,int way,vec2 fade,vec2 at){
   float t=way==0?at.y:way==1?at.x:way==2?(at.x+at.y)/2.:length(at-.5)*sqrt(2.);
-  return mix(a,b,clamp(t,0.,1.));
+  // The change always takes at least a pixel, so that a sudden one still has a smooth edge.
+  return mix(a,b,clamp((t-fade.x)/max(fade.y,fwidth(t))+.5,0.,1.));
 }
 // Zebra: how much of the stripe color goes here and how much of the ghost color, from 0 to 1.
 vec2 stripes(vec2 p){
@@ -273,8 +275,8 @@ void main(){
   // Turn the page. Everything but the gradients turns with it.
   p=vec2(p.x*turn.x+p.y*turn.y,p.y*turn.x-p.x*turn.y);
   vec2 cover=giraffe?vec2(patches(p),0):stripes(p);
-  result=mix(paint(colors[2],colors[3],blend.y,at),paint(colors[4],colors[5],blend.z,at),cover.y);
-  result=mix(result,paint(colors[0],colors[1],blend.x,at),cover.x);
+  result=mix(paint(colors[2],colors[3],blend.y,fade[1],at),paint(colors[4],colors[5],blend.z,fade[2],at),cover.y);
+  result=mix(result,paint(colors[0],colors[1],blend.x,fade[0],at),cover.x);
 }`;
   const program = gl.createProgram();
   for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -293,7 +295,7 @@ void main(){
   // The color parts are multiplied by how solid the color is, which is how a canvas keeps see-through ones.
   const color = hex => hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0];
 
-  // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees, and move, which puts the spine from -50 at one edge to 50 at the other. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle}.
+  // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees, and move, which puts the spine from -50 at one edge to 50 at the other. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 from the middle, mid: where its middle is, 0 to 100, scale: how much room it takes, 0 to 200}.
   return (s, width, height) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     // A device that can't manage this size quietly makes a smaller picture.
@@ -326,6 +328,7 @@ void main(){
     gl.uniform4fv(at("forks"), forks);
     gl.uniform4fv(at("colors"), [s.stripes, s.ground, s.ghosts].flatMap(({fill, colors: [a, b]}) => fill === "none" ? [null, null] : [a, fill === "gradient" ? b : a]).flatMap(color));
     gl.uniform3i(at("blend"), s.stripes.way, s.ground.way, s.ghosts.way);
+    gl.uniform2fv(at("fade"), [s.stripes, s.ground, s.ghosts].flatMap(({mid, scale}) => [mid / 100, scale / 100]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   };
@@ -348,6 +351,8 @@ makeStripes.turn = (angle, wide, high) => {
 const $ = id => document.getElementById(id), KEY = "zebra-stripes";
 // The first five are for both animals. The rest are for the zebra only.
 const SLIDERS = [["density", "Density"], ["curve", "Curve"], ["ragged", "Raggedness"], ["thick", "Thickness"], ["angle", "Rotate", -180, 180, "°"], ["forks", "Forks"], ["tiger", "Tiger"], ["ghost", "Ghost stripes"], ["spine", "Spine"], ["move", "Move", -50, 50]], BOTH = SLIDERS.slice(0, 5);
+// Every gradient has these two. The starting values run it evenly from edge to edge.
+const FADES = [["mid", "Position"], ["scale", "Scale", 0, 200, "%"]], EVEN = {mid: 50, scale: 100};
 const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
@@ -357,14 +362,14 @@ const KINDS = makeStripes.kinds, RETICULATED = KINDS.findIndex(kind => kind.name
 // Each kind of giraffe comes with its own colors. The second ones are for gradients.
 function kindColors(kind) {
   const [patch, line] = KINDS[kind].colors;
-  return {stripes: {fill: "solid", colors: [patch, "#000000"], way: 0}, ground: {fill: "solid", colors: [line, "#ffffff"], way: 0}};
+  return {stripes: {fill: "solid", colors: [patch, "#000000"], way: 0, ...EVEN}, ground: {fill: "solid", colors: [line, "#ffffff"], way: 0, ...EVEN}};
 }
 const START = {
   seed: 7, density: 38, curve: 50, ragged: 22, thick: 50, angle: 0, forks: 50, tiger: 0, ghost: 0,
   spine: 0, move: 0,
-  stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0},
-  ghosts: {fill: "solid", colors: ["#a6a6a6", "#3cc46e"], way: 0},
-  ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0},
+  stripes: {fill: "solid", colors: ["#000000", "#07682c"], way: 0, ...EVEN},
+  ghosts: {fill: "solid", colors: ["#a6a6a6", "#3cc46e"], way: 0, ...EVEN},
+  ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0, ...EVEN},
   // Giraffe mode keeps its own settings, so going back and forth loses nothing.
   animal: "zebra",
   giraffe: {kind: RETICULATED, density: 20, curve: 50, ragged: 22, thick: 50, angle: 0, ...kindColors(RETICULATED)},
@@ -373,8 +378,8 @@ const START = {
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
 // ---- Keeping the settings in this browser ----
-const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3);
 const fits = (s, sliders) => sliders.every(([k, , low = 0, high = 100]) => whole(s[k], low, high));
+const validPaint = (p, fills) => p && fills.includes(p.fill) && Array.isArray(p.colors) && p.colors.length === 2 && p.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && whole(p.way, 0, 3) && fits(p, FADES);
 const valid = s => s && whole(s.seed, 0, 2 ** 31) && fits(s, SLIDERS) && validPaint(s.stripes, ["solid", "gradient"]) && validPaint(s.ghosts, ["solid", "gradient"]) && validPaint(s.ground, Object.keys(FILLS))
   && ["zebra", "giraffe"].includes(s.animal) && s.giraffe && whole(s.giraffe.kind, 0, KINDS.length - 1) && fits(s.giraffe, BOTH) && validPaint(s.giraffe.stripes, ["solid", "gradient"]) && validPaint(s.giraffe.ground, Object.keys(FILLS))
   && whole(s.preset, 0, SIZES.length - 1) && whole(s.wide, LEAST, MOST) && whole(s.high, LEAST, MOST);
@@ -385,6 +390,7 @@ try {
   // The spine used to be a switch with its own angle and place.
   if (typeof old.spine === "object") { const {on, angle = 0, move = 0} = old.spine; old.angle ??= on ? angle : 0; old.move = move; old.spine = on ? 40 : 0; }
   const saved = {...copy(START), ...old, giraffe: {...copy(START.giraffe), ...old.giraffe}};
+  for (const s of [saved, saved.giraffe]) for (const k of ["stripes", "ghosts", "ground"]) if (s[k]) s[k] = {...EVEN, ...s[k]};
   if (valid(saved)) state = saved;
 } catch {}
 // The settings that the controls change now: the zebra's own, or the giraffe's.
@@ -414,7 +420,8 @@ canvas.addEventListener("webglcontextlost", event => event.preventDefault());
 canvas.addEventListener("webglcontextrestored", () => { draw = makeStripes(canvas); redraw(); });
 
 // ---- The controls ----
-$("sliders").innerHTML = SLIDERS.map(([k, name, low = 0, high = 100]) => `<label>${name}<output></output><input type="range" id="${k}" min="${low}" max="${high}"></label>`).join("");
+const slider = (attribute, name, low = 0, high = 100, about = "") => `<label>${name}<output></output><input type="range" ${attribute} min="${low}" max="${high}"${about && ` aria-label="${about} ${name.toLowerCase()}"`}></label>`;
+$("sliders").innerHTML = SLIDERS.map(([k, ...rest]) => slider(`id="${k}"`, ...rest.slice(0, 3))).join("");
 for (const [k] of SLIDERS) $(k).addEventListener("input", event => { now()[k] = +event.target.value; show(); });
 $("animal").addEventListener("click", event => { const {animal} = event.target.dataset; if (animal) { state.animal = animal; show(); } });
 $("kind").innerHTML = KINDS.map(({name}, i) => `<option value="${i}">${name}</option>`).join("");
@@ -441,14 +448,16 @@ for (const end of ["pointerup", "pointercancel"]) view.addEventListener(end, () 
 
 for (const [k, name, fills] of [["stripes", "Stripes", ["solid", "gradient"]], ["ghosts", "Ghost stripes", ["solid", "gradient"]], ["ground", "Background", ["solid", "gradient", "none"]]]) {
   $(k).innerHTML = `<div class="line"><h2>${name}</h2><div class="pick">${fills.map(f => `<button data-fill="${f}"${f === "none" ? ' title="See-through"' : ""}>${FILLS[f]}</button>`).join("")}</div></div>
-<div class="line paint"><input type="color" aria-label="${name} color"><input type="color" aria-label="${name} second color"><div class="pick ways">${WAYS.map(([sign, says], i) => `<button data-way="${i}" title="${says}" aria-label="${says}">${sign}</button>`).join("")}</div></div>`;
+<div class="line paint"><input type="color" aria-label="${name} color"><input type="color" aria-label="${name} second color"><div class="pick ways">${WAYS.map(([sign, says], i) => `<button data-way="${i}" title="${says}" aria-label="${says}">${sign}</button>`).join("")}</div></div>
+<div class="fade">${FADES.map(([f, says, low, high]) => slider(`data-fade="${f}"`, says, low, high, `${name} gradient`)).join("")}</div>`;
   $(k).addEventListener("click", event => {
     const {fill, way} = event.target.closest("button")?.dataset ?? {};
     if (fill) now()[k].fill = fill;
     if (way) now()[k].way = +way;
     if (fill || way) show();
   });
-  $(k).querySelectorAll("input").forEach((input, i) => input.addEventListener("input", () => { now()[k].colors[i] = input.value; show(); }));
+  $(k).querySelectorAll("[data-fade]").forEach(input => input.addEventListener("input", () => { now()[k][input.dataset.fade] = +input.value; show(); }));
+  $(k).querySelectorAll("[type=color]").forEach((input, i) => input.addEventListener("input", () => { now()[k].colors[i] = input.value; show(); }));
 }
 
 $("preset").innerHTML = SIZES.map(([name, w, h], i) => `<option value="${i}">${name}${w ? ` (${w} × ${h})` : ""}</option>`).join("");
@@ -488,9 +497,10 @@ function show() {
   $("move").parentElement.hidden = !spine; view.classList.toggle("drag", spine);
   $("ghosts").hidden = giraffe || !state.ghost;
   for (const k of ["stripes", "ghosts", "ground"]) {
-    const {fill, colors, way} = now()[k] ?? state[k], [one, two] = $(k).querySelectorAll("input");
+    const paint = now()[k] ?? state[k], {fill, colors, way} = paint, [one, two] = $(k).querySelectorAll("[type=color]");
     one.value = colors[0]; two.value = colors[1];
-    two.hidden = $(k).querySelector(".ways").hidden = fill !== "gradient";
+    two.hidden = $(k).querySelector(".ways").hidden = $(k).querySelector(".fade").hidden = fill !== "gradient";
+    for (const [f, , ...range] of FADES) set($(k).querySelector(`[data-fade=${f}]`), paint[f], ...range);
     $(k).querySelector(".paint").hidden = fill === "none";
     for (const b of $(k).querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.fill ? b.dataset.fill === fill : +b.dataset.way === way);
   }
