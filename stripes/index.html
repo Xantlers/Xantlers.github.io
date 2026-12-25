@@ -89,7 +89,8 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:0}
 #license{width:min(100vw - 24px,560px);margin:0 auto;padding:4px 0 12px;text-align:right;font-size:14px;font-weight:500;color:#c9c9c9}
 #license a{color:#fff;white-space:nowrap}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
-.teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;margin:4px auto 0;padding-bottom:16px;pointer-events:none}
+/* The space below is a border, because Safari shows the next drawing of the strip in padding. */
+.teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;margin:4px auto 0;border-bottom:16px solid #0000;pointer-events:none}
 /* The teeth move the same way. */
 .teeth g{animation:teeth .4s steps(4) infinite}
 @keyframes teeth{to{transform:translateY(-800px)}}
