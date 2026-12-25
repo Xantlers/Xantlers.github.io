@@ -85,6 +85,8 @@ dialog button{min-height:50px}
 .plain{background:none;border-color:transparent}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
 .teeth{display:block;width:128px;fill:#fff;mix-blend-mode:difference;margin:4px auto 0;padding-bottom:16px;pointer-events:none}
+/* Open foldables and small tablets held upright: the board leaves room for the signature. */
+@media(min-width:500px){main{--side:clamp(280px,min(100vw - 24px,100dvh - 278px),600px)}}
 @media(min-width:700px){
 main{--side:clamp(280px,min(100vw - 312px,100dvh - 106px),640px);width:auto;grid-template-columns:var(--side) 240px;grid-template-rows:auto auto;gap:20px 24px;justify-content:center;padding:20px 0}
 #board{grid-row:1/3}header{align-self:end;flex-direction:column;align-items:stretch}#pads{align-self:start}h1{font-size:34px}
