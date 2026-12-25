@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zebra and giraffe patterns</title>
-<meta name="description" content="Make your own zebra stripes or giraffe patches with sliders and colors, then download them as an image. No account.">
+<meta name="description" content="Make your own zebra stripes or giraffe patches with sliders and colors, then download them as a PNG or SVG. No account.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#0b0b0c">
@@ -131,7 +131,7 @@ header{flex-direction:column;align-items:stretch}
 <fieldset id="ground" aria-label="Background"></fieldset>
 <div id="save"><select id="preset" aria-label="Image size"></select>
 <div class="size" hidden><input id="wide" type="number" inputmode="numeric" min="16" max="4096" aria-label="Width in pixels">×<input id="high" type="number" inputmode="numeric" min="16" max="4096" aria-label="Height in pixels">px</div>
-<button id="download" class="go">Download PNG</button><p id="news" role="status"></p></div>
+<div class="row"><button id="png" class="go">Download PNG</button><button id="svg" title="Shapes instead of dots, so it stays sharp at any size">SVG</button></div><p id="news" role="status"></p></div>
 </div>
 </main>
 <p id="license">Page and patterns © 2026 Tooth.Horse, <a rel="license" title="Free to use with credit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
@@ -305,14 +305,15 @@ void main(){
   const color = hex => hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0];
 
   // The sliders run from 0 to 100, apart from angle, which is -180 to 180 degrees, and move, which puts the spine from -50 at one edge to 50 at the other. A paint is {fill: "solid", "gradient" or "none", colors: two like "#000000", way: 0 down, 1 across, 2 diagonal, 3 out from a point, mid: where its middle is, 0 to 100, scale: how much room it takes, 0 to 200, x and y: the point, from 0 to 100 across and down}.
-  return (s, width, height) => {
+  // aspect is how wide the picture is for its height. A smaller copy passes the full picture's own, because rounding its size to whole dots would move the forks.
+  return (s, width, height, aspect = width / height) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     // A device that can't manage this size quietly makes a smaller picture.
     if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) return false;
     gl.viewport(0, 0, width, height);
     const giraffe = s.animal === "giraffe", {shape, edge, wall} = makeStripes.kinds[s.giraffe.kind];
     const density = giraffe ? 2 + 22 * (s.density / 100) ** 1.4 : 4 + 46 * (s.density / 100) ** 1.4, unit = Math.sqrt(width * height), roll = dice(s.seed);
-    const {along, across, cos, sin} = makeStripes.turn(s.angle, width / unit, height / unit);
+    const {along, across, cos, sin} = makeStripes.turn(s.angle, Math.sqrt(aspect), 1 / Math.sqrt(aspect));
     // Forks grow one after another as the slider moves, and crowded patterns get more of them.
     const amount = steeper(s.forks) * FORKS / 6 * (.35 + .65 * s.density / 100), forks = [];
     for (let i = 0; i < FORKS; i++) {
@@ -353,6 +354,137 @@ makeStripes.kinds = [
 makeStripes.turn = (angle, wide, high) => {
   const turn = angle * Math.PI / 180, cos = Math.cos(turn), sin = Math.sin(turn);
   return {cos, sin, along: Math.abs(cos) * wide + Math.abs(sin) * high, across: Math.abs(sin) * wide + Math.abs(cos) * high};
+};
+// The same pattern as an SVG, as text. It draws the pattern large, then traces the stripes and the ghosts into smooth outlines. Gives nothing back if the device can't draw it.
+makeStripes.svg = (s, width, height) => {
+  const canvas = document.createElement("canvas"), draw = makeStripes(canvas);
+  if (!draw) return null;
+  // About as detailed as the square picture, whatever size was asked for.
+  const large = Math.min(2048 / Math.sqrt(width * height), 4096 / Math.max(width, height)), wide = Math.max(1, Math.round(width * large)), high = Math.max(1, Math.round(height * large));
+  // Stripes in red over ghosts in green show where each one goes.
+  const plain = color => ({fill: "solid", colors: [color, color], way: 0, mid: 50, scale: 100, x: 50, y: 50}), gl = canvas.getContext("webgl2"), seen = new Uint8Array(wide * high * 4);
+  const drawn = draw({...s, stripes: plain("#ff0000"), ghosts: plain("#00ff00"), ground: plain("#000000")}, wide, high, width / height);
+  if (drawn) gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, seen);
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  if (!drawn) return null;
+
+  // Turns how much of each dot is covered, from 0 to 255, into outlines. Positions are in tenths of a dot.
+  const trace = cover => {
+    // Two dots more on every side: one that repeats the edge and an empty one, so that every shape closes just outside the picture.
+    const across = wide + 4, down = high + 4, map = new Uint8Array(across * down);
+    for (let y = 1; y < down - 1; y++) for (let x = 1; x < across - 1; x++) {
+      const from = high - 1 - Math.min(high - 1, Math.max(0, y - 2)), at = (from * wide + Math.min(wide - 1, Math.max(0, x - 2))) * 4;
+      map[y * across + x] = cover(seen[at], seen[at + 1]);
+    }
+    // An outline crosses the line from a dot to its right neighbour, numbered 2 × dot, or to the one below, 2 × dot + 1. next says which crossing follows, plus 1.
+    const next = new Int32Array(across * down * 2), inside = i => map[i] > 127;
+    for (let y = 0; y < down - 1; y++) for (let x = 0; x < across - 1; x++) {
+      const i = y * across + x, a = inside(i), b = inside(i + 1), c = inside(i + across + 1), d = inside(i + across);
+      if (a === b && b === c && c === d) continue;
+      const sides = [i * 2, i * 2 + 3, (i + across) * 2, i * 2 + 1], out = [a && !b, b && !c, c && !d, d && !a], back = [b && !a, c && !b, d && !c, a && !d];
+      if (a === c && b === d) {
+        // Two opposite corners are covered. They join up if the middle is covered too.
+        const join = map[i] + map[i + 1] + map[i + across] + map[i + across + 1] > 510 ? 1 : 3;
+        for (let k = 0; k < 4; k++) if (out[k]) next[sides[k]] = sides[(k + join) % 4] + 1;
+      } else next[sides[out.indexOf(true)]] = sides[back.indexOf(true)] + 1;
+    }
+    const path = [];
+    for (let start = 0; start < next.length; start++) {
+      if (!next[start]) continue;
+      const xs = [], ys = [];
+      for (let e = start; next[e];) {
+        const i = e >> 1, tall = e & 1, a = map[i], b = map[i + (tall ? across : 1)], t = (127.5 - a) / (b - a);
+        xs.push((i % across + (tall ? 0 : t) - 1.5) * 10); ys.push((Math.floor(i / across) + (tall ? t : 0) - 1.5) * 10);
+        const then = next[e] - 1; next[e] = 0; e = then;
+      }
+      path.push(outline(xs, ys));
+    }
+    return path.join("");
+  };
+
+  // Turns one closed loop of points into curves that stay within a third of a dot of it.
+  const outline = (xs, ys) => {
+    let n = xs.length, area = 0;
+    for (let i = 0, j = n - 1; i < n; j = i++) area += xs[j] * ys[i] - xs[i] * ys[j];
+    // Specks smaller than a dot are left out.
+    if (Math.abs(area) < 200) return "";
+    // A corner is where the way there and the way on differ sharply, and more than at the points around it.
+    const bend = xs.map((x, i) => {
+      const p = (i + n - 3) % n, q = (i + 3) % n, ax = x - xs[p], ay = ys[i] - ys[p], bx = xs[q] - x, by = ys[q] - ys[i];
+      return (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1);
+    });
+    let corners = [];
+    for (let i = 0; i < n; i++) if (bend[i] < .3 && [1, 2, 3].every(k => bend[i] < bend[(i + n - k) % n] && bend[i] <= bend[(i + k) % n])) corners.push(i);
+    // Start at a corner if there is one, and end where it starts.
+    const first = corners[0] ?? 0, turn = list => [...list.slice(first), ...list.slice(0, first), list[first]];
+    xs = turn(xs); ys = turn(ys);
+    const stops = corners.length ? [...corners.map(i => i - first), n] : [0, n];
+    const way = (from, to) => { const x = xs[to] - xs[from], y = ys[to] - ys[from], long = Math.hypot(x, y) || 1; return [x / long, y / long]; };
+    let hereX = Math.round(xs[0]), hereY = Math.round(ys[0]), text = `M${hereX} ${hereY}`;
+    const step = (letter, ...spots) => {
+      const rounded = spots.map(Math.round), last = rounded.length - 2;
+      text += letter + rounded.map((v, i) => v - (i % 2 ? hereY : hereX)).join(" ").replace(/ -/g, "-");
+      hereX = rounded[last]; hereY = rounded[last + 1];
+    };
+    // Fits one curve from point i to point j that leaves along [ax, ay] and arrives against [bx, by]. If it strays too far, it splits where it's worst.
+    const fit = (i, j, [ax, ay], [bx, by]) => {
+      const x0 = xs[i], y0 = ys[i], x3 = xs[j], y3 = ys[j], long = Math.hypot(x3 - x0, y3 - y0);
+      if (j - i < 2) return step("l", x3, y3);
+      const along = [0];
+      for (let k = i + 1; k <= j; k++) along.push(along[k - i - 1] + Math.hypot(xs[k] - xs[k - 1], ys[k] - ys[k - 1]));
+      const total = along[j - i] || 1;
+      let aa = 0, ab = 0, bb = 0, ra = 0, rb = 0;
+      for (let k = i + 1; k < j; k++) {
+        const t = along[k - i] / total, u = 1 - t, p = 3 * t * u * u, q = 3 * t * t * u, near = u * u * u + p, far = q + t * t * t, dx = xs[k] - x0 * near - x3 * far, dy = ys[k] - y0 * near - y3 * far;
+        aa += p * p; bb += q * q; ab += p * q * (ax * bx + ay * by); ra += p * (ax * dx + ay * dy); rb += q * (bx * dx + by * dy);
+      }
+      const det = aa * bb - ab * ab;
+      let a = (ra * bb - rb * ab) / det, b = (rb * aa - ra * ab) / det;
+      if (!(a > long * .01 && b > long * .01 && a < total * 2 && b < total * 2)) a = b = total / 3;
+      const x1 = x0 + ax * a, y1 = y0 + ay * a, x2 = x3 + bx * b, y2 = y3 + by * b;
+      let worst = 0, split = i + 1;
+      for (let k = i + 1; k < j; k++) {
+        const t = along[k - i] / total, u = 1 - t, c0 = u * u * u, c1 = 3 * t * u * u, c2 = 3 * t * t * u, c3 = t * t * t;
+        const off = (c0 * x0 + c1 * x1 + c2 * x2 + c3 * x3 - xs[k]) ** 2 + (c0 * y0 + c1 * y1 + c2 * y2 + c3 * y3 - ys[k]) ** 2;
+        if (off > worst) { worst = off; split = k; }
+      }
+      if (worst < 11) return step("c", x1, y1, x2, y2, x3, y3);
+      const [cx, cy] = way(Math.max(i, split - 2), Math.min(j, split + 2));
+      fit(i, split, [ax, ay], [-cx, -cy]); fit(split, j, [cx, cy], [bx, by]);
+    };
+    for (let k = 1; k < stops.length; k++) {
+      const i = stops[k - 1], j = stops[k], smooth = !corners.length && n > 4;
+      fit(i, j, smooth ? way(n - 2, 2) : way(i, Math.min(j, i + 2)), smooth ? way(2, n - 2) : way(j, Math.max(i, j - 2)));
+    }
+    return text + "z";
+  };
+
+  // The same blend as paint() in the shader. The gradient runs in a square of 1 by 1 that is stretched over the picture.
+  const W = wide * 10, H = high * 10, gradients = [];
+  const paint = (id, {fill, colors: [a, b], way, mid, scale, x, y}) => {
+    if (fill !== "gradient") return a;
+    // A scale of 0 still needs a sliver of room, or the gradient would be one flat color.
+    const room = Math.max(scale / 100, .0005), from = mid / 100 - room / 2, to = from + room, place = `gradientUnits="userSpaceOnUse" gradientTransform="scale(${W} ${H})"`;
+    const n = v => +v.toFixed(5), stop = (at, color) => `<stop offset="${n(at)}" stop-color="${color}"/>`;
+    if (way < 3) {
+      const line = way === 0 ? [0, from, 0, to] : way === 1 ? [from, 0, to, 0] : [from, from, to, to];
+      gradients.push(`<linearGradient id="${id}" ${place} ${["x1", "y1", "x2", "y2"].map((k, i) => `${k}="${n(line[i])}"`).join(" ")}>${stop(0, a)}${stop(1, b)}</linearGradient>`);
+    } else {
+      // A circle can't start before its middle, so a blend that would is already partway there.
+      const begun = Math.max(0, -from / room), middle = "#" + [1, 3, 5].map(i => { const [p, q] = [a, b].map(c => parseInt(c.slice(i, i + 2), 16)); return Math.round(p + (q - p) * begun).toString(16).padStart(2, "0"); }).join("");
+      gradients.push(`<radialGradient id="${id}" ${place} cx="${x / 100}" cy="${y / 100}" r="${n(to / Math.SQRT2)}">${stop(Math.max(0, from / to), middle)}${stop(1, b)}</radialGradient>`);
+    }
+    return `url(#${id})`;
+  };
+  const shapes = [];
+  if (s.ground.fill !== "none") shapes.push(`<path id="background" fill="${paint("background-colors", s.ground)}" d="M0 0H${W}V${H}H0z"/>`);
+  if (s.animal === "zebra" && s.ghost) {
+    // Ghosts fade in at the start of their slider. They go under the stripes, so their outline takes in the stripes too and leaves no gap between them.
+    const solid = Math.min(1, s.ghost / 100 * 8);
+    shapes.push(`<path id="ghosts" fill="${paint("ghost-colors", s.ghosts)}"${solid < 1 ? ` fill-opacity="${solid}"` : ""} fill-rule="evenodd" d="${trace((red, green) => Math.min(255, red + green / solid))}"/>`);
+  }
+  shapes.push(`<path id="${s.animal === "zebra" ? "stripes" : "patches"}" fill="${paint("pattern-colors", s.stripes)}" fill-rule="evenodd" d="${trace(red => red)}"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${gradients.length ? `<defs>${gradients.join("")}</defs>` : ""}${shapes.join("")}</svg>`;
 };
 </script>
 <script>
@@ -419,13 +551,14 @@ addEventListener("pagehide", () => { if (saving) write(); });
 // ---- The picture ----
 const view = $("view"), canvas = view.querySelector("canvas");
 let draw = makeStripes(canvas), waiting = 0;
-if (!draw) { view.innerHTML = "<p>This browser can't draw the stripes. Try a newer one, or turn on hardware acceleration in its settings.</p>"; $("download").disabled = true; }
+if (!draw) { view.innerHTML = "<p>This browser can't draw the stripes. Try a newer one, or turn on hardware acceleration in its settings.</p>"; $("png").disabled = $("svg").disabled = true; }
 const size = () => SIZES[state.preset][1] ? SIZES[state.preset].slice(1) : [state.wide, state.high];
 function redraw() {
   waiting ||= requestAnimationFrame(() => {
     waiting = 0;
     const box = canvas.getBoundingClientRect(), sharp = Math.min(devicePixelRatio || 1, 2);
-    if (draw && box.width) draw(picture(), Math.max(1, Math.round(box.width * sharp)), Math.max(1, Math.round(box.height * sharp)));
+    const [w, h] = size();
+    if (draw && box.width) draw(picture(), Math.max(1, Math.round(box.width * sharp)), Math.max(1, Math.round(box.height * sharp)), w / h);
   });
 }
 new ResizeObserver(redraw).observe(canvas);
@@ -513,17 +646,26 @@ $("random").addEventListener("click", () => {
 });
 $("reset").addEventListener("click", () => { state = {...copy(START), animal: state.animal}; earlier = []; show(); });
 
-$("download").addEventListener("click", () => {
-  const [w, h] = size(), big = document.createElement("canvas"), drawBig = makeStripes(big);
-  const done = says => { $("news").textContent = says; big.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); };
-  if (!drawBig?.(picture(), w, h)) return done("This device can't make an image that big. Try a smaller size.");
-  big.toBlob(blob => {
-    if (!blob) return done("This device can't make an image that big. Try a smaller size.");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob); link.download = `${isGiraffe() ? "giraffe-patches" : "zebra-stripes"}-${w}x${h}.png`; link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    done(`Made a ${w} × ${h} image.`);
-  }, "image/png");
+const say = words => { $("news").textContent = words; }, TOO_BIG = "This device can't make an image that big. Try a smaller size.";
+function download(blob, kind) {
+  const [w, h] = size(), link = document.createElement("a");
+  link.href = URL.createObjectURL(blob); link.download = `${isGiraffe() ? "giraffe-patches" : "zebra-stripes"}-${w}x${h}.${kind}`; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  say(`Made a ${w} × ${h} ${kind.toUpperCase()}.`);
+}
+$("png").addEventListener("click", () => {
+  const big = document.createElement("canvas"), drawBig = makeStripes(big);
+  const tidy = () => big.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+  if (!drawBig?.(picture(), ...size())) { tidy(); return say(TOO_BIG); }
+  big.toBlob(blob => { tidy(); if (blob) download(blob, "png"); else say(TOO_BIG); }, "image/png");
+});
+$("svg").addEventListener("click", () => {
+  // Tracing takes a moment, so the page says so first.
+  say("Making the SVG…"); $("svg").disabled = true;
+  setTimeout(() => {
+    try { const text = makeStripes.svg(picture(), ...size()); if (text) download(new Blob([text], {type: "image/svg+xml"}), "svg"); else say("This device can't make the SVG."); }
+    finally { $("svg").disabled = false; }
+  }, 50);
 });
 
 // Puts the settings on the page.
