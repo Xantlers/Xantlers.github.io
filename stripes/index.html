@@ -199,12 +199,12 @@ float stripes(vec2 p){
   float away=acos(clamp(cos(phase),-1.,1.)*.99999)/PI;
   // Stripes swell and taper along their length, and raggedness frays their edges.
   vec2 q=p*density;
-  float width=thick+max(curve,ragged)*.2*noise(q*vec2(.6,.13),4u);
+  float width=thick+max(curve,min(ragged,1.))*.2*noise(q*vec2(.6,.13),4u);
   float fray=ragged*(.17*noise(q*vec2(1.6,.7),5u)+.13*noise(q*vec2(4.5,1.7),6u)+.1*noise(q*vec2(12.,3.6),7u));
   width+=fray;
   // Close to the spine every stripe widens until they all meet, so the gaps between them end in points.
-  float core=.08+.25*thick,reach=1.+.6*max(curve,ragged)*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
-  width+=spine.y*1.6*exp(-near*near*.9-near*1.1);
+  float core=.08+.25*thick,reach=1.+.6*max(curve,min(ragged,1.))*noise(vec2(q.x*.8,sign(off)*3.5),11u),near=max(0.,abs(off)*density-core)/reach;
+  width+=spine.y*(1.6+.5*ragged)*exp(-near*near*.9-near*1.1);
   float soft=clamp(fwidth(away-width),1e-4,.5);
   float ink=clamp((width-away)/soft+.5,0.,1.);
   // Ghosts are faint, thin stripes in the gaps. They come and go.
@@ -257,7 +257,7 @@ float patches(vec2 p){
   float inside=-log(sum)/sharp;
   float gap=edge.x*mix(2.6,.16,thick)*(1.+.5*noise(q*1.3,32u))+max(0.,.5-thick)*.25;
   gap-=ragged*(.07*noise(q*3.4,28u)+.07*noise(q*8.,29u)+.06*noise(q*19.,30u));
-  return clamp((inside-max(gap,.004))/(pixel*density*1.3)+.5,0.,1.);
+  return clamp((inside-gap)/(pixel*density*1.3)+.5,0.,1.);
 }
 void main(){
   vec2 at=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
@@ -306,7 +306,8 @@ void main(){
     gl.uniform4fv(at("wall"), wall);
     gl.uniform1f(at("pixel"), 1 / unit);
     gl.uniform1f(at("curve"), s.curve / 100);
-    gl.uniform1f(at("ragged"), s.ragged / 100);
+    // Raggedness climbs faster toward the top of its slider, up to 2.
+    gl.uniform1f(at("ragged"), s.ragged / 100 * (1 + (s.ragged / 100) ** 2));
     gl.uniform1f(at("thick"), .12 + .76 * s.thick / 100);
     gl.uniform1f(at("ghost"), s.ghost / 100);
     gl.uniform2f(at("turn"), cos, sin);
