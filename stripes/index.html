@@ -342,7 +342,8 @@ const FILLS = {solid: "Solid", gradient: "Gradient", none: "None"};
 const WAYS = [["↓", "Top to bottom"], ["→", "Left to right"], ["↘", "Corner to corner"], ["◎", "From the middle"]];
 const SIZES = [["Square", 2048, 2048], ["Desktop", 3840, 2160], ["Phone", 1440, 3120], ["Banner", 3000, 1000], ["Large print", 4096, 4096], ["Custom size", 0, 0]];
 const LEAST = 16, MOST = 4096;
-const KINDS = makeStripes.kinds;
+// Giraffe mode starts on the most recognizable kind.
+const KINDS = makeStripes.kinds, RETICULATED = KINDS.findIndex(kind => kind.name === "Reticulated");
 // Each kind of giraffe comes with its own colors. The second ones are for gradients.
 function kindColors(kind) {
   const [patch, line] = KINDS[kind].colors;
@@ -356,7 +357,7 @@ const START = {
   ground: {fill: "solid", colors: ["#ffffff", "#3cc46e"], way: 0},
   // Giraffe mode keeps its own settings, so going back and forth loses nothing.
   animal: "zebra",
-  giraffe: {kind: 0, density: 20, curve: 50, ragged: 22, thick: 50, angle: 0, ...kindColors(0)},
+  giraffe: {kind: RETICULATED, density: 20, curve: 50, ragged: 22, thick: 50, angle: 0, ...kindColors(RETICULATED)},
   preset: 0, wide: 2000, high: 1500,
 };
 const copy = x => JSON.parse(JSON.stringify(x)), whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
