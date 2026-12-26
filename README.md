@@ -14,6 +14,6 @@ The zebra and giraffe pattern maker is `stripes/index.html`, also one file with 
 
 The hot rod pinstripe maker is `pinstripes/index.html`, also one file with no libraries. A seed of 16 letters and numbers, as in Stripes, picks the lines, and the PNG and SVG downloads are the same drawing at full size. It saves the settings in the player's browser.
 
-Horse Weather is `horse-weather/index.html`, in closed beta. The file is the whole app, encrypted behind a password page, so don't edit it here. It is made by `tools/beta.py` in the private Xantlers/horse-weather repo. It saves the horses in the player's browser.
+Horse Weather is `horse-weather/index.html`, in closed alpha. The file is the whole app, encrypted behind a password page, so don't edit it here. It is made by `tools/beta.py` in the private Xantlers/horse-weather repo. It saves the horses in the player's browser.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.
