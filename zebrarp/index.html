@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZebrArp</title>
-<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator, a chorus, a piano roll sequencer that loops, a four band EQ with soft clipping, and a room reverb where a speaker showing live sound bars can be dragged around a room of any size. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
+<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator, a chorus, a piano roll sequencer that loops, a four band EQ with soft clipping, a stereo delay, a shimmer reverb, a patch bay where effects are reordered with cables, and a room reverb where a speaker showing live sound bars can be dragged around a room of any size. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
 <meta name="description" content="A drone synth modelled on an old analogue one. Tap a key to start a note, tap it again to stop. No account.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -165,6 +165,27 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 #empty{position:sticky;left:calc(var(--side) + 12px);display:inline-block;margin:calc(var(--row)*18) 12px 0;max-width:250px;font-size:15px;color:#c9c9c9;pointer-events:none}
 #tabs .live::after{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--grn);vertical-align:2px}
 
+/* The patch bay. */
+#patch{display:flex;flex-direction:column;gap:8px;padding:10px;height:calc(6*var(--r) + 44px);--r:clamp(42px,5.6dvh,50px)}#patch.big:not(.lone){--r:clamp(44px,6.1dvh,56px);height:calc(6*var(--r) + 20px)}
+#patch-bar{display:flex;gap:8px}#patch-bar button{min-height:36px;font-size:14px;padding:0 12px;border-radius:8px}
+#bay{position:relative;flex:1;overflow:hidden;border-radius:6px;background:radial-gradient(#38383d 1.5px,#0000 2px) 0 0/22px 22px,#0b0b0c;touch-action:none}
+#patch p{margin:0;font-size:13px;font-weight:500;color:#c9c9c9}
+#cables,#plugs{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}#plugs{z-index:3}
+/* The cables have stripes of their own: green where sound runs through to the output, grey where it doesn't. */
+#cables .shade{stroke:#0009;stroke-width:9;transform:translate(3px,7px)}#cables .under{stroke:#000;stroke-width:10}#cables .cable{stroke:#98989c;stroke-width:7}#cables .stripe{stroke:#2c2c30;stroke-width:7;stroke-linecap:butt;stroke-dasharray:4 7 6 9 3 8}#cables .shine{stroke:#fff5;stroke-width:1.5;transform:translateY(-1.8px)}
+#cables .live .cable{stroke:#57cf84}#cables .live .stripe{stroke:#0b7d4a}#cables .onto .cable{stroke:#fff}
+#plugs .tip{fill:#dcdcdc;stroke:#000}#plugs .grip{fill:#3a3a3f;stroke:#000;stroke-width:1.5}#plugs .live .grip{fill:var(--fill)}#plugs .rib{stroke:#0008;stroke-width:1.5}#plugs .tail{fill:#1b1b1d;stroke:#000}
+.module{position:absolute;transform:translate(-50%,-50%);width:112px;height:58px;border:2px solid var(--light);border-radius:8px;background:#1b1b1d;box-shadow:0 0 0 2px #000,3px 8px 10px #000a;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;z-index:1}
+.module.up{z-index:2;cursor:grabbing;border-color:var(--grn)}.module.loose{border-style:dashed;border-color:#8c8c91}.module.asleep{border-color:#77777c}.module.asleep button:first-of-type{color:#a6a6a6}
+.module button{border:0;background:none;padding:0;min-height:0;font-size:14px;cursor:inherit}
+.module .lit{position:relative;width:16px;height:16px;border-radius:50%;background:#1d3a27;border:1.5px solid #6a6a6e;cursor:pointer;flex:none;z-index:2}.module .lit[aria-checked=true]{background:var(--grn);border-color:#000}.module .lit::after{content:"";position:absolute;inset:-16px -5px -16px -7px;z-index:1}
+.jacks{position:absolute;inset:-2px auto -2px -2px;width:0}.jacks.out{inset:-2px -2px -2px auto}
+.jacks i{position:absolute;left:0;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(circle,#000 4px,#98989c 4.5px 7px,#4a4a4f 7.5px);box-shadow:0 0 0 2px #000;cursor:grab}
+.jacks .ready{background:radial-gradient(circle,#000 4px,var(--grn) 4.5px)}
+/* A finger can land well outside the jack. */
+.jacks i::after{content:"";position:absolute;inset:-4px -3px -4px -26px}.jacks.out i::after{inset:-4px -26px -4px -3px}
+#bay.settle .module{transition:left .24s,top .24s}#bay.settle :is(#cables,#plugs){opacity:0}
+
 /* The reverb: its knobs beside the room, or a tab for each on a phone. */
 #reverb{--r:clamp(42px,5.6dvh,50px);display:grid;grid-template:auto/minmax(0,1fr) minmax(0,1.1fr);gap:0 12px;padding:22px 12px;justify-content:stretch}
 #reverb.big:not(.lone){--r:clamp(44px,6.1dvh,56px);padding:12px 12px 8px}
@@ -186,13 +207,14 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 #listener{width:44px;height:44px;border:0;background:none}#listener svg{display:block;width:100%;height:100%}
 #pull{width:44px;height:44px;border:0;background:none;cursor:nwse-resize}#pull::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--grn);border:2px solid #000}
 @media(max-width:699px){
-#sequencer{--side:40px;padding:8px;height:clamp(400px,calc(100dvh - 226px),620px)}#bar{gap:6px}#bar>*{flex:1 1 auto;justify-content:center;font-size:14px}#bar>button:not(#play){padding:0 7px}#bar label{padding:0 0 0 7px;gap:2px}#bar select{padding:0;max-width:62px}
+#sequencer{--side:40px;padding:8px;height:clamp(400px,calc(100dvh - 256px),620px)}#bar{gap:6px}#bar>*{flex:1 1 auto;justify-content:center;font-size:14px}#bar>button:not(#play){padding:0 7px}#bar label{padding:0 0 0 7px;gap:2px}#bar select{padding:0;max-width:62px}
 @media(max-width:380px){#bar>button:not(#play){padding:0 3px;flex:0 1 auto}#bar label{padding-left:5px}}
-#tabs{flex-wrap:wrap}#tabs button{flex:1 0 16%;min-height:42px}
+#tabs{flex-wrap:wrap}#tabs button{flex:1 0 20%;min-height:38px}
+#patch,#patch.big:not(.lone){height:clamp(470px,calc(100dvh - 256px),580px);padding:8px}#patch-bar button{flex:1;min-height:40px}.module{width:96px;font-size:13px}
 #reverb,#reverb.big{display:flex;flex-direction:column;gap:6px;--r:calc((6*43px - 40px + 12px)/6);padding:6px 2px 2px}#reverb-tabs{display:flex}#space{flex:0 0 calc(var(--r)*6);margin:0 6px 6px}#reverb-knobs{margin-bottom:6px}
 #reverb:not(.map) #space,#reverb.map #reverb-knobs{display:none}
 #speaker{width:72px;height:48px;padding:5px}}
-@media(prefers-reduced-motion:reduce){#space.settle *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#bay.settle .module{transition:none}#space.settle *{transition:none!important}}
 
 /* On a phone the news gets a line to itself, so that three buttons fit beside the name. */
 @media(max-width:699px){header{flex-wrap:wrap;gap:6px 8px}header div{display:contents}h1{flex:1 0 auto}#news{order:1;flex:0 0 100%;margin:0}header button{padding:0 9px;font-size:15px}#panel{--r:43px}}
@@ -206,6 +228,7 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 .teeth path:nth-child(4){animation-delay:-.1s}
 @keyframes teeth{0%,24.99%{visibility:visible}25%,to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.teeth path{animation:none}}
+@media(min-width:700px) and (max-width:1179px){#tabs{flex-wrap:wrap}#tabs button{flex:1 0 14%;min-height:40px}}
 @media(min-width:700px){
 h1{font-size:34px}
 #cabinet{gap:16px;padding:18px}
@@ -239,15 +262,15 @@ h1{font-size:34px}
 // It is a function so that a copy can run on the browser's audio thread, where a busy page can't make it crackle.
 // It models the signal path of an old three-oscillator analogue synth: oscillators, mixer, a four-stage ladder filter, then loudness.
 // Unlike the original, every key has a voice of its own, so that any number of notes can drone together.
-// Around it is what the original never had: an arpeggiator that plays the held keys in turn, a sequencer with voices of its own, a stereo chorus, a room, and a tone control with a soft ceiling.
+// Around it is what the original never had: an arpeggiator that plays the held keys in turn, a sequencer with voices of its own,
+// and effects that are patched together with cables: chorus, delay, shimmer, reverb and EQ.
 const makeSynth = rate => {
-  const TICK = 4, KEYS = 24, dt = TICK / rate, low = 1 - Math.exp(-2 * Math.PI * 250 / rate), {PI, tanh, tan, exp, sin, random, abs, min, max, sqrt} = Math;
+  const TICK = 4, KEYS = 24, dt = TICK / rate, {PI, tanh, tan, exp, sin, random, abs, min, max, sqrt} = Math;
   const hz = pitch => 440 * 2 ** ((pitch - 69) / 12);
   // want is what the panel says. now follows it a moment later, so that turning a knob doesn't click.
   let want = null, now = {}, lfo = random(), a440 = 0, level = 0, share = 1, lastPitch = null, hot = 0, wasHot = false, wasIdle = true;
   // held is the keys that are switched on, in the order they were tapped. beat runs from 0 to 1 over each arpeggio step.
   let held = [], octave = 0, arping = false, beat = 1, place = -1, turn = 0, playing = null, sounding = -1, wasSounding = -1;
-  const line = new Float32Array(4096); let deep = 0, head = 0, sweep = 0, reach = 0;
   let p0 = 0, p1 = 0, p2 = 0, dcIn = 0, dcOut = 0;
   const white = new Float32Array(TICK), pink = new Float32Array(TICK);
   const makeVoices = length => Array.from({length}, () => ({
@@ -255,7 +278,7 @@ const makeSynth = rate => {
     loud: 0, loudUp: false, tone: 0, toneUp: false, amp: 0, s1: 0, s2: 0, s3: 0, s4: 0, out: 0, third: 0,
   }));
   // One voice for each key, and more for the sequencer, so that it can play along with a drone.
-  const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras], room = makeRoom(), finish = makeFinish();
+  const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras], rack = makeRack({chorus: makeChorus(), delay: makeDelay(), shimmer: makeShimmer(), reverb: makeRoom(), eq: makeEq()});
   // The sequencer counts in ticks, 96 to a beat. at is where it is in the loop, and next is the note it is waiting for.
   let song = {on: false, length: 384, notes: [], edit: -1}, at96 = 0, next = 0, since = 0;
   // While the arpeggiator is on, the notes the sequencer is on go to it, in feed, and are not played as they are.
@@ -268,10 +291,10 @@ const makeSynth = rate => {
   }
   function hush() { for (const v of voices) v.on = false; playing = null; sounding = -1; }
   // Takes everything at once: the panel in real units, and the keys that should be sounding.
-  function tell({panel, notes, seq, space, eq, ping, seek}) {
+  function tell({panel, notes, seq, fx, ping, seek}) {
     if (ping !== undefined) return want && sing(-1, ping, want.songRate * .5);
     if (seek !== undefined) { at96 = seek; find(n => n.t >= at96); refeed(n => n.t < at96); for (const v of extras) v.on = false; return; }
-    want = panel; if (space) room.tell(space); if (eq) finish.tell(eq);
+    want = panel; if (fx) rack.tell(fx);
     if (seq && seq.edit !== song.edit) {
       const was = song; song = seq;
       if (song.on && !was.on) at96 = next = 0;
@@ -311,6 +334,140 @@ const makeSynth = rate => {
     // After a silence the arpeggio starts afresh, and with nothing left to play it stops.
     if (!arping || held.length) return;
     if (!feed.length) { if (!idle) { if (playing) playing.on = false; playing = null; } } else if (idle) { beat = 1; place = -1; }
+  }
+
+  // The patch bay. Every effect is a module with three parts: tell takes its settings, render changes a stretch of sound in place, and ringing says
+  // whether anything is still to come out of it. To add one, add it where the rack is made, and to MODULES on the page.
+  // The cables say what feeds what. Where several meet, they mix. The synth is where they start and out is where they end.
+  function makeRack(modules) {
+    const wires = {now: null, next: null}, ids = Object.keys(modules), sounds = {}; let order = ids, fade = 1, clip = 1, clipTo = 1, size = 0;
+    const slow = 1 - exp(-1 / (.004 * rate));
+    function tell({patch, clip: soft, ...sets}) {
+      for (const id of ids) if (sets[id]) modules[id].tell(sets[id]);
+      clipTo = soft ? 1 : 0;
+      if (!patch) return;
+      const key = patch.join(); if (key === (wires.next || wires.now)?.key) return;
+      const next = {key, into: {}}; for (const [a, b] of patch) (next.into[b] ??= []).push(a);
+      if (wires.now) wires.next = next; else plug(next);
+    }
+    // A module can only play once everything that feeds it has.
+    function plug(next) {
+      const done = [], visit = (id, way) => { if (!modules[id] || done.includes(id) || way.includes(id)) return; for (const a of next.into[id] || []) visit(a, [...way, id]); done.push(id); };
+      for (const id of ids) visit(id, []);
+      order = done; wires.now = next; wires.next = null;
+    }
+    const gather = (id, l, r) => { l.fill(0); r.fill(0); for (const from of wires.now?.into[id] || []) { const [a, b] = sounds[from] || []; if (a) for (let i = 0; i < l.length; i++) { l[i] += a[i]; r[i] += b[i]; } } };
+    const soft = x => { const a = abs(x); return a <= .6 ? x : (x < 0 ? -1 : 1) * (.6 + .4 * tanh((a - .6) / .4)); };
+    // l and r hold the synth on the way in, and what leaves the last cable on the way out. heard gets what the reverb's speaker plays.
+    function render(l, r, heard) {
+      if (size !== l.length) { size = l.length; for (const id of ["synth", ...ids]) sounds[id] = [new Float32Array(size), new Float32Array(size)]; }
+      sounds.synth[0].set(l); sounds.synth[1].set(r);
+      for (const id of order) { const [a, b] = sounds[id]; gather(id, a, b); if (id === "reverb" && heard) for (let i = 0; i < size; i++) heard[i] = (a[i] + b[i]) / 2; modules[id].render(a, b); }
+      gather("out", l, r);
+      // Moving a cable would click, so the sound dips for a moment while it happens.
+      for (let i = 0; i < size; i++) { fade += ((wires.next ? 0 : 1) - fade) * slow; l[i] *= fade; r[i] *= fade; }
+      if (wires.next && fade < .001) plug(wires.next);
+    }
+    // The last step is a soft ceiling. Below it nothing changes, and above it peaks bend over instead of breaking.
+    function ceiling(l, r) { for (let i = 0; i < l.length; i++) { clip += (clipTo - clip) * .002; if (clip > 1e-4) { l[i] += (soft(l[i]) - l[i]) * clip; r[i] += (soft(r[i]) - r[i]) * clip; } } }
+    return {tell, render, ceiling, ringing: () => !!wires.next || ids.some(id => modules[id].ringing?.())};
+  }
+
+  // Two copies, late by a few swaying milliseconds, one for each ear. As one sways sharp the other sways flat.
+  // The copies leave out the lowest notes, which would otherwise cancel against the original and come out thin.
+  function makeChorus() {
+    const lines = [new Float32Array(4096), new Float32Array(4096)], deep = [0, 0], low = 1 - exp(-2 * PI * 250 / rate), slow = 1 - exp(-1 / (.012 * rate)), slower = 8 / rate;
+    let set = null, head = 0, sweep = 0, reach = 0, wet = 0, wide = 1, clean = true;
+    const late = (line, by) => { const t = head - by + 4096, i = t | 0, f = t - i; return line[i & 4095] * (1 - f) + line[(i + 1) & 4095] * f; };
+    function render(l, r) {
+      if (!set || !set.on && wet < 1e-4) { if (!clean) { for (const line of lines) line.fill(0); wet = 0; clean = true; } return; }
+      clean = false;
+      // It sways the pitch by the same amount at any speed, about 20 cents at most.
+      const reachTo = set.depth * min(.005, .012 / (2 * PI * set.rate)) * rate, middle = .008 * rate;
+      for (let i = 0; i < l.length; i++) {
+        wet += (set.on - wet) * slow; wide += (set.width - wide) * slow; reach += (reachTo - reach) * slower; sweep = (sweep + set.rate / rate) % 1;
+        const x = l[i], y = r[i], sway = sin(2 * PI * sweep) * reach;
+        head = (head + 1) & 4095; deep[0] += (x - deep[0]) * low; deep[1] += (y - deep[1]) * low; lines[0][head] = x - deep[0]; lines[1][head] = y - deep[1];
+        const a = x + (late(lines[0], middle + sway) * .8 - x * .15) * wet, b = y + (late(lines[1], middle - sway) * .8 - y * .15) * wet;
+        // Width pulls the two ears apart, or all the way together at zero.
+        const both = (a + b) / 2, apart = (a - b) / 2 * (1 + (wide - 1) * wet); l[i] = both + apart; r[i] = both - apart;
+      }
+    }
+    return {tell: s => { set = s; }, render};
+  }
+
+  // Two echoes, each with a time and a place of its own. Cross sends each one's repeats over to the other, which makes them bounce from side to side.
+  function makeDelay() {
+    const SIZE = 2 ** Math.ceil(Math.log2(rate * 3.1)), MASK = SIZE - 1, lines = [new Float32Array(SIZE), new Float32Array(SIZE)], slow = 1 - exp(-1 / (.02 * rate));
+    let set = null, w = 0, on = 0, dry = 1, wet = 0, back = 0, cross = 0, dull = 1, cut = 0, p0 = 0, p1 = 1, d0 = 0, d1 = 0, b0 = 0, b1 = 0, now = null, after = null, fade = 0, peak = 0, quiet = 0, clean = true;
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    function render(l, r) {
+      if (!set || !set.on && on < 1e-4) { if (!clean) { for (const line of lines) line.fill(0); d0 = d1 = b0 = b1 = on = peak = 0; clean = true; } return; }
+      clean = false; peak = 0;
+      const dullTo = 1 - exp(-2 * PI * set.tone / rate), cutTo = 1 - exp(-2 * PI * set.lowCut / rate), times = set.times.map(t => max(1, min(SIZE - 1, Math.round(t * rate))));
+      now ??= times;
+      for (let i = 0; i < l.length; i++) {
+        on += (set.on - on) * slow; dry += (min(1, 2 - 2 * set.mix) - dry) * slow; wet += (min(1, 2 * set.mix) - wet) * slow; back += (set.feedback - back) * slow; cross += (set.cross - cross) * slow; dull += (dullTo - dull) * slow; cut += (cutTo - cut) * slow; p0 += (set.pans[0] - p0) * slow; p1 += (set.pans[1] - p1) * slow;
+        // A new time fades in over the old one, so that turning the knob doesn't bend the pitch.
+        if (!fade && !same(times, now)) { after = times; fade = 1e-9; }
+        let x = lines[0][(w - now[0]) & MASK], y = lines[1][(w - now[1]) & MASK];
+        if (fade) { x += (lines[0][(w - after[0]) & MASK] - x) * fade; y += (lines[1][(w - after[1]) & MASK] - y) * fade; fade += 1 / (.05 * rate); if (fade >= 1) { now = after; fade = 0; } }
+        d0 += (x - d0) * dull; d1 += (y - d1) * dull; b0 += (d0 - b0) * cut; b1 += (d1 - b1) * cut; x = d0 - b0; y = d1 - b1;
+        lines[0][w] = l[i] + tanh((x + (y - x) * cross) * back); lines[1][w] = r[i] + tanh((y + (x - y) * cross) * back); w = (w + 1) & MASK;
+        // From 0, hard left, to 1, hard right.
+        const L = (x * Math.cos(p0 * PI / 2) + y * Math.cos(p1 * PI / 2)) * wet, R = (x * sin(p0 * PI / 2) + y * sin(p1 * PI / 2)) * wet;
+        const p = abs(x) + abs(y) + abs(l[i]) + abs(r[i]); if (p > peak) peak = p;
+        l[i] += (l[i] * dry + L - l[i]) * on; r[i] += (r[i] * dry + R - r[i]) * on;
+      }
+      // An echo can still be on its way after a silence as long as the longest time.
+      quiet = peak > 1e-4 ? 0 : quiet + l.length;
+    }
+    return {tell: s => { set = s; }, render, ringing: () => !clean && now !== null && quiet < max(...now) + rate * .1};
+  }
+
+  // A long, smooth reverb whose tail goes round again through a pitch shifter, so that each time it comes back higher. Holding a note grows a choir above it.
+  function makeShimmer() {
+    const LINES = 8, two = t => 2 ** Math.ceil(Math.log2(t * rate + 16)), SIZE = two(.2), MASK = SIZE - 1, tails = new Float32Array(SIZE * LINES), soft = new Float32Array(LINES), mix = new Float32Array(LINES), lengths = [.0313, .0371, .0437, .0503, .0587, .0671, .0773, .0859];
+    const PRE = two(.25), pre = new Float32Array(PRE), smears = [.0041, .0067, .0113, .0173].map(t => ({line: new Float32Array(two(t)), by: Math.round(t * rate)}));
+    // Each shifter reads its line faster or slower than it was written, with two heads that take turns, so that the jump back is never heard.
+    const GRAIN = two(.3), grain = new Float32Array(GRAIN), heads = [{long: .093 * rate, at: 0}, {long: .071 * rate, at: .3}];
+    let set = null, w = 0, on = 0, dry = 1, wet = 0, rise = 0, wide = 1, dull = 1, cut = 0, size = 1, ratio = 2, decay = 4, wait = 0, b1 = 0, b2 = 0, s1 = 0, s2 = 0, sLow = 0, turn = 0, sway = 0, peak = 0, up0 = 0, up1 = 0, clean = true;
+    const shifted = h => {
+      h.at = (h.at + (ratio - 1) / h.long + 1) % 1; let sum = 0;
+      for (const o of [0, .5]) { const p = (h.at + o) % 1, d = (1 - p) * h.long + 2, k = d | 0, g = d - k, win = sin(PI * p); sum += (grain[(w - k) & (GRAIN - 1)] * (1 - g) + grain[(w - k - 1) & (GRAIN - 1)] * g) * win * win; }
+      return sum;
+    };
+    function render(l, r) {
+      if (!set || !set.on && on < 1e-4) { if (!clean) { for (const a of [tails, pre, grain, soft, ...smears.map(m => m.line)]) a.fill(0); b1 = b2 = s1 = s2 = sLow = up0 = up1 = on = peak = 0; clean = true; } return; }
+      if (clean) { size = set.size; decay = set.decay; ratio = set.ratio; wait = Math.round(set.wait * rate); clean = false; }
+      peak *= .9;
+      const slow = 1 - exp(-1 / (.02 * rate)), dullTo = 1 - exp(-2 * PI * set.damp / rate), cutTo = 1 - exp(-2 * PI * set.lowCut / rate), smooth = 1 - exp(-2 * PI * 7000 / rate), slower = 1 - exp(-l.length / (.15 * rate));
+      decay += (set.decay - decay) * slower; ratio = set.ratio; const waitTo = set.wait * rate, from = size; size += (set.size - size) * slower;
+      const keep = lengths.map(t => 10 ** (-3 * t * size / decay)), middle = 10 ** (-3 * .058 * size / decay), even = sqrt(1 - middle * middle);
+      for (let i = 0; i < l.length; i++) {
+        on += (set.on - on) * slow; dry += (min(1, 2 - 2 * set.mix) - dry) * slow; wet += (min(1, 2 * set.mix) - wet) * slow; rise += (set.rise - rise) * slow; wide += (set.spread - wide) * slow; dull += (dullTo - dull) * slow; cut += (cutTo - cut) * slow; wait += (waitTo - wait) * slow * .1;
+        w = (w + 1) & 0x3fffffff; pre[w & (PRE - 1)] = (l[i] + r[i]) / 2;
+        const back = wait | 0, f = wait - back; let y = pre[(w - back) & (PRE - 1)] * (1 - f) + pre[(w - back - 1) & (PRE - 1)] * f;
+        b1 += (y - b1) * cut; y -= b1; b2 += (y - b2) * cut; y -= b2;
+        up0 = shifted(heads[0]); up1 = shifted(heads[1]); y += tanh((up0 + up1) * .5 * rise);
+        for (const m of smears) { const n = m.line.length - 1, old = m.line[(w - m.by) & n], into = y + old * .62; m.line[w & n] = into; y = old - into * .62; }
+        if (!(i & 15)) { turn = (turn + 16 * .23 / rate) % 1; sway = sin(2 * PI * turn) * 7; }
+        const wideNow = from + (size - from) * i / l.length; let tL = 0, tR = 0;
+        for (let j = 0; j < LINES; j++) {
+          const o = j * SIZE, d = lengths[j] * wideNow * rate + (j & 1 ? sway : -sway) + 9, k = d | 0, g = d - k;
+          soft[j] += ((tails[o + ((w - k) & MASK)] * (1 - g) + tails[o + ((w - k - 1) & MASK)] * g) * keep[j] - soft[j]) * dull;
+          const v = mix[j] = soft[j]; if (j & 1) tR += j & 2 ? -v : v; else tL += j & 2 ? -v : v;
+        }
+        for (let h = 1; h < LINES; h *= 2) for (let j = 0; j < LINES; j++) if (!(j & h)) { const p = mix[j], q = mix[j + h]; mix[j] = p + q; mix[j + h] = p - q; }
+        for (let j = 0; j < LINES; j++) tails[j * SIZE + (w & MASK)] = mix[j] * .35355339 + (j & 2 ? -y : y) * .5;
+        tL *= even; tR *= even;
+        // The way back up leaves out the very top and bottom, or the first would turn to grit and the second to mud.
+        let u = (tL + tR) * .62; s1 += (u - s1) * smooth; s2 += (s1 - s2) * smooth; sLow += (s2 - sLow) * .012; grain[w & (GRAIN - 1)] = s2 - sLow;
+        const both = (tL + tR) / 2, apart = (tL - tR) / 2 * wide, L = both + apart, R = both - apart, p = abs(both) + abs(apart); if (p > peak) peak = p;
+        l[i] += (l[i] * dry + L * wet * 1.1 - l[i]) * on; r[i] += (r[i] * dry + R * wet * 1.1 - r[i]) * on;
+      }
+    }
+    return {tell: s => { set = s; }, render, ringing: () => !clean && peak > 1e-4};
   }
 
   // The room. The first echoes are worked out from where the speaker, the listener and the walls are: each wall acts as a mirror, and
@@ -379,10 +536,10 @@ const makeSynth = rate => {
     return {tell, render, ringing: () => !clean && peak > 1e-4};
   }
 
-  // The last step: a tone control in four bands, then a soft ceiling. Below it nothing changes, and above it peaks bend over instead of breaking.
-  function makeFinish() {
+  // A tone control in four bands.
+  function makeEq() {
     const BANDS = [[-1, 110], [0, 450], [0, 2500], [1, 7000]], gains = [0, 0, 0, 0], filters = BANDS.map(() => ({b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, s: [0, 0, 0, 0]}));
-    let set = null, clip = 1;
+    let set = null;
     function shape(f, [kind, at], gain) {
       const A = 10 ** (gain / 40), o = 2 * PI * min(at, rate * .4) / rate, c = Math.cos(o), al = sin(o) / 2 / (kind ? .7071 : .8), q = 2 * sqrt(A) * al, k = -kind;
       const [b0, b1, b2, a0, a1, a2] = !kind ? [1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A]
@@ -390,19 +547,14 @@ const makeSynth = rate => {
       f.b0 = b0 / a0; f.b1 = b1 / a0; f.b2 = b2 / a0; f.a1 = a1 / a0; f.a2 = a2 / a0;
     }
     const pass = (f, x, buffer) => { const {b0, b1, b2, a1, a2, s} = f; let p = s[x], q = s[x + 1]; for (let i = 0; i < buffer.length; i++) { const v = buffer[i], y = b0 * v + p; p = b1 * v - a1 * y + q; q = b2 * v - a2 * y; buffer[i] = y; } s[x] = abs(p) < 1e-20 ? 0 : p; s[x + 1] = abs(q) < 1e-20 ? 0 : q; };
-    const soft = x => { const a = abs(x); return a <= .6 ? x : (x < 0 ? -1 : 1) * (.6 + .4 * tanh((a - .6) / .4)); };
     function render(l, r) {
       if (!set) return;
       const slow = 1 - exp(-l.length / (.02 * rate));
       filters.forEach((f, i) => {
         const far = set.gains[i] - gains[i];
         if (far) { gains[i] = abs(far) < .005 ? set.gains[i] : gains[i] + far * slow; shape(f, BANDS[i], gains[i]); }
-        if (gains[i]) { pass(f, 0, l); if (r) pass(f, 2, r); } else f.s.fill(0);
+        if (gains[i]) { pass(f, 0, l); pass(f, 2, r); } else f.s.fill(0);
       });
-      for (let i = 0; i < l.length; i++) {
-        clip += (set.clip - clip) * .002;
-        if (clip > 1e-4) { l[i] += (soft(l[i]) - l[i]) * clip; if (r) r[i] += (soft(r[i]) - r[i]) * clip; }
-      }
     }
     return {tell: s => { set = s; }, render};
   }
@@ -434,11 +586,12 @@ const makeSynth = rate => {
   const wave = (shape, t, d) => shape === 0 ? triangle(t) : shape === 1 ? .5 * triangle(t) + .5 * saw(t, d) : shape === 2 ? saw(t, d)
     : shape === 3 ? pulse(t, d, .5) : shape === 4 ? pulse(t, d, .3) : shape === 5 ? pulse(t, d, .15) : -saw(t, d);
 
-  const SMOOTH = ["tune", "mix", "vol1", "vol2", "vol3", "volExt", "volNoise", "cutoff", "emphasis", "contour", "mod", "bend", "tune1", "tune2", "tune3", "chorus", "width"], ease = 1 - exp(-dt / .012);
+  const SMOOTH = ["tune", "mix", "vol1", "vol2", "vol3", "volExt", "volNoise", "cutoff", "emphasis", "contour", "mod", "bend", "tune1", "tune2", "tune3"], ease = 1 - exp(-dt / .012);
   // One step of an envelope. The rise is a straight line, the falls are curves, as in the original.
   const step = (x, up, on, attack, decay, sustain, release) => !on ? x - x * (1 - exp(-dt / release)) : up ? x + dt / attack : x + (sustain - x) * (1 - exp(-dt * 3 / decay));
 
-  // dry gets the sound as it leaves the synth, before the room, for drawing it.
+  let spare = new Float32Array(0);
+  // dry gets what the reverb's speaker plays, for drawing it.
   function render(out, right, dry) {
     if (!want) { out.fill(0); right?.fill(0); return; }
     const w = want, n = now;
@@ -448,8 +601,7 @@ const makeSynth = rate => {
     // Slow fades would swallow a quick arpeggio, so its notes rise and fall within a step at the most.
     const pace = w.arpStep ? w.songRate / w.arpStep : w.arpRate, span = arping ? 1 / pace : Infinity, loudAttack = min(w.loudAttack, span * .3), toneAttack = min(w.toneAttack, span * .3);
     const loudRelease = w.decaySwitch ? min(w.loudDecay / 3, span * .5) : .015, toneRelease = w.decaySwitch ? min(w.toneDecay / 3, span * .5) : .015;
-    // The chorus sways the pitch by the same amount at any speed, about 20 cents at most.
-    const reachWant = w.chorusDepth * min(.005, .012 / (2 * PI * w.chorusRate)) * rate;
+    if (!right) right = spare.length === out.length ? spare : spare = new Float32Array(out.length);
     for (let at = 0; at < out.length; at += TICK) {
       for (const k of SMOOTH) n[k] += (w[k] - n[k]) * ease;
       lfo = (lfo + w.lfo * dt) % 1;
@@ -507,34 +659,21 @@ const makeSynth = rate => {
       }
       // More notes at once are each a little quieter, so that a chord doesn't distort and blur the tuning.
       share += (shareWant - share) * dt * 4; level += (levelWant - level) * ease;
-      reach += (reachWant - reach) * dt * 8; sweep = (sweep + w.chorusRate * dt) % 1;
-      // Two copies, late by a few swaying milliseconds, one for each ear. As one sways sharp the other sways flat.
-      // The copies leave out the lowest notes, which would otherwise cancel against the original and come out thin.
-      const sway = sin(2 * PI * sweep) * reach, middle = .008 * rate, wet = n.chorus;
       for (let i = 0; i < TICK; i++) {
         const x = out[at + i] * share * .5;
         dcOut = x - dcIn + .9993 * dcOut; dcIn = x;
-        head = (head + 1) & 4095; deep += (dcOut - deep) * low; line[head] = dcOut - deep;
-        let l = dcOut, r = dcOut;
-        if (wet > .001) { l += (late(middle + sway) * .8 - dcOut * .15) * wet; r += (late(middle - sway) * .8 - dcOut * .15) * wet; }
-        // Width pulls the two ears apart, or all the way together at zero.
-        const both = (l + r) / 2, apart = (l - r) / 2 * n.width; l = both + apart; r = both - apart;
-        // The tuning tone goes around the chorus, so that it stays exact.
-        a440 = (a440 + 440 / rate) % 1;
-        const tone = w.a440 ? sin(2 * PI * a440) * .25 : 0;
-        out[at + i] = tanh((l + tone) * level); if (right) right[at + i] = tanh((r + tone) * level);
+        out[at + i] = right[at + i] = tanh(dcOut * level);
       }
     }
-    if (dry) for (let i = 0; i < out.length; i++) dry[i] = right ? (out[i] + right[i]) / 2 : out[i];
-    if (right) room.render(out, right);
-    finish.render(out, right);
+    rack.render(out, right, dry);
+    // The tuning tone goes around the effects, so that it stays exact.
+    if (w.a440) for (let i = 0; i < out.length; i++) { a440 = (a440 + 440 / rate) % 1; const tone = sin(2 * PI * a440) * .25 * level; out[i] += tone; right[i] += tone; }
+    rack.ceiling(out, right);
     since += out.length;
   }
-  // What went into the chorus some samples ago, between two samples if need be.
-  function late(by) { const t = head - by + 4096, i = t | 0, f = t - i; return line[i & 4095] * (1 - f) + line[(i + 1) & 4095] * f; }
   // Tells the page about the overload lamp, the key an arpeggio is on, and when there is nothing left to hear. Null when nothing changed.
   function news() {
-    const isHot = hot > 1.9, idle = !!want && !want.a440 && !held.length && !song.on && !all.some(v => v.live) && !room.ringing(); hot *= .97;
+    const isHot = hot > 1.9, idle = !!want && !want.a440 && !held.length && !song.on && !all.some(v => v.live) && !rack.ringing(); hot *= .97;
     // While the sequence runs, the page hears where it is about forty times a second.
     if (song.on && since > rate / 40) { since = 0; return {hot: wasHot = isHot, idle: wasIdle = idle, key: wasSounding = sounding, at: at96}; }
     if (isHot === wasHot && idle === wasIdle && sounding === wasSounding) return null;
@@ -574,9 +713,13 @@ const detune = (name, label, at, first) => knob(name, at, first, {label, min: -7
 const flip = (name, at, first, more) => ({kind: "switch", name, at, first, say: v => v ? "On" : "Off", ...more});
 const either = (name, at, first, a, b) => ({kind: "switch", name, at, first, pair: [a, b], say: v => v ? b : a});
 
+const STEPS = [4, 8, 16, 32, 64, 128];
 const band = (label, where, at) => knob("EQ " + label.toLowerCase(), at, 0, {label, tip: `${label}: ${where}`, min: -12, max: 12, step: .5, marks: [[-12, "−12"], [-6, ""], [0, 0], [6, ""], [12, "+12"]], say: v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} dB, ${where}`});
 
-const STEPS = [4, 8, 16, 32, 64, 128];
+const LOWS = [[20, 20], [70, 70], [250, 250], [1000, "1k"]], toneOf = v => 400 * 45 ** (v / 10);
+const echo = (side, at, first) => knob(`Delay ${side.toLowerCase()} time`, at, first, {label: `${side} time`, min: 10, max: 2000, step: 1, even: true, marks: [[10, 10], [40, 40], [140, 140], [530, 530], [2000, "2k"]], say: v => v + " ms"});
+const beat = (side, at, first) => knob(`Delay ${side.toLowerCase()} step`, at, first, {label: `${side} (1/n)`, max: 5, step: 1, pick: true, marks: STEPS.map((n, i) => [i, n]), say: v => `1/${STEPS[v]}`});
+const pan = (side, at, first) => knob(`Delay ${side.toLowerCase()} pan`, at, first, {label: `${side} pan`, min: -10, max: 10, step: .5, marks: [[-10, "L"], [-5, ""], [0, "0"], [5, ""], [10, "R"]], say: v => v ? `${Math.round(Math.abs(v) * 10)}% ${v < 0 ? "left" : "right"}` : "Centre"});
 const SECTIONS = [
   {id: "controllers", name: "Controllers", tab: "Tune", n: 2, wide: 3, parts: {
     tune: knob("Tune", [1, 1, 2, 2], 0, {min: -2.5, max: 2.5, step: .01, fine: true, marks: [-2, -1, 0, 1, 2].map(v => [v, Math.abs(v)]), say: semis}),
@@ -625,14 +768,28 @@ const SECTIONS = [
     chorusRate: knob("Chorus rate", [1, 2, 3], 4.5, {label: "Rate", say: v => hertz(swayOf(v))}), chorusDepth: knob("Chorus depth", [4, 1, 3], 5, {label: "Depth"}),
     chorusWidth: knob("Stereo width", [4, 2, 3], 5, {label: "Width", tip: "How far the chorus spreads between left and right", say: v => v ? num(v) : "Mono"}),
   }},
-  {id: "output", name: "Output", tab: "Out", n: 2, wide: 3, parts: {
-    volume: volume("Volume", [1, 1, 2], 7), main: flip("Main output", [1, 2, 2], true, {label: "Main output"}),
-    a440: flip("A-440", [3, 1, 2], false, {label: "A-440", tip: "Plays a plain A at 440 Hz to tune to"}), power: flip("Power", [3, 2, 2], true, {label: "Power", lamp: true}),
-    phones: volume("Phones volume", [5, 1, 2], 7, {label: "Volume"}), jack: {kind: "jack", name: "Phones", at: [5, 2, 2], first: false, say: v => v ? "Plugged in, uses its own volume" : "Unplugged"},
+  {id: "delay", name: "Delay", tab: "Delay", n: 4, parts: {
+    delay: flip("Delay", [1, 1, 2], false, {label: "Delay"}),
+    delayLatch: flip("Latch delay tempo", [3, 1, 2], false, {label: "Latch tempo", tip: "On: both sides keep to the sequencer's tempo. Off: each has a time of its own", say: v => v ? "On, follows the sequencer" : "Off, set in milliseconds"}),
+    delayLeft: echo("Left", [1, 2, 2], 375), delayStepLeft: beat("Left", [1, 2, 2], 1), delayRight: echo("Right", [3, 2, 2], 500), delayStepRight: beat("Right", [3, 2, 2], 0),
+    delayPanLeft: pan("Left", [1, 3, 2], -8), delayPanRight: pan("Right", [3, 3, 2], 8),
+    delayBack: knob("Delay feedback", [1, 4, 2], 4.5, {label: "Feedback", tip: "How much of each echo comes round again", say: v => Math.round(v * 9.5) + "%"}),
+    delayCross: knob("Delay cross", [3, 4, 2], 0, {label: "Cross", tip: "Sends each side's repeats over to the other, up to a full ping-pong", say: v => Math.round(v * 10) + "%"}),
+    delayMix: knob("Delay mix", [5, 1, 2], 3, {label: "Mix", say: v => Math.round(v * 10) + "%"}),
+    delayTone: knob("Delay tone", [5, 2, 2], 7, {label: "Tone", tip: "Lower for echoes that get darker as they repeat", say: v => hertz(toneOf(v))}),
+    delayCut: knob("Delay low cut", [5, 3, 2], 80, {label: "Low cut", min: 20, max: 1000, step: 1, even: true, marks: LOWS, say: hertz}),
   }},
-  {id: "eq", name: "EQ", tab: "EQ", n: 2, wide: 5, full: 1, parts: {
-    clip: flip("Soft clip", [1, 1, 2, 2], true, {label: "Soft clip", tip: "Rounds off the loudest peaks, last of all, so that nothing gets harsh"}),
-    eqLow: band("Low", "110 Hz and below", [3, 1, 2]), eqLowMid: band("Low mid", "around 450 Hz", [3, 2, 2]), eqHighMid: band("High mid", "around 2.5 kHz", [5, 1, 2]), eqHigh: band("High", "7 kHz and above", [5, 2, 2]),
+  {id: "shimmer-part", name: "Shimmer", tab: "Shimmer", n: 4, parts: {
+    shimmer: flip("Shimmer", [1, 1, 6], false, {label: "Shimmer"}),
+    shimmerMix: knob("Shimmer mix", [1, 2, 2], 4, {label: "Mix", say: v => Math.round(v * 10) + "%"}),
+    shimmerDecay: knob("Shimmer decay", [1, 3, 2], 5, {label: "Decay", min: .5, max: 30, step: .01, even: true, marks: [.5, 1.5, 4, 11, 30].map(v => [v, String(v).replace("0.", ".")]), say: v => v.toFixed(v < 10 ? 2 : 1) + " s"}),
+    shimmerRise: knob("Shimmer amount", [1, 4, 2], 6, {label: "Shimmer", tip: "How much of the tail comes round again at the new pitch", say: v => Math.round(v * 10) + "%"}),
+    shimmerPitch: knob("Shimmer pitch", [3, 2, 2], 2, {label: "Pitch", max: 4, step: 1, pick: true, marks: [[0, "−12"], [1, "+7"], [2, "+12"], [3, "+19"], [4, "+24"]], say: v => ["Octave down", "Fifth up", "Octave up", "Octave and a fifth up", "Two octaves up"][v]}),
+    shimmerSize: knob("Shimmer size", [3, 3, 2], 6, {label: "Size"}),
+    shimmerWait: knob("Shimmer pre-delay", [3, 4, 2], 20, {label: "Pre-delay", max: 200, step: 1, marks: [0, 50, 100, 150, 200].map(v => [v, v]), say: v => v + " ms"}),
+    shimmerDamp: knob("Shimmer damping", [5, 2, 2], 3, {label: "Damping", tip: "Softens the high notes of the tail"}),
+    shimmerCut: knob("Shimmer low cut", [5, 3, 2], 150, {label: "Low cut", min: 20, max: 1000, step: 1, even: true, marks: LOWS, say: hertz}),
+    shimmerSpread: knob("Shimmer spread", [5, 4, 2], 7, {label: "Spread", say: v => v ? num(v) : "Mono"}),
   }},
   {id: "reverb", name: "Reverb", tab: "Reverb", n: 4, parts: {
     reverb: flip("Reverb", [1, 1, 4], false, {label: "Reverb"}), reverbSpread: knob("Reverb spread", [5, 1, 2], 6, {label: "Spread", tip: "How far the room spreads between left and right", say: v => v ? num(v) : "Mono"}),
@@ -640,7 +797,7 @@ const SECTIONS = [
     reverbDecay: knob("Reverb decay", [1, 3, 2], 1.6, {label: "Decay", min: .2, max: 12, step: .01, even: true, marks: [.2, .5, 1.5, 5, 12].map(v => [v, String(v).replace("0.", ".")]), say: v => v.toFixed(v < 10 ? 2 : 1) + " s"}),
     reverbWait: knob("Reverb pre-delay", [1, 4, 2], 10, {label: "Pre-delay", max: 200, step: 1, marks: [0, 50, 100, 150, 200].map(v => [v, v]), say: v => v + " ms"}),
     reverbDamp: knob("Reverb damping", [3, 2, 2], 4, {label: "Damping", tip: "Softer walls, which swallow the high notes first"}),
-    reverbCut: knob("Reverb low cut", [3, 3, 2], 80, {label: "Low cut", min: 20, max: 1000, step: 1, even: true, marks: [[20, 20], [70, 70], [250, 250], [1000, "1k"]], say: hertz}),
+    reverbCut: knob("Reverb low cut", [3, 3, 2], 80, {label: "Low cut", min: 20, max: 1000, step: 1, even: true, marks: LOWS, say: hertz}),
     reverbEarly: knob("Early echoes", [3, 4, 2], 6, {label: "Early", tip: "The first echoes off the walls, which tell you where the speaker is"}),
     roomX: knob("Room width", [5, 2, 2], 7, {label: "Room width", min: 2, max: 30, even: true, marks: [2, 4, 8, 16, 30].map(v => [v, v]), say: metres}),
     roomY: knob("Room length", [5, 3, 2], 5, {label: "Room length", min: 2, max: 30, even: true, marks: [2, 4, 8, 16, 30].map(v => [v, v]), say: metres}),
@@ -648,6 +805,16 @@ const SECTIONS = [
     // Where the speaker and the listener are, in hundredths of the room from its left and its far wall.
     speakerX: {kind: "place", first: 32}, speakerY: {kind: "place", first: 28}, listenerX: {kind: "place", first: 58}, listenerY: {kind: "place", first: 74},
   }},
+  {id: "eq", name: "EQ", tab: "EQ", n: 2, wide: 5, full: 1, parts: {
+    clip: flip("Soft clip", [1, 1, 2, 2], true, {label: "Soft clip", tip: "Rounds off the loudest peaks. It is always the very last thing, wherever the EQ is patched"}),
+    eqLow: band("Low", "110 Hz and below", [3, 1, 2]), eqLowMid: band("Low mid", "around 450 Hz", [3, 2, 2]), eqHighMid: band("High mid", "around 2.5 kHz", [5, 1, 2]), eqHigh: band("High", "7 kHz and above", [5, 2, 2]),
+  }},
+  {id: "output", name: "Output", tab: "Out", n: 2, wide: 3, parts: {
+    volume: volume("Volume", [1, 1, 2], 7), main: flip("Main output", [1, 2, 2], true, {label: "Main output"}),
+    a440: flip("A-440", [3, 1, 2], false, {label: "A-440", tip: "Plays a plain A at 440 Hz to tune to"}), power: flip("Power", [3, 2, 2], true, {label: "Power", lamp: true}),
+    phones: volume("Phones volume", [5, 1, 2], 7, {label: "Volume"}), jack: {kind: "jack", name: "Phones", at: [5, 2, 2], first: false, say: v => v ? "Plugged in, uses its own volume" : "Unplugged"},
+  }},
+  {id: "patch", name: "Patch bay", tab: "Patch", n: 1, parts: {}},
   {id: "left", name: "Wheels", tab: "Wheels", n: 4, parts: {
     lfo: knob("LFO rate", [1, 1, 3], 4.5, {say: v => hertz(rateOf(v))}),
     glideOn: flip("Glide", [4, 1, 1], false, {label: "Glide"}), decayOn: flip("Decay", [5, 1, 2], true, {label: "Decay", say: v => v ? "Notes fade out" : "Notes stop at once"}),
@@ -705,6 +872,7 @@ $("panel").innerHTML = SECTIONS.map(s => `<section id="${s.id}" role="${s.id ===
 $("sequencer").innerHTML = `<div id="bar"><button id="play" aria-pressed="false">Play</button><div class="field"><button data-bpm="-5" aria-label="Slower">−</button><input id="tempo" type="number" inputmode="numeric" min="20" max="300" aria-label="Sequencer tempo in beats per minute">BPM<button data-bpm="5" aria-label="Faster">+</button></div>
   <label class="field">Bars<select id="bars">${[1, 2, 4, 8].map(n => `<option>${n}</option>`).join("")}</select></label><label class="field">Grid<select id="snap">${[[96, "1/4"], [48, "1/8"], [32, "1/8T"], [24, "1/16"], [16, "1/16T"], [12, "1/32"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label><button id="undo">Undo</button><button id="clear">Clear</button></div>
   <div id="roll"><div id="sheet"><div id="corner"></div><div id="ruler" title="Tap to play from here"></div><div id="side"></div><div id="grid" role="group" aria-label="Piano roll"><p id="empty">Tap the grid to add a note. Drag a note to move it, pull its right end to stretch it, and tap it to take it away.</p><div id="head"></div></div></div></div>`;
+$("patch").innerHTML = `<div id="patch-bar"><button id="patch-undo">Undo</button><button id="patch-tidy">Tidy up</button><button id="patch-first">Start over</button></div><div id="bay" role="group" aria-label="Patch bay"><svg id="cables" aria-hidden="true"></svg><svg id="plugs" aria-hidden="true"></svg></div><p>Drag a plug to another jack, or drop it in the open to take the cable out. Drag from an empty jack for a new cable. Drop a module on a cable to put it there.</p></div>`;
 $("reverb").innerHTML = `<div id="reverb-tabs" role="tablist" aria-label="Reverb"><button role="tab" data-map="">Controls</button><button role="tab" data-map="1">Room</button></div><div id="reverb-knobs">${$("reverb").innerHTML.replace("<h2>Reverb</h2>", "")}</div>
   <div id="space" role="group" aria-label="The room, seen from above"><div id="floor"></div><svg id="paths" aria-hidden="true">${"<path/>".repeat(5)}</svg><span id="measure"></span>
   <button class="token" id="listener" aria-label="Listener. Arrow keys move it" title="You"><svg viewBox="-22 -22 44 44"><path d="M-5-13L0-20L5-13z" fill="#fff"/><rect x="-17" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><rect x="12" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><circle r="13" fill="#fff" stroke="#000" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#000">You</text></svg></button>
@@ -721,6 +889,8 @@ const elements = Object.fromEntries([...document.querySelectorAll("[data-id]")].
 function show(id) {
   const p = PARTS[id], e = elements[id], v = state[id];
   if (id === "songTempo") $("tempo").value = v;
+  if (id === "delayLatch") for (const side of ["Left", "Right"]) { elements["delay" + side].hidden = v; elements["delayStep" + side].hidden = !v; }
+  if (MODULES.some(m => m.on === id)) drawPatch();
   if (id === "arpLatch") { elements.arpRate.hidden = v; elements.arpStep.hidden = !v; }
   if (/^(room|speaker|listener)|^reverb$/.test(id)) drawRoom();
   if (p.kind === "place" || p.kind === "field") return;
@@ -772,7 +942,7 @@ function panel() {
     level: !s.power ? 0 : s.jack ? loudness(s.phones) * 2 : s.main ? loudness(s.volume) * 2 : 0,
     a440: s.a440 && s.power, lfo: rateOf(s.lfo), decaySwitch: s.decayOn, octave: s.octave,
     // Two notes to a beat.
-    songRate: s.songTempo * 1.6, arp: s.arp, arpRate: s.arpRate / 30, arpStep: s.arpLatch ? 384 / STEPS[s.arpStep] : 0, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate), chorus: s.chorus ? 1 : 0, chorusRate: swayOf(s.chorusRate), chorusDepth: s.chorusDepth / 10, width: s.chorusWidth / 5,
+    songRate: s.songTempo * 1.6, arp: s.arp, arpRate: s.arpRate / 30, arpStep: s.arpLatch ? 384 / STEPS[s.arpStep] : 0, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate),
     bend: s.bend, mod: (s.mod / 10) ** 2,
   };
 }
@@ -781,7 +951,17 @@ const space = () => ({
   on: state.reverb ? 1 : 0, mix: state.reverbMix / 10, decay: state.reverbDecay, wait: state.reverbWait / 1000, damp: 18000 * .06 ** (state.reverbDamp / 10), lowCut: state.reverbCut, early: state.reverbEarly / 10 * 1.2, spread: state.reverbSpread / 6,
   size: [state.roomX, state.roomY, state.roomZ], from: [state.speakerX * state.roomX / 100, state.speakerY * state.roomY / 100], to: [state.listenerX * state.roomX / 100, state.listenerY * state.roomY / 100],
 });
-const tell = () => send?.({panel: panel(), notes: [...playing], seq: {on: song.on, length: song.bars * 384, notes: song.notes, edit: song.edit}, space: space(), eq: {clip: state.clip ? 1 : 0, gains: [state.eqLow, state.eqLowMid, state.eqHighMid, state.eqHigh]}});
+// Every module's settings in real units, and the cables between them.
+const effects = () => {
+  const s = state, beats = i => 240 / STEPS[i] / s.songTempo;
+  return {
+    patch: patch.wires, clip: s.clip, reverb: space(), eq: {gains: [s.eqLow, s.eqLowMid, s.eqHighMid, s.eqHigh]},
+    chorus: {on: s.chorus ? 1 : 0, rate: swayOf(s.chorusRate), depth: s.chorusDepth / 10, width: s.chorusWidth / 5},
+    delay: {on: s.delay ? 1 : 0, times: s.delayLatch ? [beats(s.delayStepLeft), beats(s.delayStepRight)] : [s.delayLeft / 1000, s.delayRight / 1000], pans: [s.delayPanLeft / 20 + .5, s.delayPanRight / 20 + .5], feedback: s.delayBack * .095, cross: s.delayCross / 10, tone: toneOf(s.delayTone), lowCut: s.delayCut, mix: s.delayMix / 10},
+    shimmer: {on: s.shimmer ? 1 : 0, mix: s.shimmerMix / 10, decay: s.shimmerDecay, rise: s.shimmerRise / 10, ratio: 2 ** ([-12, 7, 12, 19, 24][s.shimmerPitch] / 12), size: .4 + s.shimmerSize * .16, wait: s.shimmerWait / 1000, damp: 18000 * .08 ** (s.shimmerDamp / 10), lowCut: s.shimmerCut, spread: s.shimmerSpread / 7},
+  };
+};
+const tell = () => send?.({panel: panel(), notes: [...playing], seq: {on: song.on, length: song.bars * 384, notes: song.notes, edit: song.edit}, fx: effects()});
 // Plays a note of the piano roll for a moment, so that you hear what you are placing.
 let waiting = null, scope = null;
 function ping(note) { if (!state.power) return; due = true; if (send) send({ping: note}); else waiting = note; }
@@ -869,6 +1049,7 @@ function set(id, v, quiet) {
   if (["power", "arp", "arpRate", "arpLatch", "arpStep", "songTempo"].includes(id)) drawKeys();
   if (kept) { kept = null; $("reset").textContent = "Reset"; }
   if (!quiet) news(id === "power" ? "" : `${p.name === "Mod." ? "Modulation" : p.name}: ${p.say(v)}`);
+  const unit = v === true && MODULES.find(m => m.on === id); if (unit && !quiet && !heard(unit.id)) news(`${unit.name} is on, but has no way out in the patch bay`);
   tell(); save(); if (typeof v === "boolean") wake();
 }
 
@@ -1146,14 +1327,169 @@ function look() {
   requestAnimationFrame(look);
 }
 
+// ---- The patch bay ----
+// To add a module, give it a line here and an effect of the same id in the sound engine. on is its switch, and tab is the part of the panel with its knobs.
+const MODULES = [
+  {id: "synth", name: "Synth", tab: "oscillators"}, {id: "chorus", name: "Chorus", tab: "chorus-part", on: "chorus"}, {id: "delay", name: "Delay", tab: "delay", on: "delay"},
+  {id: "shimmer", name: "Shimmer", tab: "shimmer-part", on: "shimmer"}, {id: "reverb", name: "Reverb", tab: "reverb", on: "reverb"}, {id: "eq", name: "EQ", tab: "eq"}, {id: "out", name: "Output", tab: "output"},
+];
+const ENDS = ["synth", "out"], chain = ids => ids.slice(1).map((id, i) => [ids[i], id]), firstWires = () => chain(MODULES.map(m => m.id));
+// wires is every cable, as from and to. A phone and a wide screen each keep their own places for the modules, in hundredths of the bay.
+const patch = {wires: firstWires(), wide: {}, narrow: {}}; let pulled = null, before = [];
+const boxes = {}, spotOf = id => patch[phone.matches ? "narrow" : "wide"][id], has = (a, b, wires = patch.wires) => wires.some(w => w[0] === a && w[1] === b);
+const leads = (a, b, wires = patch.wires, seen = new Set()) => a === b || wires.some(w => w[0] === a && !seen.has(w[1]) && (seen.add(w[1]), leads(w[1], b, wires, seen)));
+const heard = id => leads("synth", id) && leads(id, "out");
+for (const m of MODULES) {
+  const e = boxes[m.id] = document.createElement("div"); e.className = "module"; e.dataset.module = m.id;
+  e.innerHTML = `<span class="jacks in"></span><button aria-label="${m.name}. ${ENDS.includes(m.id) ? "" : "Left and right arrows move it along the chain. "}Enter opens its knobs">${m.name}</button>${m.on ? `<button class="lit" role="switch" aria-label="${m.name}"></button>` : ""}<span class="jacks out"></span>`;
+  $("bay").append(e);
+}
+// The modules in the order the sound reaches them. Any that are not plugged in come last.
+function inOrder() {
+  const depth = id => Math.max(0, ...patch.wires.filter(w => w[1] === id).map(w => depth(w[0]) + 1)), ids = MODULES.map(m => m.id), far = Object.fromEntries(ids.map(id => [id, depth(id)]));
+  return ids.sort((a, b) => leads("synth", b) - leads("synth", a) || (a === "out") - (b === "out") || far[a] - far[b]);
+}
+// Rows from left to right, like a page of text.
+function tidy() {
+  const ids = inOrder(), across = phone.matches ? 2 : ids.length > 8 ? Math.ceil(ids.length / 2) : ids.length > 5 && $("bay").clientWidth < 900 ? 4 : ids.length, down = Math.ceil(ids.length / across), places = patch[phone.matches ? "narrow" : "wide"];
+  ids.forEach((id, i) => { const row = i / across | 0; places[id] = [(i % across + .5) / across * 100, down === 1 ? 50 + (i % 2 ? 9 : -9) : (row + .5) / down * 100]; });
+}
+const patchKeep = () => JSON.parse(JSON.stringify(patch));
+function loadPatch(saved) {
+  const ids = MODULES.map(m => m.id);
+  if (saved && Array.isArray(saved.wires)) {
+    const wires = []; let old = saved.wires.filter(w => Array.isArray(w) && ids.includes(w[0]) && ids.includes(w[1]) && w[0] !== "out" && w[1] !== "synth");
+    for (const w of old) if (!has(w[0], w[1], wires) && !leads(w[1], w[0], wires)) wires.push([w[0], w[1]]);
+    patch.wires = wires;
+    for (const side of ["wide", "narrow"]) patch[side] = Object.fromEntries(Object.entries(saved[side] || {}).filter(([id, p]) => ids.includes(id) && Array.isArray(p) && p.every(n => n >= 0 && n <= 100)));
+    // A module that is newer than the saved patch goes in just before the output. It starts switched off, so the sound stays the same.
+    for (const id of ids) if (Array.isArray(saved.known) && !saved.known.includes(id)) { for (const w of patch.wires) if (w[1] === "out") w[1] = id; patch.wires.push([id, "out"]); patch.wide = {}; patch.narrow = {}; }
+  }
+}
+function savePatch() { try { localStorage.setItem(KEY + "-patch", JSON.stringify({...patch, known: MODULES.map(m => m.id)})); } catch {} }
+// change is anything that moves a cable or a module. rewired tells the sound engine too.
+function change(work, rewired = true) { before.push(patchKeep()); if (before.length > 60) before.shift(); work(); drawPatch(); savePatch(); if (rewired) { tell(); if (!leads("synth", "out")) news("Nothing reaches the output, so there is no sound"); } }
+// Each side of a module has a jack for every cable in it, and one more that is free.
+const wiresAt = (id, side) => patch.wires.filter(w => w[side === "in" ? 1 : 0] === id), GAP = 26;
+function jack(id, side, wire) {
+  const b = boxes[id], all = wiresAt(id, side), at = wire ? all.indexOf(wire) : all.length;
+  return [b.offsetLeft + (side === "out" ? 1 : -1) * b.offsetWidth / 2, b.offsetTop + (at - all.length / 2) * GAP];
+}
+// Cables hang by their own weight, and swing a little when an end moves. ropes remembers how each one hangs right now.
+const ropes = new Map(), still = matchMedia("(prefers-reduced-motion:reduce)"); let swinging = false;
+function hang(key, [x, y], [X, Y]) {
+  x += 20; X -= 20;
+  const far = Math.hypot(X - x, Y - y), slack = Math.min(14 + far * .3, 24 + far * .2), reach = X > x ? Math.min(40, (X - x) * .4) : 22, o = ropes.get(key) || {sag: slack, sway: 0, fall: 0, push: 0, mid: (x + X) / 2}; ropes.set(key, o);
+  o.slack = slack; if (!still.matches) o.sway += Math.max(-30, Math.min(30, (o.mid - (x + X) / 2) * .5)); else o.sag = slack; o.mid = (x + X) / 2;
+  return [[x, y], [x + reach + o.sway, y + o.sag], [X - reach + o.sway, Y + o.sag], [X, Y]];
+}
+function swing() {
+  let moving = false;
+  for (const o of ropes.values()) { o.fall = (o.fall + (o.slack - o.sag) * .09) * .86; o.push = (o.push - o.sway * .09) * .9; o.sag += o.fall; o.sway += o.push; if (Math.abs(o.fall) + Math.abs(o.push) + Math.abs(o.sway) + Math.abs(o.slack - o.sag) > .3) moving = true; else { o.sag = o.slack; o.sway = o.fall = o.push = 0; } }
+  drawCables(); swinging = moving && !!$("bay").clientWidth; if (swinging) requestAnimationFrame(swing);
+}
+const line = c => `M${c[0]}C${c[1]} ${c[2]} ${c[3]}`, along = (c, t) => [0, 1].map(i => c[0][i] * (1 - t) ** 3 + 3 * c[1][i] * t * (1 - t) ** 2 + 3 * c[2][i] * t * t * (1 - t) + c[3][i] * t ** 3);
+const nameOf = ([a, b]) => a + ">" + b, cableOf = w => hang(nameOf(w), jack(w[0], "out", w), jack(w[1], "in", w));
+function drawCables() {
+  const cables = patch.wires.filter(w => w !== pulled?.old).map(w => ({w, c: cableOf(w), live: heard(w[0]) && heard(w[1]), onto: pulled?.onto === w}));
+  if (pulled?.plug) cables.push({c: hang("hand", ...(pulled.plug === "out" ? [pulled.here, pulled.end] : [pulled.end, pulled.here])), live: true, hand: true});
+  $("cables").innerHTML = cables.map(({c, live, onto}) => { const d = line(c); return `<g class="${live ? "live" : ""} ${onto ? "onto" : ""}"><path class="shade" d="${d}"/><path class="under" d="${d}"/><path class="cable" d="${d}"/><path class="stripe" d="${d}"/><path class="shine" d="${d}"/></g>`; }).join("");
+  // A plug: the metal sleeve that sits in the jack, a grip to hold, and the soft part the cable comes out of.
+  const plug = ([x, y], way, live) => `<g class="${live ? "live" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${way} 1)"><rect class="tip" x="-5" y="-5" width="9" height="10" rx="2"/><rect class="grip" x="2" y="-8" width="15" height="16" rx="3.5"/><path class="rib" d="M7-5V5M11-5V5"/><rect class="tail" x="16" y="-4" width="6" height="8" rx="2.5"/></g>`;
+  $("plugs").innerHTML = cables.map(({c, live}) => plug([c[0][0] - 20, c[0][1]], 1, live) + plug([c[3][0] + 20, c[3][1]], -1, live)).join("");
+}
+function drawPatch() {
+  const W = $("bay").clientWidth, H = $("bay").clientHeight; if (!W || !H) return;
+  if (MODULES.some(m => !spotOf(m.id))) tidy();
+  for (const m of MODULES) {
+    const e = boxes[m.id], [x, y] = spotOf(m.id), most = Math.max(...["in", "out"].map(side => wiresAt(m.id, side).length)); e.style.height = Math.max(58, 34 + most * GAP) + "px";
+    const w = e.offsetWidth / 2 + 24, h = e.offsetHeight / 2 + 4;
+    e.style.left = Math.max(w, Math.min(W - w, x / 100 * W)) + "px"; e.style.top = Math.max(h, Math.min(H - h, y / 100 * H)) + "px";
+    e.classList.toggle("asleep", !!m.on && !state[m.on]); e.classList.toggle("loose", !heard(m.id)); e.querySelector(".lit")?.setAttribute("aria-checked", state[m.on]);
+    for (const side of ["in", "out"]) if (m.id !== (side === "in" ? "synth" : "out")) { const n = wiresAt(m.id, side).length + 1; e.querySelector(".jacks." + side).innerHTML = Array.from({length: n}, (_, i) => `<i data-plug="${side}" data-at="${i}" class="${pulled?.to === m.id && side !== pulled.plug && i === n - 1 ? "ready" : ""}" style="top:calc(50% + ${(i - (n - 1) / 2) * GAP}px)"></i>`).join(""); }
+  }
+  $("patch-undo").disabled = !before.length;
+  for (const key of ropes.keys()) if (key !== "hand" && !patch.wires.some(w => nameOf(w) === key)) ropes.delete(key);
+  if (!pulled?.plug) ropes.delete("hand");
+  if (swinging) drawCables(); else { swinging = true; swing(); }
+}
+// Takes a module out of its place, joining what was before it to what came after.
+function lift(id) {
+  const from = patch.wires.filter(w => w[1] === id).map(w => w[0]), to = patch.wires.filter(w => w[0] === id).map(w => w[1]);
+  patch.wires = patch.wires.filter(w => w[0] !== id && w[1] !== id);
+  for (const a of from) for (const b of to) if (!has(a, b)) patch.wires.push([a, b]);
+}
+function insert(id, a, b) { lift(id); patch.wires = patch.wires.filter(w => w[0] !== a || w[1] !== b); patch.wires.push([a, id], [id, b]); tidy(); glide(); }
+function glide() { $("bay").classList.add("settle"); clearTimeout(glide.timer); glide.timer = setTimeout(() => { $("bay").classList.remove("settle"); drawPatch(); }, 260); }
+function openTab(id) { turnTo(MODULES.find(m => m.id === id).tab); }
+const inBay = e => { const b = $("bay").getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+$("bay").addEventListener("pointerdown", e => {
+  if (pulled || e.button || e.target.closest(".lit")) return;
+  const box = e.target.closest(".module"), [x, y] = inBay(e); if (!box) return;
+  e.preventDefault(); $("bay").setPointerCapture(e.pointerId); $("bay").classList.remove("settle");
+  pulled = {pointer: e.pointerId, x, y, moved: false, id: box.dataset.module};
+  const from = e.target.closest("[data-plug]"); if (!from) { pulled.at = [box.offsetLeft - x, box.offsetTop - y]; return; }
+  // A plug comes out with your finger, and the far end of its cable stays where it is. An empty jack hands you a new cable.
+  const side = from.dataset.plug, old = wiresAt(pulled.id, side)[+from.dataset.at], other = side === "in" ? "out" : "in";
+  Object.assign(pulled, old ? {plug: other, id: old[other === "in" ? 1 : 0], old, was: pulled.id} : {plug: side});
+  pulled.here = jack(pulled.id, pulled.plug, old); if (old) { const o = ropes.get(nameOf(old)); if (o) ropes.set("hand", {...o}); }
+  dragCable(x, y);
+});
+function dragCable(x, y) {
+  const want = pulled.plug === "out" ? "in" : "out"; let best = 44; pulled.to = null;
+  for (const m of MODULES) if (m.id !== pulled.id && m.id !== (want === "in" ? "synth" : "out")) { const [X, Y] = jack(m.id, want, m.id === pulled.was ? pulled.old : null), b = boxes[m.id], over = Math.abs(x - b.offsetLeft) < b.offsetWidth / 2 && Math.abs(y - b.offsetTop) < b.offsetHeight / 2, far = over ? 0 : Math.hypot(X - x, Y - y); if (far < best) { best = far; pulled.to = m.id; } }
+  pulled.end = pulled.to ? jack(pulled.to, want, pulled.to === pulled.was ? pulled.old : null) : [x, y]; drawPatch();
+}
+$("bay").addEventListener("pointermove", e => {
+  if (!pulled || e.pointerId !== pulled.pointer) return;
+  const [x, y] = inBay(e); if (!pulled.moved && Math.hypot(x - pulled.x, y - pulled.y) < 5) return;
+  if (pulled.plug) { pulled.moved = true; return dragCable(x, y); }
+  if (!pulled.id) return;
+  if (!pulled.moved) { pulled.moved = true; before.push(patchKeep()); boxes[pulled.id].classList.add("up"); }
+  const W = $("bay").clientWidth, H = $("bay").clientHeight, X = x + pulled.at[0], Y = y + pulled.at[1];
+  patch[phone.matches ? "narrow" : "wide"][pulled.id] = [X / W * 100, Y / H * 100].map(n => +Math.max(0, Math.min(100, n)).toFixed(1));
+  // Near a cable that isn't its own, the module can drop into it.
+  let best = 24; pulled.onto = null;
+  if (!ENDS.includes(pulled.id)) patch.wires.forEach(w => { if (w.includes(pulled.id)) return; const c = cableOf(w); for (let t = .05; t < 1; t += .05) { const [cx, cy] = along(c, t), far = Math.hypot(cx - X, cy - Y); if (far < best) { best = far; pulled.onto = w; } } });
+  drawPatch();
+});
+function drop(e) {
+  if (!pulled || e.pointerId !== pulled.pointer) return;
+  const {id, moved, plug, to, onto, old} = pulled, off = e.type !== "pointerup"; pulled = null;
+  if (plug) {
+    const [a, b] = plug === "out" ? [id, to] : [to, id], rest = patch.wires.filter(w => w !== old);
+    if (off || !moved || old && to && old[0] === a && old[1] === b) ;
+    else if (to && leads(b, a, rest)) news("That would feed back on itself, so the plug went back");
+    else if (to && has(a, b, rest)) news("Those two are already joined");
+    else if (to || old) change(() => { patch.wires = to ? [...rest, [a, b]] : rest; });
+  } else if (id) {
+    boxes[id].classList.remove("up");
+    if (!moved) { if (!off) openTab(id); }
+    else { if (onto != null && !off) { insert(id, ...onto); tell(); news(inOrder().filter(heard).map(i => MODULES.find(m => m.id === i).name).join(" › ")); } savePatch(); }
+  }
+  drawPatch();
+}
+$("bay").addEventListener("pointerup", drop); $("bay").addEventListener("pointercancel", drop);
+// Touches and the mouse are dealt with above. A click with no pointer behind it comes from a keyboard or a screen reader.
+$("bay").addEventListener("click", e => { const id = e.target.closest(".module")?.dataset.module, m = MODULES.find(m => m.id === id); if (!m) return; if (e.target.closest(".lit")) set(m.on, !state[m.on]); else if (!e.detail && e.target.closest("button")) openTab(id); });
+$("bay").addEventListener("keydown", e => {
+  const id = e.target.closest(".module")?.dataset.module, by = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (!by || !id || ENDS.includes(id)) return;
+  e.preventDefault(); e.stopPropagation();
+  const near = patch.wires.find(w => w[by < 0 ? 1 : 0] === id)?.[by < 0 ? 0 : 1]; if (!near || ENDS.includes(near)) return;
+  const past = patch.wires.find(w => w[by < 0 ? 1 : 0] === near); if (past) change(() => insert(id, past[0], past[1]));
+});
+$("patch-undo").addEventListener("click", () => { const last = before.pop(); if (!last) return; Object.assign(patch, last); glide(); drawPatch(); savePatch(); tell(); });
+$("patch-tidy").addEventListener("click", () => { glide(); change(tidy, false); });
+$("patch-first").addEventListener("click", () => { glide(); change(() => { patch.wires = firstWires(); tidy(); }); });
+
 // ---- Layout ----
-// With room for it, the whole panel shows at once and only the arpeggiator, the sequencer and the reverb have tabs of their own.
+// With room for it, the whole panel shows at once and only the parts in OWN have tabs of their own.
 // On smaller screens each part is a tab, and on a phone the part left of the keys gets one too.
 const phone = matchMedia("(max-width:699px)"), vast = matchMedia("(min-width:1180px)"), tabs = [...$("tabs").children];
 let open = "oscillators";
 function turnTo(id) {
   open = SECTIONS.some(s => s.id === id) && (id !== "left" || phone.matches) ? id : "oscillators";
-  const OWN = ["arpeggiator", "sequencer", "reverb"], all = vast.matches && !OWN.includes(open), now = all ? "all" : open;
+  const OWN = ["arpeggiator", "sequencer", "delay", "shimmer-part", "reverb", "patch"], all = vast.matches && !OWN.includes(open), now = all ? "all" : open;
   $("panel").classList.toggle("all", all);
   for (const s of SECTIONS) {
     const e = $(s.id); if (s.id === "left" && !phone.matches) { e.hidden = false; continue; }
@@ -1167,7 +1503,8 @@ function turnTo(id) {
     if (s) b.textContent = phone.matches ? s.tab : s.name;
     b.setAttribute("aria-selected", to === now); b.tabIndex = to === now ? 0 : -1;
   }
-  $("cabinet").classList.toggle("rolling", open === "sequencer");
+  $("cabinet").classList.toggle("rolling", open === "sequencer" || open === "patch" && phone.matches);
+  if (open === "patch") drawPatch();
   if (open === "sequencer") { drawSong(); if (!$("roll").scrollTop) $("roll").scrollTop = 22 * 12 + (song.notes.length ? Math.min(264, (71 - Math.max(...song.notes.map(n => n.note)) - 3) * 22) : 0); }
   if (open === "reverb") { drawRoom(); watch(); }
   try { localStorage.setItem(KEY + "-tab", open); } catch {}
@@ -1182,15 +1519,16 @@ $("tabs").addEventListener("keydown", e => {
   turnTo(next.dataset.to); next.focus();
 });
 
-new ResizeObserver(() => { drawSong(); }).observe($("roll")); new ResizeObserver(() => { drawRoom(); }).observe($("space"));
+new ResizeObserver(() => { drawSong(); }).observe($("roll")); new ResizeObserver(() => { drawRoom(); }).observe($("space")); new ResizeObserver(() => { drawPatch(); }).observe($("bay"));
 
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({state, open, latch, song: songKeep()}));
+hot?.snapshot?.(() => ({state, open, latch, song: songKeep(), patch: {...patchKeep(), known: MODULES.map(m => m.id)}}));
 const boot = data => {
   let saved = data?.state;
   if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   let tune = data?.song; if (!tune) try { tune = JSON.parse(localStorage.getItem(KEY + "-song")); } catch {}
-  loadSong(tune); turnRoom(false);
+  let cables = data?.patch; if (!cables) try { cables = JSON.parse(localStorage.getItem(KEY + "-patch")); } catch {}
+  loadPatch(cables); loadSong(tune); turnRoom(false);
   load(saved); Object.keys(PARTS).forEach(show);
   latch = data?.latch ?? true; if (data?.latch === undefined) try { latch = localStorage.getItem(KEY + "-latch") !== "off"; } catch {}
   drawKeys(); news();
