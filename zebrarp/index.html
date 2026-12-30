@@ -267,12 +267,12 @@ const makeSynth = rate => {
   function hush() { for (const v of voices) v.on = false; playing = null; sounding = -1; }
   // Takes everything at once: the panel in real units, and the keys that should be sounding.
   function tell({panel, notes, seq, space, eq, ping, seek}) {
-    if (ping !== undefined) return want && sing(-1, ping, want.arpRate * 48 * .5);
+    if (ping !== undefined) return want && sing(-1, ping, want.songRate * .5);
     if (seek !== undefined) { at96 = seek; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; for (const v of extras) v.on = false; return; }
     want = panel; if (space) room.tell(space); if (eq) finish.tell(eq);
     if (seq && seq.edit !== song.edit) {
       const was = song; song = seq;
-      if (song.on && !was.on) { at96 = next = 0; beat = 1; }
+      if (song.on && !was.on) at96 = next = 0;
       else { at96 %= song.length; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; }
       // A note that was moved or taken away while it sounded stops. One that was stretched carries on to its new end.
       for (const v of extras) if (v.on && v.id >= 0) { const n = song.on && song.notes.find(n => n.id === v.id && n.note === v.key && n.t <= at96); if (n && n.t + n.len > at96) v.left = n.t + n.len - at96; else v.on = false; }
@@ -293,7 +293,7 @@ const makeSynth = rate => {
   // Plays a note for a number of ticks, on a silent voice if there is one, or else on the quietest.
   function sing(id, note, ticks) {
     const v = extras.reduce((a, b) => (b.live ? b.loud + b.on : -1) < (a.live ? a.loud + a.on : -1) ? b : a);
-    start(v, note); v.lift = max(0, Math.floor(note / 12) - 5); v.id = id; v.left = ticks; v.span = ticks / (want.arpRate * 48);
+    start(v, note); v.lift = max(0, Math.floor(note / 12) - 5); v.id = id; v.left = ticks; v.span = ticks / want.songRate;
   }
   function play(by) {
     for (const v of extras) if (v.on && (v.left -= by) <= 0) v.on = false;
@@ -438,10 +438,9 @@ const makeSynth = rate => {
     for (let at = 0; at < out.length; at += TICK) {
       for (const k of SMOOTH) n[k] += (w[k] - n[k]) * ease;
       lfo = (lfo + w.lfo * dt) % 1;
-      play(dt * w.arpRate * 48);
+      play(dt * w.songRate);
       if (arping && held.length) {
-        // Next to a running sequence, the arpeggio keeps to its beat.
-        if (song.on && beat < 1) { const b = at96 / 48 % 1; beat = b < beat ? 1 + b : b; } else beat += dt * w.arpRate;
+        beat += dt * w.arpRate;
         if (beat >= 1) { beat %= 1; advance(); }
         else if (playing && beat >= w.arpGate) { playing.on = false; playing = null; sounding = -1; }
       }
@@ -597,7 +596,10 @@ const SECTIONS = [
     arpOctaves: knob("Octaves", [5, 1, 2], 1, {min: 1, max: 6, step: 1, pick: true, marks: [1, 2, 3, 4, 5, 6].map(v => [v, v]), say: v => String(v)}),
     arpGate: knob("Gate", [5, 2, 2], 6, {say: v => `${Math.round(gateOf(v) * 100)}% of each step`}),
   }},
-  {id: "sequencer", name: "Sequencer", tab: "Seq", n: 1, parts: {}},
+  {id: "sequencer", name: "Sequencer", tab: "Seq", n: 1, parts: {
+    // Its tempo is its own, apart from the arpeggiator's.
+    songTempo: {kind: "field", name: "Sequencer tempo", first: 100, min: 20, max: 300, step: 1, say: v => v + " BPM"},
+  }},
   {id: "chorus-part", name: "Chorus", tab: "Chorus", n: 2, wide: 4, full: 1, parts: {
     chorus: flip("Chorus", [1, 1, 3], false, {label: "Chorus"}),
     chorusRate: knob("Chorus rate", [1, 2, 3], 4.5, {label: "Rate", say: v => hertz(swayOf(v))}), chorusDepth: knob("Chorus depth", [4, 1, 3], 5, {label: "Depth"}),
@@ -671,7 +673,7 @@ function draught(p) {
   return `<svg viewBox="-50 -45 100 82" aria-hidden="true">${marks}<path class="arc"/><circle class="body" r="20"/><g class="turn"><circle class="cap" r="10"/><path class="point" d="M0-${p.pick ? 7 : 12}V-18"/></g></svg>`;
 }
 function piece(id, p) {
-  if (p.kind === "place") return "";
+  if (p.kind === "place" || p.kind === "field") return "";
   const area = ([r, c, h, w = 1]) => `${r}/${c}/span ${h}/span ${w}`, place = `data-id="${id}" style="--at:${area(p.at)};--wide:${area(p.wide || p.at)};--full:${area(p.full || p.at)}" title="${p.tip || p.name}"`, label = p.label ?? p.name, low = p.at[0] > 4 ? "low" : "";
   if (p.kind === "knob") return `<div class="knob ${p.pick ? "pick" : ""} ${low}" role="slider" tabindex="0" aria-label="${p.name}" aria-valuemin="${p.min}" aria-valuemax="${p.max}" ${place}><b>${label}</b>${draught(p)}</div>`;
   if (p.kind === "wheel") return `<div class="wheel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${p.name === "Mod." ? "Modulation" : p.name} wheel" aria-valuemin="${p.min}" aria-valuemax="${p.max}" ${place}><i></i>${label}</div>`;
@@ -680,7 +682,7 @@ function piece(id, p) {
   return `<button role="switch" class="rocker ${p.pair ? "either" : ""} ${p.wire ? "wire " + p.wire : ""} ${p.lamp ? "power" : ""} ${low}" aria-label="${p.name}" ${place}>${p.lamp ? "<i></i>" : ""}<i></i>${p.pair ? `<span><em>${p.pair[0]}</em> <em>${p.pair[1]}</em></span>` : p.wire ? "" : label}</button>`;
 }
 $("panel").innerHTML = SECTIONS.map(s => `<section id="${s.id}" role="${s.id === "left" ? "group" : "tabpanel"}" aria-label="${s.name}" style="--n:${s.n};--m:${s.wide || s.n};--f:${s.full || s.n}">${Object.entries(s.parts).map(([id, p]) => piece(id, p)).join("")}<h2>${s.name}</h2></section>`).join("");
-$("sequencer").innerHTML = `<div id="bar"><button id="play" aria-pressed="false">Play</button><div class="field"><button data-bpm="-5" aria-label="Slower">−</button><input id="tempo" type="number" inputmode="numeric" min="20" max="900" aria-label="Tempo in beats per minute">BPM<button data-bpm="5" aria-label="Faster">+</button></div>
+$("sequencer").innerHTML = `<div id="bar"><button id="play" aria-pressed="false">Play</button><div class="field"><button data-bpm="-5" aria-label="Slower">−</button><input id="tempo" type="number" inputmode="numeric" min="20" max="300" aria-label="Sequencer tempo in beats per minute">BPM<button data-bpm="5" aria-label="Faster">+</button></div>
   <label class="field">Bars<select id="bars">${[1, 2, 4, 8].map(n => `<option>${n}</option>`).join("")}</select></label><label class="field">Grid<select id="snap">${[[96, "1/4"], [48, "1/8"], [32, "1/8T"], [24, "1/16"], [16, "1/16T"], [12, "1/32"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label><button id="undo">Undo</button><button id="clear">Clear</button></div>
   <div id="roll"><div id="sheet"><div id="corner"></div><div id="ruler" title="Tap to play from here"></div><div id="side"></div><div id="grid" role="group" aria-label="Piano roll"><p id="empty">Tap the grid to add a note. Drag a note to move it, pull its right end to stretch it, and tap it to take it away.</p><div id="head"></div></div></div></div>`;
 $("reverb").innerHTML = `<div id="reverb-tabs" role="tablist" aria-label="Reverb"><button role="tab" data-map="">Controls</button><button role="tab" data-map="1">Room</button></div><div id="reverb-knobs">${$("reverb").innerHTML.replace("<h2>Reverb</h2>", "")}</div>
@@ -698,9 +700,9 @@ const elements = Object.fromEntries([...document.querySelectorAll("[data-id]")].
 
 function show(id) {
   const p = PARTS[id], e = elements[id], v = state[id];
-  if (id === "arpRate") $("tempo").value = v;
+  if (id === "songTempo") $("tempo").value = v;
   if (/^(room|speaker|listener)|^reverb$/.test(id)) drawRoom();
-  if (p.kind === "place") return;
+  if (p.kind === "place" || p.kind === "field") return;
   if (p.kind === "switch") return e.setAttribute("aria-checked", v);
   if (p.kind === "jack") { e.setAttribute("aria-pressed", v); return elements.phones.classList.toggle("dim", !v); }
   if (p.kind === "shift") {
@@ -749,7 +751,7 @@ function panel() {
     level: !s.power ? 0 : s.jack ? loudness(s.phones) * 2 : s.main ? loudness(s.volume) * 2 : 0,
     a440: s.a440 && s.power, lfo: rateOf(s.lfo), decaySwitch: s.decayOn, octave: s.octave,
     // Two notes to a beat.
-    arp: s.arp, arpRate: s.arpRate / 30, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate), chorus: s.chorus ? 1 : 0, chorusRate: swayOf(s.chorusRate), chorusDepth: s.chorusDepth / 10, width: s.chorusWidth / 5,
+    songRate: s.songTempo * 1.6, arp: s.arp, arpRate: s.arpRate / 30, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate), chorus: s.chorus ? 1 : 0, chorusRate: swayOf(s.chorusRate), chorusDepth: s.chorusDepth / 10, width: s.chorusWidth / 5,
     bend: s.bend, mod: (s.mod / 10) ** 2,
   };
 }
@@ -1058,8 +1060,8 @@ $("bars").addEventListener("change", e => { remember(); song.bars = +e.target.va
 $("snap").addEventListener("change", e => { song.snap = song.last = +e.target.value; changed(); });
 $("clear").addEventListener("click", () => { remember(); song.notes = []; changed(); news("Cleared. Undo brings it back"); });
 $("undo").addEventListener("click", () => { const last = past.pop(); if (!last) return; const {snap, last: len} = song; loadSong(JSON.parse(last)); song.snap = snap; song.last = len; changed(); });
-$("bar").addEventListener("click", e => { const by = +e.target.dataset.bpm; if (by) set("arpRate", state.arpRate + by); });
-$("tempo").addEventListener("change", e => { const v = parseFloat(e.target.value); if (v > 0) set("arpRate", v); show("arpRate"); });
+$("bar").addEventListener("click", e => { const by = +e.target.dataset.bpm; if (by) set("songTempo", state.songTempo + by); });
+$("tempo").addEventListener("change", e => { const v = parseFloat(e.target.value); if (v > 0) set("songTempo", v); show("songTempo"); });
 $("tempo").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
 
 // ---- The room ----
