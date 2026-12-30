@@ -133,7 +133,7 @@ em{font-style:normal}
 @keyframes breathe{50%{opacity:.4}}
 body.off .octave{opacity:.45}
 
-/* The sequencer: a piano roll that takes the place of the keys, since it has keys of its own down the side. */
+/* The sequencer: a piano roll that takes the place of the keys, since it has keys of its own down the side. The patch bay takes their place too, for the room. */
 #cabinet.rolling #bed{display:none}
 #sequencer{--row:22px;--side:46px;--top:26px;display:flex;flex-direction:column;gap:10px;padding:10px;height:clamp(380px,calc(100dvh - 250px),640px)}
 #bar{display:flex;flex-wrap:wrap;gap:8px}
@@ -166,9 +166,9 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 #tabs .live::after{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--grn);vertical-align:2px}
 
 /* The patch bay. */
-#patch{display:flex;flex-direction:column;gap:8px;padding:10px;height:calc(6*var(--r) + 44px);--r:clamp(42px,5.6dvh,50px)}#patch.big:not(.lone){--r:clamp(44px,6.1dvh,56px);height:calc(6*var(--r) + 20px)}
+#patch{display:flex;flex-direction:column;gap:8px;padding:10px;height:clamp(320px,calc(100dvh - 250px),640px)}
 #patch-bar{display:flex;gap:8px}#patch-bar button{min-height:36px;font-size:14px;padding:0 12px;border-radius:8px}
-#bay{position:relative;flex:1;overflow:hidden;border-radius:6px;background:radial-gradient(#38383d 1.5px,#0000 2px) 0 0/22px 22px,#0b0b0c;touch-action:none}
+#bay{position:relative;flex:1;overflow:hidden;border-radius:6px;background:radial-gradient(#38383d 1.5px,#0000 2px) 0 0/22px 22px,#0b0b0c;touch-action:pan-y}#bay .module,#bay .module *{touch-action:none}
 #patch p{margin:0;font-size:13px;font-weight:500;color:#c9c9c9}
 #cables,#plugs{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}#plugs{z-index:3}
 /* The cables have stripes of their own: green where sound runs through to the output, grey where it doesn't. */
@@ -210,7 +210,7 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 #sequencer{--side:40px;padding:8px;height:clamp(400px,calc(100dvh - 256px),620px)}#bar{gap:6px}#bar>*{flex:1 1 auto;justify-content:center;font-size:14px}#bar>button:not(#play){padding:0 7px}#bar label{padding:0 0 0 7px;gap:2px}#bar select{padding:0;max-width:62px}
 @media(max-width:380px){#bar>button:not(#play){padding:0 3px;flex:0 1 auto}#bar label{padding-left:5px}}
 #tabs{flex-wrap:wrap}#tabs button{flex:1 0 20%;min-height:38px}
-#patch,#patch.big:not(.lone){height:clamp(470px,calc(100dvh - 256px),580px);padding:8px}#patch-bar button{flex:1;min-height:40px}.module{width:96px;font-size:13px}
+#patch{height:clamp(470px,calc(100dvh - 256px),580px);padding:8px}#patch-bar button{flex:1;min-height:40px}.module{width:96px;font-size:13px}
 #reverb,#reverb.big{display:flex;flex-direction:column;gap:6px;--r:calc((6*43px - 40px + 12px)/6);padding:6px 2px 2px}#reverb-tabs{display:flex}#space{flex:0 0 calc(var(--r)*6);margin:0 6px 6px}#reverb-knobs{margin-bottom:6px}
 #reverb:not(.map) #space,#reverb.map #reverb-knobs{display:none}
 #speaker{width:72px;height:48px;padding:5px}}
@@ -1352,7 +1352,7 @@ function inOrder() {
 // Rows from left to right, like a page of text.
 function tidy() {
   const ids = inOrder(), across = phone.matches ? 2 : ids.length > 8 ? Math.ceil(ids.length / 2) : ids.length > 5 && $("bay").clientWidth < 900 ? 4 : ids.length, down = Math.ceil(ids.length / across), places = patch[phone.matches ? "narrow" : "wide"];
-  ids.forEach((id, i) => { const row = i / across | 0; places[id] = [(i % across + .5) / across * 100, down === 1 ? 50 + (i % 2 ? 9 : -9) : (row + .5) / down * 100]; });
+  ids.forEach((id, i) => { const row = i / across | 0; places[id] = [(i % across + .5) / across * 100, down === 1 ? 50 + (i % 2 ? 16 : -16) : (row + .5) / down * 100]; });
 }
 const patchKeep = () => JSON.parse(JSON.stringify(patch));
 function loadPatch(saved) {
@@ -1503,7 +1503,7 @@ function turnTo(id) {
     if (s) b.textContent = phone.matches ? s.tab : s.name;
     b.setAttribute("aria-selected", to === now); b.tabIndex = to === now ? 0 : -1;
   }
-  $("cabinet").classList.toggle("rolling", open === "sequencer" || open === "patch" && phone.matches);
+  $("cabinet").classList.toggle("rolling", open === "sequencer" || open === "patch");
   if (open === "patch") drawPatch();
   if (open === "sequencer") { drawSong(); if (!$("roll").scrollTop) $("roll").scrollTop = 22 * 12 + (song.notes.length ? Math.min(264, (71 - Math.max(...song.notes.map(n => n.note)) - 3) * 22) : 0); }
   if (open === "reverb") { drawRoom(); watch(); }
