@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZebrArp</title>
-<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator and a chorus. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
+<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator, a chorus, a piano roll sequencer that loops, a four band EQ with soft clipping, and a room reverb where a speaker showing live sound bars can be dragged around a room of any size. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
 <meta name="description" content="A drone synth modelled on an old analogue one. Tap a key to start a note, tap it again to stop. No account.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -56,6 +56,8 @@ h2{display:none;margin:0;font-size:16px;text-align:center;line-height:1}
 .full :is(.knob,.rocker,.jack){grid-area:var(--full)}
 .full h2{display:block;grid-area:7/1/auto/-1;align-self:center}
 #chorus-part.full{grid-template-rows:var(--r) repeat(3,calc(var(--r)*5/3)) 30px}#chorus-part.full h2{grid-row:5}
+#eq.full{grid-template-rows:var(--r) repeat(4,calc(var(--r)*5/4)) 30px}#eq.full h2{grid-row:6}
+@media(max-width:1259px){.full :is(.knob b,.label,.rocker){font-size:10px}}
 .lone{--r:clamp(42px,5.6dvh,50px);padding:22px 2px}
 /* A line keeps the filter and loudness contours apart, as on the original. */
 #modifiers{grid-template-rows:repeat(4,calc(var(--r) - 3px)) repeat(2,calc(var(--r) + 6px)) auto}#modifiers.full{grid-template-rows:repeat(4,calc(var(--r) - 3px)) repeat(2,calc(var(--r) + 6px)) 30px}
@@ -131,6 +133,67 @@ em{font-style:normal}
 @keyframes breathe{50%{opacity:.4}}
 body.off .octave{opacity:.45}
 
+/* The sequencer: a piano roll that takes the place of the keys, since it has keys of its own down the side. */
+#cabinet.rolling #bed{display:none}
+#sequencer{--row:22px;--side:46px;--top:26px;display:flex;flex-direction:column;gap:10px;padding:10px;height:clamp(380px,calc(100dvh - 250px),640px)}
+#bar{display:flex;flex-wrap:wrap;gap:8px}
+#bar>*{min-height:44px;font-size:15px}#bar button{padding:0 9px}
+#play{min-width:78px}#play[aria-pressed=true]{background:var(--grn);border-color:var(--grn);color:#000}
+.field{display:flex;align-items:center;gap:6px;border:1.5px solid #6a6a6e;border-radius:10px;background:var(--key);padding:0 4px 0 10px;color:#c9c9c9;font-size:13px!important}
+.field:focus-within{outline:3px solid #fff;outline-offset:2px}
+.field :is(input,select){font:600 16px/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;background:none;border:0;outline:0;height:41px;padding:0 4px;-webkit-user-select:text;user-select:text}
+.field input{width:52px;text-align:center;appearance:textfield;-moz-appearance:textfield}.field input::-webkit-inner-spin-button{display:none}.field option{background:#1b1b1d}
+#bar .field button{border:0;background:none;min-height:41px;padding:0 10px;font-size:20px}
+#roll{flex:1;overflow:auto;overscroll-behavior:contain;border-radius:6px;border:1.5px solid #4a4a4f;background:#0b0b0c;position:relative;scrollbar-color:#6a6a6e #141416}
+#sheet{display:grid;grid-template:var(--top) auto/var(--side) auto;width:max-content}
+#corner{position:sticky;inset:0 auto auto 0;z-index:4;background:#141416;border:solid #4a4a4f;border-width:0 1.5px 1.5px 0}
+#ruler{position:sticky;top:0;z-index:3;background:#141416;border-bottom:1.5px solid #4a4a4f;display:flex;font-size:13px;color:#c9c9c9;cursor:pointer}
+#ruler span{width:calc(var(--cell)*16);padding:4px 6px;border-left:1.5px solid #6a6a6e}
+#side{position:sticky;left:0;z-index:2;display:grid;grid-auto-rows:var(--row)}
+#side button{min-height:0;border:0;border-radius:0;padding:0 5px 0 0;text-align:right;font-size:11px;background:var(--light);color:#3c3c40;box-shadow:inset 0 -1px #8c8c91;touch-action:pan-y}
+#side .dark{background:#1b1b1d;color:#a6a6a6;box-shadow:inset 0 -1px #000}#side button:active{background:#57cf84;color:#00290f}
+#grid{position:relative;height:calc(var(--row)*48);cursor:cell;touch-action:pan-x pan-y;
+background:linear-gradient(90deg,#77777c 1.5px,#0000 1.5px) 0 0/calc(var(--cell)*16),linear-gradient(90deg,#4a4a4f 1px,#0000 1px) 0 0/calc(var(--cell)*4),linear-gradient(90deg,#2c2c30 1px,#0000 1px) 0 0/calc(var(--cell)*var(--snap)),
+linear-gradient(#55555a 1px,#0000 1px) 0 0/100% calc(var(--row)*12),linear-gradient(#0b0b0c 1px,#0000 1px) 0 0/100% var(--row),
+linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300%/12),#141416 0 calc(400%/12),#232327 0 calc(500%/12),#141416 0 calc(600%/12),#232327 0 calc(800%/12),#141416 0 calc(900%/12),#232327 0 calc(1000%/12),#141416 0 calc(1100%/12),#232327 0) 0 0/100% calc(var(--row)*12)}
+.note{position:absolute;isolation:isolate;overflow:hidden;min-height:0;height:calc(var(--row) - 1px);padding:0;border:1.5px solid #000;border-radius:5px;background:var(--grn);cursor:grab;touch-action:none}
+/* A line marks the end to pull on. */
+.note::after{content:"";position:absolute;inset:4px 4px 4px auto;width:2px;border-radius:1px;background:#00290f;opacity:.7}
+.note.lit{background:#d6ffe2}.note.lit::before{content:"";position:absolute;inset:0;z-index:-1;background:#0b7d4a;-webkit-mask:var(--zebra) center/160px;mask:var(--zebra) center/160px}
+.note:focus-visible{outline-offset:0;z-index:1}
+#head{position:absolute;inset:0 auto 0 0;width:2px;background:#fff;pointer-events:none;will-change:transform}
+#empty{position:sticky;left:calc(var(--side) + 12px);display:inline-block;margin:calc(var(--row)*18) 12px 0;max-width:250px;font-size:15px;color:#c9c9c9;pointer-events:none}
+#tabs .live::after{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--grn);vertical-align:2px}
+
+/* The reverb: its knobs beside the room, or a tab for each on a phone. */
+#reverb{--r:clamp(42px,5.6dvh,50px);display:grid;grid-template:auto/minmax(0,1fr) minmax(0,1.1fr);gap:0 12px;padding:22px 12px;justify-content:stretch}
+#reverb.big:not(.lone){--r:clamp(44px,6.1dvh,56px);padding:12px 12px 8px}
+#reverb-knobs{display:grid;grid-template:repeat(6,var(--r))/repeat(4,minmax(0,1fr))}#reverb-knobs>*{grid-area:var(--at)}
+#reverb-tabs{display:none;gap:6px;justify-content:center}#reverb-tabs button{flex:0 1 130px;min-height:34px;border-radius:8px;font-size:14px;position:relative}#reverb-tabs button::after{content:"";position:absolute;inset:-5px 0}
+#reverb-tabs [aria-selected=true]{background:var(--grn);border-color:var(--grn);color:#000}
+#space{position:relative;overflow:hidden;border-radius:6px;background:#000;touch-action:none;min-height:0;height:100%}
+#floor{position:absolute;border:3px solid var(--light);border-radius:3px;background:linear-gradient(90deg,#38383d 1px,#0000 1px) 0 0/var(--metre) var(--metre),linear-gradient(#38383d 1px,#0000 1px) 0 0/var(--metre) var(--metre),#1b1b1d}
+#space.settle :is(#floor,.token){transition:left .25s,top .25s,width .25s,height .25s}
+#paths{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--grn);stroke-width:1.5;opacity:.4;stroke-dasharray:3 5}#paths path:first-child{stroke-width:2.5;stroke-dasharray:none}
+#space.settle #paths{opacity:0}
+#space.idle :is(#paths,.token,#floor){filter:saturate(0);}#space.idle .token{opacity:.7}
+#measure{position:absolute;left:8px;bottom:5px;font-size:13px;color:#c9c9c9;font-variant-numeric:tabular-nums;pointer-events:none}
+.token{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none;padding:0;min-height:0}
+.token:active{cursor:grabbing}
+/* The speaker shows what it is playing, low notes on the left and high ones on the right. */
+#speaker{width:88px;height:58px;padding:6px;border:2px solid var(--light);border-radius:7px;background:#000;display:flex;align-items:end;gap:2px;box-shadow:0 0 0 2px #000}
+#speaker i{flex:1;height:100%;border-radius:1px;background:linear-gradient(var(--light),var(--grn) 55%);transform-origin:bottom;transform:scaleY(.05)}
+#listener{width:44px;height:44px;border:0;background:none}#listener svg{display:block;width:100%;height:100%}
+#pull{width:44px;height:44px;border:0;background:none;cursor:nwse-resize}#pull::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--grn);border:2px solid #000}
+@media(max-width:699px){
+#sequencer{--side:40px;padding:8px;height:clamp(400px,calc(100dvh - 226px),620px)}#bar{gap:6px}#bar>*{flex:1 1 auto;justify-content:center;font-size:14px}#bar>button:not(#play){padding:0 7px}#bar label{padding:0 0 0 7px;gap:2px}#bar select{padding:0;max-width:62px}
+@media(max-width:380px){#bar>button:not(#play){padding:0 3px;flex:0 1 auto}#bar label{padding-left:5px}}
+#tabs{flex-wrap:wrap}#tabs button{flex:1 0 16%;min-height:42px}
+#reverb,#reverb.big{display:flex;flex-direction:column;gap:6px;--r:calc((6*43px - 40px + 12px)/6);padding:6px 2px 2px}#reverb-tabs{display:flex}#space{flex:0 0 calc(var(--r)*6);margin:0 6px 6px}#reverb-knobs{margin-bottom:6px}
+#reverb:not(.map) #space,#reverb.map #reverb-knobs{display:none}
+#speaker{width:72px;height:48px;padding:5px}}
+@media(prefers-reduced-motion:reduce){#space.settle *{transition:none!important}}
+
 /* On a phone the news gets a line to itself, so that three buttons fit beside the name. */
 @media(max-width:699px){header{flex-wrap:wrap;gap:6px 8px}header div{display:contents}h1{flex:1 0 auto}#news{order:1;flex:0 0 100%;margin:0}header button{padding:0 9px;font-size:15px}#panel{--r:43px}}
 /* Sarah's teeth signature. The blend mode inverts whatever is behind it. */
@@ -176,7 +239,7 @@ h1{font-size:34px}
 // It is a function so that a copy can run on the browser's audio thread, where a busy page can't make it crackle.
 // It models the signal path of an old three-oscillator analogue synth: oscillators, mixer, a four-stage ladder filter, then loudness.
 // Unlike the original, every key has a voice of its own, so that any number of notes can drone together.
-// After it come two effects the original never had: an arpeggiator that plays the held keys in turn, and a stereo chorus.
+// Around it is what the original never had: an arpeggiator that plays the held keys in turn, a sequencer with voices of its own, a stereo chorus, a room, and a tone control with a soft ceiling.
 const makeSynth = rate => {
   const TICK = 4, KEYS = 24, dt = TICK / rate, low = 1 - Math.exp(-2 * Math.PI * 250 / rate), {PI, tanh, tan, exp, sin, random, abs, min, max, sqrt} = Math;
   const hz = pitch => 440 * 2 ** ((pitch - 69) / 12);
@@ -187,10 +250,14 @@ const makeSynth = rate => {
   const line = new Float32Array(4096); let deep = 0, head = 0, sweep = 0, reach = 0;
   let p0 = 0, p1 = 0, p2 = 0, dcIn = 0, dcOut = 0;
   const white = new Float32Array(TICK), pink = new Float32Array(TICK);
-  const voices = Array.from({length: KEYS}, () => ({
-    on: false, live: false, key: 0, lift: 0, pitch: 60, phase: [random(), random(), random()], drift: [0, 0, 0],
+  const makeVoices = length => Array.from({length}, () => ({
+    span: Infinity, left: 0, id: 0, on: false, live: false, key: 0, lift: 0, pitch: 60, phase: [random(), random(), random()], drift: [0, 0, 0],
     loud: 0, loudUp: false, tone: 0, toneUp: false, amp: 0, s1: 0, s2: 0, s3: 0, s4: 0, out: 0, third: 0,
   }));
+  // One voice for each key, and more for the sequencer, so that it can play along with a drone.
+  const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras], room = makeRoom(), finish = makeFinish();
+  // The sequencer counts in ticks, 96 to a beat. at is where it is in the loop, and next is the note it is waiting for.
+  let song = {on: false, length: 384, notes: [], edit: -1}, at96 = 0, next = 0, since = 0;
 
   function start(v, key, lift = 0) {
     v.on = v.loudUp = v.toneUp = true; v.key = key; v.lift = lift + max(0, octave);
@@ -199,8 +266,17 @@ const makeSynth = rate => {
   }
   function hush() { for (const v of voices) v.on = false; playing = null; sounding = -1; }
   // Takes everything at once: the panel in real units, and the keys that should be sounding.
-  function tell({panel, notes}) {
-    want = panel;
+  function tell({panel, notes, seq, space, eq, ping, seek}) {
+    if (ping !== undefined) return want && sing(-1, ping, want.arpRate * 48 * .5);
+    if (seek !== undefined) { at96 = seek; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; for (const v of extras) v.on = false; return; }
+    want = panel; if (space) room.tell(space); if (eq) finish.tell(eq);
+    if (seq && seq.edit !== song.edit) {
+      const was = song; song = seq;
+      if (song.on && !was.on) { at96 = next = 0; beat = 1; }
+      else { at96 %= song.length; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; }
+      // A note that was moved or taken away while it sounded stops. One that was stretched carries on to its new end.
+      for (const v of extras) if (v.on && v.id >= 0) { const n = song.on && song.notes.find(n => n.id === v.id && n.note === v.key && n.t <= at96); if (n && n.t + n.len > at96) v.left = n.t + n.len - at96; else v.on = false; }
+    }
     if (!Object.keys(now).length) now = {...panel};
     const fresh = !held.length;
     held = notes;
@@ -214,6 +290,114 @@ const makeSynth = rate => {
     if (arping) { if (!held.length) hush(); else if (fresh) { beat = 1; place = -1; } }
     else voices.forEach((v, i) => { const on = notes.includes(i); if (on && !v.on) start(v, 48 + i + 12 * octave); else v.on = on; });
   }
+  // Plays a note for a number of ticks, on a silent voice if there is one, or else on the quietest.
+  function sing(id, note, ticks) {
+    const v = extras.reduce((a, b) => (b.live ? b.loud + b.on : -1) < (a.live ? a.loud + a.on : -1) ? b : a);
+    start(v, note); v.lift = max(0, Math.floor(note / 12) - 5); v.id = id; v.left = ticks; v.span = ticks / (want.arpRate * 48);
+  }
+  function play(by) {
+    for (const v of extras) if (v.on && (v.left -= by) <= 0) v.on = false;
+    if (!song.on) return;
+    const {notes, length} = song, upTo = end => { for (; next < notes.length && notes[next].t < end; next++) { const n = notes[next]; if (n.t < length) sing(n.id, n.note, min(n.len, length - n.t)); } };
+    at96 += by;
+    if (at96 >= length) { upTo(length); at96 -= length; next = 0; }
+    upTo(at96);
+  }
+
+  // The room. The first echoes are worked out from where the speaker, the listener and the walls are: each wall acts as a mirror, and
+  // every mirror image of the speaker is one echo, late and faint by its distance. The tail after them is sixteen echoes that keep feeding each other.
+  function makeRoom() {
+    const SIZE = 65536, MASK = SIZE - 1, LINES = 16, air = new Float32Array(SIZE), tails = new Float32Array(SIZE * LINES), soft = new Float32Array(LINES), mix = new Float32Array(LINES);
+    const spread = [.6, .67, .73, .81, .89, .97, 1.06, 1.13, 1.23, 1.34, 1.42, 1.55, 1.67, 1.81, 1.96, 2.13], smears = [.0047, .0036, .0127].map(t => ({line: new Float32Array(4096), by: Math.round(t * rate)}));
+    let set = null, now = null, then = null, after = null, fade = 0, w = 0, on = 0, dry = 1, wet = 0, early = 0, wide = 1, dull = 1, cut = 0, bass = 0, bass2 = 0, eL = 0, eR = 0, turn = 0, peak = 0, clean = true, sway = 0;
+    // Everything that depends on the shape of the room. When it changes, the old room fades into the new one.
+    function build({size: [X, Y, Z], from: [sx, sy], to: [lx, ly], decay, wait}) {
+      const near = 3, area = 2 * (X * Y + X * Z + Y * Z), space = X * Y * Z, ear = min(1.2, Z / 2), taps = [];
+      // How much each wall gives back follows from how long the room is to ring.
+      const back = sqrt(1 - min(.9, max(.03, .161 * space / (area * decay))));
+      const direct = Math.hypot(sx - lx, sy - ly), xs = [[sx, 0], [-sx, 1], [2 * X - sx, 1], [sx - 2 * X, 2], [sx + 2 * X, 2]], ys = [[sy, 0], [-sy, 1], [2 * Y - sy, 1], [sy - 2 * Y, 2], [sy + 2 * Y, 2]], zs = [[ear, 0], [-ear, 1], [2 * Z - ear, 1]];
+      for (const [x, a] of xs) for (const [y, b] of ys) for (const [z, c] of zs) {
+        const bounces = a + b + c; if (!bounces || bounces > 2) continue;
+        const far = Math.hypot(x - lx, y - ly, z - ear), side = (x - lx) / max(.3, far), gain = back ** bounces * near / max(1, far), late = wait + (far - direct) / 343;
+        taps.push([max(1, Math.round((late + side * .0003) * rate)), max(1, Math.round((late - side * .0003) * rate)), gain * sqrt((1 - side * .9) / 2), gain * sqrt((1 + side * .9) / 2)]);
+      }
+      const base = min(.075, max(.024, 4 * space / area / 343 * 2)), lines = spread.map(s => s * base * rate), side = (sx - lx) / max(.6, direct) * .75, level = min(1.4, (near / max(.8, direct)) ** .7);
+      const keep = lines.map(l => 10 ** (-3 * l / (decay * rate)));
+      return {taps, lines, keep, wait: Math.round((wait + base * .3) * rate) + 1, left: level * min(1, 1 - side), right: level * min(1, 1 + side), loud: (1 - 10 ** (-6 * base * 1.2 / decay)) ** .35 * .42};
+    }
+    function tell(s) {
+      const shape = JSON.stringify([s.size, s.from, s.to, s.decay, s.wait]);
+      if (!set || shape !== set.shape) then = build(s);
+      set = {...s, shape}; if (!now) { now = then; then = null; }
+    }
+    function render(l, r) {
+      if (!set || !set.on && on < 1e-4) { if (!clean) { air.fill(0); tails.fill(0); soft.fill(0); for (const m of smears) m.line.fill(0); eL = eR = on = peak = 0; clean = true; } return; }
+      clean = false; peak *= .9;
+      const slow = 1 - exp(-1 / (.02 * rate)), dullTo = 1 - exp(-2 * PI * set.damp / rate), cutTo = 1 - exp(-2 * PI * set.lowCut / rate);
+      for (let i = 0; i < l.length; i++) {
+        on += (set.on - on) * slow; dry += (min(1, 2 - 2 * set.mix) - dry) * slow; wet += (min(1, 2 * set.mix) - wet) * slow; early += (set.early - early) * slow; wide += (set.spread - wide) * slow; dull += (dullTo - dull) * slow; cut += (cutTo - cut) * slow;
+        if (then && !fade) { after = then; then = null; fade = 1e-9; }
+        if (fade) { fade += 1 / (.05 * rate); if (fade >= 1) { now = after; fade = 0; } }
+        const a = now, b = fade ? after : null, f = fade, inL = l[i], inR = r[i];
+        let x = (inL + inR) / 2; bass += (x - bass) * cut; x -= bass; bass2 += (x - bass2) * cut; x -= bass2;
+        w = (w + 1) & MASK; air[w] = x;
+        let L = 0, R = 0;
+        for (const t of a.taps) { L += air[(w - t[0]) & MASK] * t[2]; R += air[(w - t[1]) & MASK] * t[3]; }
+        if (b) { let l2 = 0, r2 = 0; for (const t of b.taps) { l2 += air[(w - t[0]) & MASK] * t[2]; r2 += air[(w - t[1]) & MASK] * t[3]; } L += (l2 - L) * f; R += (r2 - R) * f; }
+        eL += (L - eL) * dull; eR += (R - eR) * dull;
+        // The way into the tail smears each sound a little, so that it doesn't rattle.
+        let y = air[(w - a.wait) & MASK]; if (b) y += (air[(w - b.wait) & MASK] - y) * f;
+        for (const m of smears) { const old = m.line[(w - m.by) & 4095], into = y + old * .6; m.line[w & 4095] = into; y = old - into * .6; }
+        turn = (turn + .31 / rate) % 1; if (!(i & 15)) sway = sin(2 * PI * turn) * 5;
+        let tL = 0, tR = 0;
+        for (let j = 0; j < LINES; j++) {
+          const o = j * SIZE, d = a.lines[j] + (j & 3 ? 0 : j & 4 ? sway : -sway) + 8, k = d | 0, g = d - k;
+          let v = (tails[o + ((w - k) & MASK)] * (1 - g) + tails[o + ((w - k - 1) & MASK)] * g) * a.keep[j];
+          if (b) { const d = b.lines[j] + (j & 3 ? 0 : j & 4 ? sway : -sway) + 8, k = d | 0, g = d - k; v += ((tails[o + ((w - k) & MASK)] * (1 - g) + tails[o + ((w - k - 1) & MASK)] * g) * b.keep[j] - v) * f; }
+          soft[j] += (v - soft[j]) * dull; mix[j] = v = soft[j];
+          if (j & 1) tR += j & 2 ? -v : v; else tL += j & 2 ? -v : v;
+        }
+        for (let h = 1; h < LINES; h *= 2) for (let j = 0; j < LINES; j++) if (!(j & h)) { const p = mix[j], q = mix[j + h]; mix[j] = p + q; mix[j + h] = p - q; }
+        for (let j = 0; j < LINES; j++) tails[j * SIZE + w] = mix[j] / 4 + (j & 4 ? -y : y) * .5;
+        const loud = b ? a.loud + (b.loud - a.loud) * f : a.loud;
+        L = eL * early + tL * loud; R = eR * early + tR * loud;
+        const both = (L + R) / 2, apart = (L - R) / 2 * wide; L = both + apart; R = both - apart;
+        const p = abs(both) + abs(apart); if (p > peak) peak = p;
+        const gl = b ? a.left + (b.left - a.left) * f : a.left, gr = b ? a.right + (b.right - a.right) * f : a.right;
+        l[i] = inL + (tanh(inL * gl * dry + L * wet) - inL) * on; r[i] = inR + (tanh(inR * gr * dry + R * wet) - inR) * on;
+      }
+    }
+    return {tell, render, ringing: () => !clean && peak > 1e-4};
+  }
+
+  // The last step: a tone control in four bands, then a soft ceiling. Below it nothing changes, and above it peaks bend over instead of breaking.
+  function makeFinish() {
+    const BANDS = [[-1, 110], [0, 450], [0, 2500], [1, 7000]], gains = [0, 0, 0, 0], filters = BANDS.map(() => ({b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, s: [0, 0, 0, 0]}));
+    let set = null, clip = 1;
+    function shape(f, [kind, at], gain) {
+      const A = 10 ** (gain / 40), o = 2 * PI * min(at, rate * .4) / rate, c = Math.cos(o), al = sin(o) / 2 / (kind ? .7071 : .8), q = 2 * sqrt(A) * al, k = -kind;
+      const [b0, b1, b2, a0, a1, a2] = !kind ? [1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A]
+        : [A * (A + 1 - k * (A - 1) * c + q), k * 2 * A * (A - 1 - k * (A + 1) * c), A * (A + 1 - k * (A - 1) * c - q), A + 1 + k * (A - 1) * c + q, -k * 2 * (A - 1 + k * (A + 1) * c), A + 1 + k * (A - 1) * c - q];
+      f.b0 = b0 / a0; f.b1 = b1 / a0; f.b2 = b2 / a0; f.a1 = a1 / a0; f.a2 = a2 / a0;
+    }
+    const pass = (f, x, buffer) => { const {b0, b1, b2, a1, a2, s} = f; let p = s[x], q = s[x + 1]; for (let i = 0; i < buffer.length; i++) { const v = buffer[i], y = b0 * v + p; p = b1 * v - a1 * y + q; q = b2 * v - a2 * y; buffer[i] = y; } s[x] = abs(p) < 1e-20 ? 0 : p; s[x + 1] = abs(q) < 1e-20 ? 0 : q; };
+    const soft = x => { const a = abs(x); return a <= .6 ? x : (x < 0 ? -1 : 1) * (.6 + .4 * tanh((a - .6) / .4)); };
+    function render(l, r) {
+      if (!set) return;
+      const slow = 1 - exp(-l.length / (.02 * rate));
+      filters.forEach((f, i) => {
+        const far = set.gains[i] - gains[i];
+        if (far) { gains[i] = abs(far) < .005 ? set.gains[i] : gains[i] + far * slow; shape(f, BANDS[i], gains[i]); }
+        if (gains[i]) { pass(f, 0, l); if (r) pass(f, 2, r); } else f.s.fill(0);
+      });
+      for (let i = 0; i < l.length; i++) {
+        clip += (set.clip - clip) * .002;
+        if (clip > 1e-4) { l[i] += (soft(l[i]) - l[i]) * clip; if (r) r[i] += (soft(r[i]) - r[i]) * clip; }
+      }
+    }
+    return {tell: s => { set = s; }, render};
+  }
+
   // The next note of the arpeggio, leaving out any too high to hear. shape is 0 up, 1 down, 2 up and down, 3 random, 4 in the order the keys were tapped.
   function advance() {
     const shape = want.arpShape, keys = shape === 4 ? held : [...held].sort((a, b) => a - b), run = [];
@@ -239,11 +423,12 @@ const makeSynth = rate => {
   // One step of an envelope. The rise is a straight line, the falls are curves, as in the original.
   const step = (x, up, on, attack, decay, sustain, release) => !on ? x - x * (1 - exp(-dt / release)) : up ? x + dt / attack : x + (sustain - x) * (1 - exp(-dt * 3 / decay));
 
-  function render(out, right) {
+  // dry gets the sound as it leaves the synth, before the room, for drawing it.
+  function render(out, right, dry) {
     if (!want) { out.fill(0); right?.fill(0); return; }
     const w = want, n = now;
     let count = 0;
-    for (const v of voices) if (v.on) count++;
+    for (const v of all) if (v.on) count++;
     const shareWant = 1 / sqrt(max(1, count)), levelWant = w.level;
     // Slow fades would swallow a quick arpeggio, so its notes rise and fall within a step at the most.
     const span = arping ? 1 / w.arpRate : Infinity, loudAttack = min(w.loudAttack, span * .3), toneAttack = min(w.toneAttack, span * .3);
@@ -253,8 +438,10 @@ const makeSynth = rate => {
     for (let at = 0; at < out.length; at += TICK) {
       for (const k of SMOOTH) n[k] += (w[k] - n[k]) * ease;
       lfo = (lfo + w.lfo * dt) % 1;
+      play(dt * w.arpRate * 48);
       if (arping && held.length) {
-        beat += dt * w.arpRate;
+        // Next to a running sequence, the arpeggio keeps to its beat.
+        if (song.on && beat < 1) { const b = at96 / 48 % 1; beat = b < beat ? 1 + b : b; } else beat += dt * w.arpRate;
         if (beat >= 1) { beat %= 1; advance(); }
         else if (playing && beat >= w.arpGate) { playing.on = false; playing = null; sounding = -1; }
       }
@@ -264,11 +451,12 @@ const makeSynth = rate => {
         pink[i] = (p0 + p1 + p2 + r * .1848) * .3; out[at + i] = 0;
       }
       const noise = w.pink ? pink : white, modB = w.noiseMod ? pink[0] : triangle(lfo);
-      for (let j = 0; j < KEYS; j++) {
-        const v = voices[j];
+      for (const v of all) {
         if (!v.live) continue;
-        v.loud = step(v.loud, v.loudUp, v.on, loudAttack, w.loudDecay, w.loudSustain, loudRelease); if (v.loud >= 1) { v.loud = 1; v.loudUp = false; }
-        v.tone = step(v.tone, v.toneUp, v.on, toneAttack, w.toneDecay, w.toneSustain, toneRelease); if (v.tone >= 1) { v.tone = 1; v.toneUp = false; }
+        // A note of the sequence rises and falls within its own length too.
+        const own = v.span, loudAttackV = min(loudAttack, own * .3), toneAttackV = min(toneAttack, own * .3), loudReleaseV = min(loudRelease, own * .5), toneReleaseV = min(toneRelease, own * .5);
+        v.loud = step(v.loud, v.loudUp, v.on, loudAttackV, w.loudDecay, w.loudSustain, loudReleaseV); if (v.loud >= 1) { v.loud = 1; v.loudUp = false; }
+        v.tone = step(v.tone, v.toneUp, v.on, toneAttackV, w.toneDecay, w.toneSustain, toneReleaseV); if (v.tone >= 1) { v.tone = 1; v.toneUp = false; }
         if (!v.on && v.loud < 1e-4 && v.amp < 1e-4) { v.live = false; v.loud = 0; continue; }
 
         const mod = ((w.toneMod ? v.tone : v.third) * (1 - n.mix) + modB * n.mix) * n.mod, bent = w.oscMod ? mod * 7 : 0;
@@ -322,12 +510,18 @@ const makeSynth = rate => {
         out[at + i] = tanh((l + tone) * level); if (right) right[at + i] = tanh((r + tone) * level);
       }
     }
+    if (dry) for (let i = 0; i < out.length; i++) dry[i] = right ? (out[i] + right[i]) / 2 : out[i];
+    if (right) room.render(out, right);
+    finish.render(out, right);
+    since += out.length;
   }
   // What went into the chorus some samples ago, between two samples if need be.
   function late(by) { const t = head - by + 4096, i = t | 0, f = t - i; return line[i & 4095] * (1 - f) + line[(i + 1) & 4095] * f; }
   // Tells the page about the overload lamp, the key an arpeggio is on, and when there is nothing left to hear. Null when nothing changed.
   function news() {
-    const isHot = hot > 1.9, idle = !!want && !want.a440 && !held.length && !voices.some(v => v.live); hot *= .97;
+    const isHot = hot > 1.9, idle = !!want && !want.a440 && !held.length && !song.on && !all.some(v => v.live) && !room.ringing(); hot *= .97;
+    // While the sequence runs, the page hears where it is about forty times a second.
+    if (song.on && since > rate / 40) { since = 0; return {hot: wasHot = isHot, idle: wasIdle = idle, key: wasSounding = sounding, at: at96}; }
     if (isHot === wasHot && idle === wasIdle && sounding === wasSounding) return null;
     return {hot: wasHot = isHot, idle: wasIdle = idle, key: wasSounding = sounding};
   }
@@ -346,6 +540,7 @@ const hertz = f => f < 10 ? f.toFixed(2) + " Hz" : f < 1000 ? f.toFixed(f < 100 
 const semis = v => { const c = Math.round(v * 100); return !c ? "In tune" : (c > 0 ? "+" : "−") + (Math.abs(c) < 100 ? Math.abs(c) + (Math.abs(c) === 1 ? " cent" : " cents") : (Math.abs(c) / 100).toFixed(2) + " semitones"); };
 // Times grow the way they do on the original's dials: 10 ms, 200 ms, 600 ms, 1 s, 5 s, 10 s.
 const TIMES = [.01, .2, .6, 1, 5, 10], seconds = v => { const i = Math.min(4, v / 2 | 0), t = v / 2 - i; return TIMES[i] * (TIMES[i + 1] / TIMES[i]) ** t; };
+const metres = v => v.toFixed(1) + " m";
 const time = v => { const t = seconds(v); return t < 1 ? Math.round(t * 1000) + " ms" : t.toFixed(1) + " s"; };
 const loudness = v => (v / 10) ** 2;
 const TEN = [0, 2, 4, 6, 8, 10].map(v => [v, v]), TIME = [[0, "0"], [2, ".2"], [4, ".6"], [6, "1"], [8, "5"], [10, "10"]];
@@ -363,6 +558,8 @@ const waves = (name, at, first, second = FIN) => knob(name, at, first, {label: "
 const detune = (name, label, at, first) => knob(name, at, first, {label, min: -7, max: 7, step: .01, fine: true, marks: [-7, -5, -3, -1, 1, 3, 5, 7].map(v => [v, Math.abs(v)]), say: semis});
 const flip = (name, at, first, more) => ({kind: "switch", name, at, first, say: v => v ? "On" : "Off", ...more});
 const either = (name, at, first, a, b) => ({kind: "switch", name, at, first, pair: [a, b], say: v => v ? b : a});
+
+const band = (label, where, at) => knob("EQ " + label.toLowerCase(), at, 0, {label, tip: `${label}: ${where}`, min: -12, max: 12, step: .5, marks: [[-12, "−12"], [-6, ""], [0, 0], [6, ""], [12, "+12"]], say: v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} dB, ${where}`});
 
 const SECTIONS = [
   {id: "controllers", name: "Controllers", tab: "Tune", n: 2, wide: 3, parts: {
@@ -400,6 +597,7 @@ const SECTIONS = [
     arpOctaves: knob("Octaves", [5, 1, 2], 1, {min: 1, max: 6, step: 1, pick: true, marks: [1, 2, 3, 4, 5, 6].map(v => [v, v]), say: v => String(v)}),
     arpGate: knob("Gate", [5, 2, 2], 6, {say: v => `${Math.round(gateOf(v) * 100)}% of each step`}),
   }},
+  {id: "sequencer", name: "Sequencer", tab: "Seq", n: 1, parts: {}},
   {id: "chorus-part", name: "Chorus", tab: "Chorus", n: 2, wide: 4, full: 1, parts: {
     chorus: flip("Chorus", [1, 1, 3], false, {label: "Chorus"}),
     chorusRate: knob("Chorus rate", [1, 2, 3], 4.5, {label: "Rate", say: v => hertz(swayOf(v))}), chorusDepth: knob("Chorus depth", [4, 1, 3], 5, {label: "Depth"}),
@@ -410,6 +608,24 @@ const SECTIONS = [
     a440: flip("A-440", [3, 1, 2], false, {label: "A-440", tip: "Plays a plain A at 440 Hz to tune to"}), power: flip("Power", [3, 2, 2], true, {label: "Power", lamp: true}),
     phones: volume("Phones volume", [5, 1, 2], 7, {label: "Volume"}), jack: {kind: "jack", name: "Phones", at: [5, 2, 2], first: false, say: v => v ? "Plugged in, uses its own volume" : "Unplugged"},
   }},
+  {id: "eq", name: "EQ", tab: "EQ", n: 2, wide: 5, full: 1, parts: {
+    clip: flip("Soft clip", [1, 1, 2, 2], true, {label: "Soft clip", tip: "Rounds off the loudest peaks, last of all, so that nothing gets harsh"}),
+    eqLow: band("Low", "110 Hz and below", [3, 1, 2]), eqLowMid: band("Low mid", "around 450 Hz", [3, 2, 2]), eqHighMid: band("High mid", "around 2.5 kHz", [5, 1, 2]), eqHigh: band("High", "7 kHz and above", [5, 2, 2]),
+  }},
+  {id: "reverb", name: "Reverb", tab: "Reverb", n: 4, parts: {
+    reverb: flip("Reverb", [1, 1, 4], false, {label: "Reverb"}), reverbSpread: knob("Reverb spread", [5, 1, 2], 6, {label: "Spread", tip: "How far the room spreads between left and right", say: v => v ? num(v) : "Mono"}),
+    reverbMix: knob("Reverb mix", [1, 2, 2], 4, {label: "Mix", tip: "Less for the speaker alone, more for the room alone", say: v => Math.round(v * 10) + "%"}),
+    reverbDecay: knob("Reverb decay", [1, 3, 2], 1.6, {label: "Decay", min: .2, max: 12, step: .01, even: true, marks: [.2, .5, 1.5, 5, 12].map(v => [v, String(v).replace("0.", ".")]), say: v => v.toFixed(v < 10 ? 2 : 1) + " s"}),
+    reverbWait: knob("Reverb pre-delay", [1, 4, 2], 10, {label: "Pre-delay", max: 200, step: 1, marks: [0, 50, 100, 150, 200].map(v => [v, v]), say: v => v + " ms"}),
+    reverbDamp: knob("Reverb damping", [3, 2, 2], 4, {label: "Damping", tip: "Softer walls, which swallow the high notes first"}),
+    reverbCut: knob("Reverb low cut", [3, 3, 2], 80, {label: "Low cut", min: 20, max: 1000, step: 1, even: true, marks: [[20, 20], [70, 70], [250, 250], [1000, "1k"]], say: hertz}),
+    reverbEarly: knob("Early echoes", [3, 4, 2], 6, {label: "Early", tip: "The first echoes off the walls, which tell you where the speaker is"}),
+    roomX: knob("Room width", [5, 2, 2], 7, {label: "Room width", min: 2, max: 30, even: true, marks: [2, 4, 8, 16, 30].map(v => [v, v]), say: metres}),
+    roomY: knob("Room length", [5, 3, 2], 5, {label: "Room length", min: 2, max: 30, even: true, marks: [2, 4, 8, 16, 30].map(v => [v, v]), say: metres}),
+    roomZ: knob("Room height", [5, 4, 2], 3, {label: "Room height", min: 2, max: 15, even: true, marks: [2, 4, 8, 15].map(v => [v, v]), say: metres}),
+    // Where the speaker and the listener are, in hundredths of the room from its left and its far wall.
+    speakerX: {kind: "place", first: 32}, speakerY: {kind: "place", first: 28}, listenerX: {kind: "place", first: 58}, listenerY: {kind: "place", first: 74},
+  }},
   {id: "left", name: "Wheels", tab: "Wheels", n: 4, parts: {
     lfo: knob("LFO rate", [1, 1, 3], 4.5, {say: v => hertz(rateOf(v))}),
     glideOn: flip("Glide", [4, 1, 1], false, {label: "Glide"}), decayOn: flip("Decay", [5, 1, 2], true, {label: "Decay", say: v => v ? "Notes fade out" : "Notes stop at once"}),
@@ -419,8 +635,10 @@ const SECTIONS = [
 ];
 const gateOf = v => .1 + v * .085, swayOf = v => .05 * 120 ** (v / 10);
 const rateOf = v => .05 * 2000 ** (v / 10), PARTS = Object.assign({}, ...SECTIONS.map(s => s.parts));
-const ROOMY = {tune: [1, 1, 4], glide: [1, 2, 4], mix: [1, 3, 4], toneMod: [5, 2, 2], lfoMod: [5, 3, 2], arp: [2, 1, 4], arpRate: [2, 2, 4], arpShape: [2, 3, 4], arpOctaves: [2, 4, 4], arpGate: [2, 5, 4], chorus: [2, 1, 4], chorusRate: [2, 2, 4], chorusDepth: [2, 3, 4], chorusWidth: [2, 4, 4], volume: [1, 1, 3], main: [1, 2, 3], a440: [1, 3, 3], phones: [4, 1, 3], jack: [4, 2, 3], power: [4, 3, 3]};
+const ROOMY = {tune: [1, 1, 4], glide: [1, 2, 4], mix: [1, 3, 4], toneMod: [5, 2, 2], lfoMod: [5, 3, 2], arp: [2, 1, 4], arpRate: [2, 2, 4], arpShape: [2, 3, 4], arpOctaves: [2, 4, 4], arpGate: [2, 5, 4], chorus: [2, 1, 4], chorusRate: [2, 2, 4], chorusDepth: [2, 3, 4], chorusWidth: [2, 4, 4], clip: [2, 1, 4], eqLow: [2, 2, 4], eqLowMid: [2, 3, 4], eqHighMid: [2, 4, 4], eqHigh: [2, 5, 4], volume: [1, 1, 3], main: [1, 2, 3], a440: [1, 3, 3], phones: [4, 1, 3], jack: [4, 2, 3], power: [4, 3, 3]};
+for (const p of Object.values(PARTS)) if (p.kind === "place") Object.assign(p, {min: 3, max: 97, step: .1});
 for (const id in ROOMY) PARTS[id].wide = ROOMY[id];
+["clip", "eqLow", "eqLowMid", "eqHighMid", "eqHigh"].forEach((id, i) => { PARTS[id].full = [i + 1, 1, 1]; });
 ["chorus", "chorusRate", "chorusDepth", "chorusWidth"].forEach((id, i) => { PARTS[id].full = [i + 1, 1, 1]; });
 const FIRST = Object.fromEntries(Object.entries(PARTS).map(([id, p]) => [id, p.first]));
 
@@ -453,6 +671,7 @@ function draught(p) {
   return `<svg viewBox="-50 -45 100 82" aria-hidden="true">${marks}<path class="arc"/><circle class="body" r="20"/><g class="turn"><circle class="cap" r="10"/><path class="point" d="M0-${p.pick ? 7 : 12}V-18"/></g></svg>`;
 }
 function piece(id, p) {
+  if (p.kind === "place") return "";
   const area = ([r, c, h, w = 1]) => `${r}/${c}/span ${h}/span ${w}`, place = `data-id="${id}" style="--at:${area(p.at)};--wide:${area(p.wide || p.at)};--full:${area(p.full || p.at)}" title="${p.tip || p.name}"`, label = p.label ?? p.name, low = p.at[0] > 4 ? "low" : "";
   if (p.kind === "knob") return `<div class="knob ${p.pick ? "pick" : ""} ${low}" role="slider" tabindex="0" aria-label="${p.name}" aria-valuemin="${p.min}" aria-valuemax="${p.max}" ${place}><b>${label}</b>${draught(p)}</div>`;
   if (p.kind === "wheel") return `<div class="wheel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${p.name === "Mod." ? "Modulation" : p.name} wheel" aria-valuemin="${p.min}" aria-valuemax="${p.max}" ${place}><i></i>${label}</div>`;
@@ -461,6 +680,13 @@ function piece(id, p) {
   return `<button role="switch" class="rocker ${p.pair ? "either" : ""} ${p.wire ? "wire " + p.wire : ""} ${p.lamp ? "power" : ""} ${low}" aria-label="${p.name}" ${place}>${p.lamp ? "<i></i>" : ""}<i></i>${p.pair ? `<span><em>${p.pair[0]}</em> <em>${p.pair[1]}</em></span>` : p.wire ? "" : label}</button>`;
 }
 $("panel").innerHTML = SECTIONS.map(s => `<section id="${s.id}" role="${s.id === "left" ? "group" : "tabpanel"}" aria-label="${s.name}" style="--n:${s.n};--m:${s.wide || s.n};--f:${s.full || s.n}">${Object.entries(s.parts).map(([id, p]) => piece(id, p)).join("")}<h2>${s.name}</h2></section>`).join("");
+$("sequencer").innerHTML = `<div id="bar"><button id="play" aria-pressed="false">Play</button><div class="field"><button data-bpm="-5" aria-label="Slower">−</button><input id="tempo" type="number" inputmode="numeric" min="20" max="900" aria-label="Tempo in beats per minute">BPM<button data-bpm="5" aria-label="Faster">+</button></div>
+  <label class="field">Bars<select id="bars">${[1, 2, 4, 8].map(n => `<option>${n}</option>`).join("")}</select></label><label class="field">Grid<select id="snap">${[[96, "1/4"], [48, "1/8"], [32, "1/8T"], [24, "1/16"], [16, "1/16T"], [12, "1/32"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label><button id="undo">Undo</button><button id="clear">Clear</button></div>
+  <div id="roll"><div id="sheet"><div id="corner"></div><div id="ruler" title="Tap to play from here"></div><div id="side"></div><div id="grid" role="group" aria-label="Piano roll"><p id="empty">Tap the grid to add a note. Drag a note to move it, pull its right end to stretch it, and tap it to take it away.</p><div id="head"></div></div></div></div>`;
+$("reverb").innerHTML = `<div id="reverb-tabs" role="tablist" aria-label="Reverb"><button role="tab" data-map="">Controls</button><button role="tab" data-map="1">Room</button></div><div id="reverb-knobs">${$("reverb").innerHTML.replace("<h2>Reverb</h2>", "")}</div>
+  <div id="space" role="group" aria-label="The room, seen from above"><div id="floor"></div><svg id="paths" aria-hidden="true">${"<path/>".repeat(5)}</svg><span id="measure"></span>
+  <button class="token" id="listener" aria-label="Listener. Arrow keys move it" title="You"><svg viewBox="-22 -22 44 44"><path d="M-5-13L0-20L5-13z" fill="#fff"/><rect x="-17" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><rect x="12" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><circle r="13" fill="#fff" stroke="#000" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#000">You</text></svg></button>
+  <button class="token" id="speaker" aria-label="Speaker. Arrow keys move it" title="Speaker">${"<i></i>".repeat(12)}</button><button class="token" id="pull" aria-label="Room size. Arrow keys change it" title="Drag to change the size of the room"></button></div>`;
 $("mixer").insertAdjacentHTML("beforeend", `<span class="lamp" id="overload" style="grid-area:1/3" title="Lights up when the mixer is driven hard"><i></i>Overload</span>`);
 $("tabs").innerHTML = `<button role="tab" data-to="all" aria-controls="panel">Panel</button>` + SECTIONS.map(s => `<button role="tab" data-to="${s.id}" aria-controls="${s.id}" aria-label="${s.name}">${s.tab}</button>`).join("");
 const spots = [14.6, 28.2, 0, 57.4, 71.4, 85.4].filter(Boolean);
@@ -472,6 +698,9 @@ const elements = Object.fromEntries([...document.querySelectorAll("[data-id]")].
 
 function show(id) {
   const p = PARTS[id], e = elements[id], v = state[id];
+  if (id === "arpRate") $("tempo").value = v;
+  if (/^(room|speaker|listener)|^reverb$/.test(id)) drawRoom();
+  if (p.kind === "place") return;
   if (p.kind === "switch") return e.setAttribute("aria-checked", v);
   if (p.kind === "jack") { e.setAttribute("aria-pressed", v); return elements.phones.classList.toggle("dim", !v); }
   if (p.kind === "shift") {
@@ -492,12 +721,12 @@ function news(text) {
   clearTimeout(newsTimer);
   if (text) { $("news").textContent = text; newsTimer = setTimeout(news, 1800); return; }
   const list = [...playing].sort((a, b) => a - b);
-  $("news").textContent = !state.power ? "Power is off" : !list.length ? latch ? "Tap a key to start a note" : "Hold a key to play a note"
+  $("news").textContent = !state.power ? "Power is off" : !list.length ? song.on ? "Sequencer is playing" : latch ? "Tap a key to start a note" : "Hold a key to play a note"
     : list.length === 1 ? `${noteName(list[0])} · ${(440 * 2 ** ((list[0] - 21 + 12 * state.octave + state.tune) / 12)).toFixed(1)} Hz` : list.map(noteName).join(" · ");
 }
 function drawKeys() {
   for (const k of keys) k.setAttribute("aria-pressed", playing.has(+k.dataset.key));
-  $("stop").disabled = !playing.size; $("latch").setAttribute("aria-pressed", latch);
+  $("stop").disabled = !playing.size && !song.on; $("latch").setAttribute("aria-pressed", latch);
   document.body.classList.toggle("off", !state.power); 
   // Past 300 BPM the keys stay lit, since blinking that fast is hard on the eyes.
   document.body.classList.toggle("arp", state.arp && state.arpRate <= 300);
@@ -524,9 +753,18 @@ function panel() {
     bend: s.bend, mod: (s.mod / 10) ** 2,
   };
 }
-const tell = () => send?.({panel: panel(), notes: [...playing]});
-const wanted = () => playing.size > 0 || state.a440 && state.power;
-function hear({hot: over, idle, key}) {
+// The room in metres, seconds and Hz.
+const space = () => ({
+  on: state.reverb ? 1 : 0, mix: state.reverbMix / 10, decay: state.reverbDecay, wait: state.reverbWait / 1000, damp: 18000 * .06 ** (state.reverbDamp / 10), lowCut: state.reverbCut, early: state.reverbEarly / 10 * 1.2, spread: state.reverbSpread / 6,
+  size: [state.roomX, state.roomY, state.roomZ], from: [state.speakerX * state.roomX / 100, state.speakerY * state.roomY / 100], to: [state.listenerX * state.roomX / 100, state.listenerY * state.roomY / 100],
+});
+const tell = () => send?.({panel: panel(), notes: [...playing], seq: {on: song.on, length: song.bars * 384, notes: song.notes, edit: song.edit}, space: space(), eq: {clip: state.clip ? 1 : 0, gains: [state.eqLow, state.eqLowMid, state.eqHighMid, state.eqHigh]}});
+// Plays a note of the piano roll for a moment, so that you hear what you are placing.
+let waiting = null, scope = null;
+function ping(note) { if (!state.power) return; due = true; if (send) send({ping: note}); else waiting = note; }
+const wanted = () => playing.size > 0 || song.on || state.a440 && state.power;
+function hear({hot: over, idle, key, at}) {
+  if (at !== undefined) moveHead(at);
   for (const k of keys) k.classList.toggle("hit", +k.dataset.key === key);
   $("overload").classList.toggle("on", over);
   // With nothing to hear, the sound engine rests, which saves the battery.
@@ -541,20 +779,23 @@ async function begin() {
     const code = `const makeSynth = ${makeSynth};
       registerProcessor("drone", class extends AudioWorkletProcessor {
         constructor() { super(); this.synth = makeSynth(sampleRate); this.port.onmessage = e => this.synth.tell(e.data); }
-        process(_, [out]) { this.synth.render(out[0], out[1]); const n = this.synth.news(); if (n) this.port.postMessage(n); return true; }
+        process(_, [out, dry]) { this.synth.render(out[0], out[1], dry[0]); const n = this.synth.news(); if (n) this.port.postMessage(n); return true; }
       });`, url = URL.createObjectURL(new Blob([code], {type: "text/javascript"}));
     await context.audioWorklet.addModule(url); URL.revokeObjectURL(url);
-    const node = new AudioWorkletNode(context, "drone", {numberOfInputs: 0, outputChannelCount: [2]});
+    const node = new AudioWorkletNode(context, "drone", {numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 1]});
+    scope = context.createAnalyser(); node.connect(scope, 1);
     node.port.onmessage = e => hear(e.data); node.connect(context.destination);
     send = data => node.port.postMessage(data);
   } catch {
     // Where the audio thread isn't allowed, the same synth runs here in the page.
     const synth = makeSynth(context.sampleRate), node = context.createScriptProcessor(2048, 1, 2);
     node.onaudioprocess = e => { synth.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1)); const n = synth.news(); if (n) hear(n); };
-    node.connect(context.destination); window.droneNode = node;
+    node.connect(context.destination); window.droneNode = node; scope = context.createAnalyser(); node.connect(scope);
     send = data => synth.tell(data);
   }
-  tell();
+  scope.fftSize = 4096; scope.smoothingTimeConstant = .75; scope.minDecibels = -80; scope.maxDecibels = -18;
+  tell(); if (waiting !== null) { send({ping: waiting}); waiting = null; }
+  watch();
 }
 // Browsers only start sound from a tap or a key press, so this runs on each one. due is a note that was asked for since the last one.
 let due = false;
@@ -587,7 +828,7 @@ function letUp(finger, sliding) {
   // The very first tap also has to start the sound engine, so its note stays a moment longer, or it would be over before it is heard.
   if (!sliding && (!send || context.state !== "running")) setTimeout(end, 400); else end();
 }
-function stopAll() { playing.clear(); fingers.clear(); drawKeys(); news(); tell(); }
+function stopAll() { playing.clear(); if (song.on) playSong(false); fingers.clear(); drawKeys(); news(); tell(); }
 // Switching latch off lets go of every note except the ones held down right now.
 function setLatch(on) {
   latch = on;
@@ -601,7 +842,7 @@ function set(id, v, quiet) {
   if (typeof v === "number") v = +(Math.round(Math.min(p.max, Math.max(p.min, v)) / p.step) * p.step).toFixed(2);
   if (v === state[id]) return;
   state[id] = v; show(id);
-  if (id === "power" && !v) { playing.clear(); fingers.clear(); }
+  if (id === "power" && !v) { if (song.on) playSong(false); playing.clear(); fingers.clear(); }
   if (["power", "arp", "arpRate"].includes(id)) drawKeys();
   if (kept) { kept = null; $("reset").textContent = "Reset"; }
   if (!quiet) news(id === "power" ? "" : `${p.name === "Mod." ? "Modulation" : p.name}: ${p.say(v)}`);
@@ -676,7 +917,7 @@ $("reset").addEventListener("click", () => {
 // The computer keyboard: the bottom two rows play the lower octave, the top two the upper one.
 const CODES = ["KeyZ", "KeyS", "KeyX", "KeyD", "KeyC", "KeyV", "KeyG", "KeyB", "KeyH", "KeyN", "KeyJ", "KeyM", "KeyQ", "Digit2", "KeyW", "Digit3", "KeyE", "KeyR", "Digit5", "KeyT", "Digit6", "KeyY", "Digit7", "KeyU"];
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("input,select")) return;
   const id = document.activeElement?.closest?.(".knob,.wheel")?.dataset.id, p = PARTS[id], n = CODES.indexOf(e.code), key = document.activeElement?.closest?.("[data-key]");
   const by = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10}[e.key];
   if (p && by) set(id, state[id] + by * p.step * (e.shiftKey ? 10 : 1));
@@ -687,33 +928,225 @@ addEventListener("keydown", e => {
   else if (e.code === "Minus" || e.code === "Equal") set("octave", state.octave + (e.code === "Equal" ? 1 : -1));
   else if (e.code === "KeyL") { if (!e.repeat) setLatch(!latch); }
   else if (e.key === "Escape") stopAll();
+  else if (e.key === " " && !document.activeElement?.closest?.("button,[role=slider]")) { if (!e.repeat) playSong(!song.on); }
   else return;
   e.preventDefault();
 });
 addEventListener("keyup", e => { if (fingers.has(e.code)) { letUp(e.code); e.preventDefault(); } });
 addEventListener("focusout", e => { const id = e.target.closest?.(".wheel")?.dataset.id; if (id && PARTS[id].spring && !held) set(id, 0, true); });
 
+// ---- The sequencer ----
+// Notes sit in ticks, 96 to a beat, from C2 at the bottom to B5 at the top. edit goes up with every change, so that the sound engine knows to look again.
+const LOW = 36, ROWS = 48, song = {on: false, bars: 2, snap: 24, last: 24, notes: [], edit: 0};
+let past = [], nextId = 1, cell = 20, placed = new Map(), headAt = 0, touched = 0;
+const pitchName = n => NOTES[n % 12] + (n / 12 - 1 | 0), songKeep = () => ({bars: song.bars, snap: song.snap, notes: song.notes.map(n => [n.t, n.len, n.note])});
+function loadSong(saved) {
+  if (!saved || !Array.isArray(saved.notes)) return;
+  if ([1, 2, 4, 8].includes(saved.bars)) song.bars = saved.bars;
+  if ([96, 48, 32, 24, 16, 12].includes(saved.snap)) song.snap = song.last = saved.snap;
+  song.notes = saved.notes.filter(n => Array.isArray(n) && n.every(Number.isInteger) && n[0] >= 0 && n[0] < 3072 && n[1] > 0 && n[1] <= 3072 && n[2] >= LOW && n[2] < LOW + ROWS).slice(0, 1000).map(([t, len, note]) => ({id: nextId++, t, len, note}));
+}
+const remember = () => { past.push(JSON.stringify(songKeep())); if (past.length > 60) past.shift(); };
+function changed() {
+  song.notes.sort((a, b) => a.t - b.t); song.edit++; drawSong(); tell();
+  try { localStorage.setItem(KEY + "-song", JSON.stringify(songKeep())); } catch {}
+}
+function drawSong() {
+  const roll = $("roll"), room = roll.clientWidth - $("corner").offsetWidth, end = song.bars * 384;
+  // As many whole bars fit across as leave each sixteenth wide enough to tap.
+  if (room > 0) cell = room / 16 / Math.max(1, Math.min(song.bars, Math.floor(room / 288)));
+  $("sheet").style.setProperty("--cell", cell + "px"); $("sheet").style.setProperty("--snap", song.snap / 24);
+  $("grid").style.width = cell * 16 * song.bars + "px";
+  $("ruler").innerHTML = Array.from({length: song.bars}, (_, i) => `<span>${i + 1}</span>`).join("");
+  $("bars").value = song.bars; $("snap").value = song.snap; $("undo").disabled = !past.length;
+  const seen = song.notes.filter(n => n.t < end); $("clear").disabled = !song.notes.length; $("empty").hidden = !!song.notes.length;
+  for (const [id, e] of placed) if (!seen.some(n => n.id === id)) { e.remove(); placed.delete(id); }
+  for (const n of seen) {
+    let e = placed.get(n.id);
+    if (!e) { e = document.createElement("button"); e.className = "note"; e.dataset.note = n.id; placed.set(n.id, e); $("grid").append(e); }
+    e.style.left = n.t / 24 * cell + "px"; e.style.width = Math.min(n.len, end - n.t) / 24 * cell + "px"; e.style.top = `calc(var(--row)*${LOW + ROWS - 1 - n.note})`;
+    e.setAttribute("aria-label", `${pitchName(n.note)}, bar ${(n.t / 384 | 0) + 1}, beat ${+((n.t % 384) / 96 + 1).toFixed(2)}`);
+  }
+  moveHead(Math.min(headAt, end), true);
+}
+function moveHead(at, still) {
+  headAt = at; $("head").style.transform = `translateX(${at / 24 * cell}px)`;
+  for (const n of song.notes) placed.get(n.id)?.classList.toggle("lit", song.on && n.t <= at && at < n.t + n.len);
+  // The view turns the page with the music, unless you are busy in it.
+  const roll = $("roll"), x = at / 24 * cell, wide = roll.clientWidth - $("corner").offsetWidth;
+  if (!still && song.on && !grip && performance.now() - touched > 2500 && wide > 0 && (x < roll.scrollLeft - 1 || x >= roll.scrollLeft + wide)) roll.scrollLeft = Math.floor(x / wide + .001) * wide;
+}
+function playSong(on) {
+  if (on && !state.power) return news("Switch the power on to play");
+  song.on = on; song.edit++; $("play").setAttribute("aria-pressed", on); $("play").textContent = on ? "Stop" : "Play";
+  tabs.find(b => b.dataset.to === "sequencer").classList.toggle("live", on);
+  moveHead(0); drawKeys(); news(); tell(); wake();
+}
+// Two notes of the same pitch can't overlap: the one placed last wins, and the other gives way.
+function settle(n) {
+  song.notes = song.notes.filter(o => o === n || o.note !== n.note || o.t < n.t || o.t >= n.t + n.len);
+  for (const o of song.notes) if (o !== n && o.note === n.note && o.t < n.t && o.t + o.len > n.t) o.len = n.t - o.t;
+}
+function addNote(e) {
+  const box = $("grid").getBoundingClientRect(), end = song.bars * 384, t = Math.floor((e.clientX - box.left) / cell * 24 / song.snap) * song.snap, note = LOW + ROWS - 1 - Math.floor((e.clientY - box.top) / (box.height / ROWS));
+  if (t < 0 || t >= end || note < LOW || note >= LOW + ROWS) return;
+  remember();
+  const after = Math.min(end, ...song.notes.filter(o => o.note === note && o.t > t).map(o => o.t)), n = {id: nextId++, t, len: Math.min(song.last, after - t), note};
+  song.notes.push(n); settle(n); changed(); news(pitchName(note)); if (!song.on) ping(note);
+  return n;
+}
+function dropNote(n) { remember(); song.notes = song.notes.filter(o => o !== n); changed(); }
+// A tap adds or takes away. On a touch screen, dragging an empty part scrolls instead; with a mouse it draws a longer note.
+let grip = null, blank = false;
+$("grid").addEventListener("pointerdown", e => {
+  touched = performance.now(); blank = false;
+  if (grip || e.button) return;
+  const el = e.target.closest(".note");
+  if (el) {
+    const n = song.notes.find(n => n.id === +el.dataset.note), box = el.getBoundingClientRect(), touch = e.pointerType === "touch";
+    grip = {n, el, pointer: e.pointerId, x: e.clientX, y: e.clientY, was: {...n}, before: JSON.stringify(songKeep()), size: box.right - e.clientX < Math.min(touch ? 18 : 9, box.width * .4), moved: false};
+  } else if (e.pointerType === "mouse") {
+    const before = JSON.stringify(songKeep()), n = addNote(e); if (!n) return;
+    grip = {n, el: placed.get(n.id), pointer: e.pointerId, x: e.clientX, y: e.clientY, was: {...n}, before, size: true, fresh: true, moved: false};
+  } else { blank = true; return; }
+  grip.el.setPointerCapture(e.pointerId); e.preventDefault(); grip.el.focus({preventScroll: true});
+});
+$("grid").addEventListener("click", e => { if (blank && !e.target.closest(".note")) { blank = false; addNote(e); wake(); } });
+$("grid").addEventListener("pointermove", e => {
+  if (!grip || e.pointerId !== grip.pointer) return;
+  const {n, was, size} = grip, dx = e.clientX - grip.x, dy = e.clientY - grip.y, end = song.bars * 384, snap = song.snap;
+  if (!grip.moved && Math.hypot(dx, dy) < 6) return;
+  if (!grip.moved && !grip.fresh) { past.push(grip.before); if (past.length > 60) past.shift(); }
+  grip.moved = true; touched = performance.now();
+  const by = Math.round(dx / cell * 24 / snap) * snap, old = {...n};
+  if (size) n.len = Math.max(Math.min(snap, was.len), Math.min(end - n.t, was.len + by));
+  else {
+    n.t = Math.max(0, Math.min(Math.max(0, end - Math.min(was.len, end)), was.t + by));
+    n.note = Math.max(LOW, Math.min(LOW + ROWS - 1, was.note - Math.round(dy / ($("grid").clientHeight / ROWS))));
+  }
+  if (n.t === old.t && n.len === old.len && n.note === old.note) return;
+  if (n.note !== old.note) { news(pitchName(n.note)); if (!song.on) { ping(n.note); wake(); } }
+  changed();
+});
+function dropGrip(e) {
+  if (!grip || e.pointerId !== grip.pointer) return;
+  const {n, moved, fresh} = grip; grip = null; touched = performance.now();
+  if (moved) { settle(n); song.last = n.len; changed(); }
+  else if (!fresh && e.type === "pointerup") dropNote(n);
+}
+$("grid").addEventListener("pointerup", dropGrip); $("grid").addEventListener("pointercancel", dropGrip);
+$("grid").addEventListener("keydown", e => {
+  const n = song.notes.find(n => n.id === +e.target.dataset?.note), end = song.bars * 384; if (!n) return;
+  const go = {ArrowLeft: -1, ArrowRight: 1}[e.key], up = {ArrowUp: 1, ArrowDown: -1}[e.key];
+  if (e.key === "Delete" || e.key === "Backspace" || e.key === "Enter" || e.key === " ") dropNote(n);
+  else if (go && e.shiftKey) { remember(); n.len = Math.max(song.snap, Math.min(end - n.t, n.len + go * song.snap)); settle(n); changed(); }
+  else if (go) { remember(); n.t = Math.max(0, Math.min(end - n.len, n.t + go * song.snap)); settle(n); changed(); }
+  else if (up) { remember(); n.note = Math.max(LOW, Math.min(LOW + ROWS - 1, n.note + up)); settle(n); changed(); news(pitchName(n.note)); if (!song.on) ping(n.note); }
+  else return;
+  e.preventDefault(); e.stopPropagation(); wake();
+});
+$("roll").addEventListener("wheel", () => { touched = performance.now(); }, {passive: true});
+$("side").innerHTML = Array.from({length: ROWS}, (_, i) => LOW + ROWS - 1 - i).map(n => `<button tabindex="-1" data-pitch="${n}" class="${NOTES[n % 12][1] ? "dark" : ""}" aria-label="${pitchName(n)}">${n % 12 ? "" : pitchName(n)}</button>`).join("");
+$("side").addEventListener("click", e => { const n = +e.target.dataset.pitch; if (n) { ping(n); wake(); news(pitchName(n)); } });
+$("ruler").addEventListener("click", e => {
+  const t = Math.floor((e.clientX - $("ruler").getBoundingClientRect().left) / cell * 24 / song.snap) * song.snap;
+  if (!song.on) playSong(true); if (!song.on) return;
+  if (send) send({seek: t}); moveHead(t);
+});
+$("play").addEventListener("click", () => playSong(!song.on));
+$("bars").addEventListener("change", e => { remember(); song.bars = +e.target.value; changed(); });
+$("snap").addEventListener("change", e => { song.snap = song.last = +e.target.value; changed(); });
+$("clear").addEventListener("click", () => { remember(); song.notes = []; changed(); news("Cleared. Undo brings it back"); });
+$("undo").addEventListener("click", () => { const last = past.pop(); if (!last) return; const {snap, last: len} = song; loadSong(JSON.parse(last)); song.snap = snap; song.last = len; changed(); });
+$("bar").addEventListener("click", e => { const by = +e.target.dataset.bpm; if (by) set("arpRate", state.arpRate + by); });
+$("tempo").addEventListener("change", e => { const v = parseFloat(e.target.value); if (v > 0) set("arpRate", v); show("arpRate"); });
+$("tempo").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+
+// ---- The room ----
+// Seen from above. The room is drawn to scale, with a line for every metre, and fills most of the space whatever its size.
+let view = null, lug = null;
+function drawRoom() {
+  const W = $("space").clientWidth, H = $("space").clientHeight, {roomX: X, roomY: Y} = state; if (!W || !H) return;
+  if (lug?.id === "pull") { const s = Math.min(lug.scale, (W - 12 - view.x) / X, (H - 12 - view.y) / Y); view.scale = s; }
+  else { const s = Math.min(W * .84 / X, H * .8 / Y); view = {scale: s, x: (W - X * s) / 2, y: (H - Y * s) / 2 - 6}; }
+  const {scale: s, x, y} = view, floor = $("floor").style, at = (id, a, b) => { $(id).style.left = x + a * s + "px"; $(id).style.top = y + b * s + "px"; };
+  floor.left = x - 3 + "px"; floor.top = y - 3 + "px"; floor.width = X * s + 6 + "px"; floor.height = Y * s + 6 + "px"; $("floor").style.setProperty("--metre", s + "px");
+  const sx = state.speakerX * X / 100, sy = state.speakerY * Y / 100, lx = state.listenerX * X / 100, ly = state.listenerY * Y / 100;
+  at("speaker", sx, sy); at("listener", lx, ly); at("pull", X, Y);
+  // The straight way to the listener, then the way by each wall.
+  const p = (a, b) => `${(x + a * s).toFixed(1)} ${(y + b * s).toFixed(1)}`, tall = wall => { const a = Math.abs(sy - wall), b = Math.abs(ly - wall); return p(sx + (lx - sx) * a / (a + b), wall); }, flat = wall => { const a = Math.abs(sx - wall), b = Math.abs(lx - wall); return p(wall, sy + (ly - sy) * a / (a + b)); };
+  const vias = ["", tall(0), tall(Y), flat(0), flat(X)]; [...$("paths").children].forEach((e, i) => e.setAttribute("d", `M${p(sx, sy)}${vias[i] && "L" + vias[i]}L${p(lx, ly)}`));
+  $("measure").textContent = `${X.toFixed(1)} × ${Y.toFixed(1)} m, ${state.roomZ.toFixed(1)} m high`; $("space").classList.toggle("idle", !state.reverb);
+}
+$("space").addEventListener("pointerdown", e => {
+  const el = e.target.closest(".token"); if (!el || lug || e.button) return;
+  $("space").classList.remove("settle");
+  lug = {id: el.id, el, pointer: e.pointerId, x: e.clientX, y: e.clientY, scale: view.scale, was: {...state}}; el.setPointerCapture(e.pointerId);
+});
+$("space").addEventListener("pointermove", e => {
+  if (!lug || e.pointerId !== lug.pointer) return;
+  const {id, was} = lug, dx = (e.clientX - lug.x) / lug.scale, dy = (e.clientY - lug.y) / lug.scale;
+  if (!lug.moved && Math.hypot(e.clientX - lug.x, e.clientY - lug.y) < 3) return;
+  // Moving things in a room that is switched off would do nothing, so the first move switches it on.
+  if (!lug.moved) { lug.moved = true; set("reverb", true, true); }
+  if (id === "pull") { set("roomX", was.roomX + dx, true); set("roomY", was.roomY + dy, true); news(`Room: ${metres(state.roomX)} by ${metres(state.roomY)}`); }
+  else { set(id + "X", was[id + "X"] + dx / was.roomX * 100, true); set(id + "Y", was[id + "Y"] + dy / was.roomY * 100, true); apart(); }
+});
+function apart() { news(`Speaker to listener: ${metres(Math.hypot((state.speakerX - state.listenerX) * state.roomX, (state.speakerY - state.listenerY) * state.roomY) / 100)}`); }
+function setDown(e) {
+  if (!lug || e.pointerId !== lug.pointer) return;
+  const pulled = lug.id === "pull"; lug = null;
+  if (pulled) { $("space").classList.add("settle"); setTimeout(() => $("space").classList.remove("settle"), 280); drawRoom(); }
+}
+$("space").addEventListener("pointerup", setDown); $("space").addEventListener("pointercancel", setDown);
+$("space").addEventListener("keydown", e => {
+  const [dx, dy] = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key] || [], id = e.target.closest(".token")?.id; if (dx === undefined || !id) return;
+  e.preventDefault(); e.stopPropagation(); set("reverb", true, true);
+  if (id === "pull") { set("roomX", state.roomX + dx * .5, true); set("roomY", state.roomY + dy * .5, true); news(`Room: ${metres(state.roomX)} by ${metres(state.roomY)}`); }
+  else { set(id + "X", state[id + "X"] + dx * 3, true); set(id + "Y", state[id + "Y"] + dy * 3, true); apart(); }
+});
+function turnRoom(map) {
+  $("reverb").classList.toggle("map", map);
+  for (const b of $("reverb-tabs").children) { const on = !!b.dataset.map === map; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
+  drawRoom(); watch();
+}
+$("reverb-tabs").addEventListener("click", e => { const b = e.target.closest("[data-map]"); if (b) turnRoom(!!b.dataset.map); });
+$("reverb-tabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); const map = !$("reverb").classList.contains("map"); turnRoom(map); $("reverb-tabs").children[+map].focus(); });
+// The bars on the speaker: how loud each part of the sound is, from 40 Hz to 10 kHz. They only move while they can be seen.
+let watching = false; const bars = [...$("speaker").children]; let levels = null;
+function watch() { if (!watching && scope) { watching = true; requestAnimationFrame(look); } }
+function look() {
+  if (!$("space").clientWidth || context.state !== "running") { watching = false; for (const b of bars) b.style.transform = ""; return; }
+  levels ??= new Uint8Array(scope.frequencyBinCount); scope.getByteFrequencyData(levels);
+  const bin = i => 40 * 250 ** (i / bars.length) / context.sampleRate * scope.fftSize;
+  bars.forEach((b, i) => { let top = 0; for (let k = Math.round(bin(i)); k <= Math.max(Math.round(bin(i)), Math.round(bin(i + 1)) - 1); k++) top = Math.max(top, levels[k] || 0); b.style.transform = `scaleY(${Math.max(.05, top / 255).toFixed(3)})`; });
+  requestAnimationFrame(look);
+}
+
 // ---- Layout ----
-// With room for it, the whole panel shows at once and only the arpeggiator has a tab of its own.
+// With room for it, the whole panel shows at once and only the arpeggiator, the sequencer and the reverb have tabs of their own.
 // On smaller screens each part is a tab, and on a phone the part left of the keys gets one too.
 const phone = matchMedia("(max-width:699px)"), vast = matchMedia("(min-width:1180px)"), tabs = [...$("tabs").children];
 let open = "oscillators";
 function turnTo(id) {
   open = SECTIONS.some(s => s.id === id) && (id !== "left" || phone.matches) ? id : "oscillators";
-  const ARP = "arpeggiator", all = vast.matches && open !== ARP, now = all ? "all" : open;
+  const OWN = ["arpeggiator", "sequencer", "reverb"], all = vast.matches && !OWN.includes(open), now = all ? "all" : open;
   $("panel").classList.toggle("all", all);
   for (const s of SECTIONS) {
     const e = $(s.id); if (s.id === "left" && !phone.matches) { e.hidden = false; continue; }
-    e.hidden = all ? s.id === ARP : s.id !== open;
+    e.hidden = all ? OWN.includes(s.id) : s.id !== open;
     e.classList.toggle("full", all); e.classList.toggle("big", !all && !phone.matches); e.classList.toggle("lone", vast.matches && !all);
     e.setAttribute("role", all ? "group" : "tabpanel");
   }
   for (const b of tabs) {
     const to = b.dataset.to, s = SECTIONS.find(s => s.id === to);
-    b.hidden = vast.matches ? to !== "all" && to !== ARP : to === "all" || to === "left" && !phone.matches;
+    b.hidden = vast.matches ? to !== "all" && !OWN.includes(to) : to === "all" || to === "left" && !phone.matches;
     if (s) b.textContent = phone.matches ? s.tab : s.name;
     b.setAttribute("aria-selected", to === now); b.tabIndex = to === now ? 0 : -1;
   }
+  $("cabinet").classList.toggle("rolling", open === "sequencer");
+  if (open === "sequencer") { drawSong(); if (!$("roll").scrollTop) $("roll").scrollTop = 22 * 12 + (song.notes.length ? Math.min(264, (71 - Math.max(...song.notes.map(n => n.note)) - 3) * 22) : 0); }
+  if (open === "reverb") { drawRoom(); watch(); }
   try { localStorage.setItem(KEY + "-tab", open); } catch {}
 }
 function arrange() { if (phone.matches) $("panel").append($("left")); else { $("bed").prepend($("left")); $("left").classList.remove("full", "big", "lone"); $("left").setAttribute("role", "group"); } turnTo(open); }
@@ -726,11 +1159,15 @@ $("tabs").addEventListener("keydown", e => {
   turnTo(next.dataset.to); next.focus();
 });
 
+new ResizeObserver(() => { drawSong(); }).observe($("roll")); new ResizeObserver(() => { drawRoom(); }).observe($("space"));
+
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({state, open, latch}));
+hot?.snapshot?.(() => ({state, open, latch, song: songKeep()}));
 const boot = data => {
   let saved = data?.state;
   if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  let tune = data?.song; if (!tune) try { tune = JSON.parse(localStorage.getItem(KEY + "-song")); } catch {}
+  loadSong(tune); turnRoom(false);
   load(saved); Object.keys(PARTS).forEach(show);
   latch = data?.latch ?? true; if (data?.latch === undefined) try { latch = localStorage.getItem(KEY + "-latch") !== "off"; } catch {}
   drawKeys(); news();
