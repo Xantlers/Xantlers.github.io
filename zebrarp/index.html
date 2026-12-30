@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZebrArp</title>
-<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator, a chorus, a piano roll sequencer that loops, a four band EQ with soft clipping, a stereo delay, a shimmer reverb, a patch bay where effects are reordered with cables, and a room reverb where a speaker showing live sound bars can be dragged around a room of any size. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
+<meta name="claude:search" content="A drone synthesizer in the style of a classic 1970s three-oscillator analogue mono synth. Tap any of 24 keys to start a held note and tap it again to stop it, or switch latch off to play notes only while held. Turn knobs for the oscillators, mixer, filter and envelopes, with an arpeggiator, a chorus, a piano roll sequencer that loops, a four band EQ with soft clipping, a stereo delay, a slicer that ducks the sound to a silent click, a shimmer reverb, a patch bay where effects are reordered with cables, and a room reverb where a speaker showing live sound bars can be dragged around a room of any size. Dark page with grey zebra stripes, a zebra-striped cabinet and green zebra keys.">
 <meta name="description" content="A drone synth modelled on an old analogue one. Tap a key to start a note, tap it again to stop. No account.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -186,6 +186,8 @@ linear-gradient(#232327 calc(100%/12),#141416 0 calc(200%/12),#232327 0 calc(300
 .jacks i::after{content:"";position:absolute;inset:-4px -3px -4px -26px}.jacks.out i::after{inset:-4px -26px -4px -3px}
 #bay.settle .module{transition:left .24s,top .24s}#bay.settle :is(#cables,#plugs){opacity:0}
 
+#dips{grid-area:5/3/span 2/span 2;align-self:center;width:calc(100% - 16px);height:calc(var(--r)*1.5);margin:0 8px;border-radius:6px;background:#000;fill:none}#dips path{vector-effect:non-scaling-stroke;stroke-width:2.5;stroke-linejoin:round;stroke:var(--grn)}#dips .grid{stroke:#4a4a4f;stroke-width:1}#dips .right{stroke:#fff;stroke-width:1.5}#dips.dim{opacity:.55}
+
 /* The reverb: its knobs beside the room, or a tab for each on a phone. */
 #reverb{--r:clamp(42px,5.6dvh,50px);display:grid;grid-template:auto/minmax(0,1fr) minmax(0,1.1fr);gap:0 12px;padding:22px 12px;justify-content:stretch}
 #reverb.big:not(.lone){--r:clamp(44px,6.1dvh,56px);padding:12px 12px 8px}
@@ -302,7 +304,9 @@ const makeSynth = rate => {
     loud: 0, loudUp: false, tone: 0, toneUp: false, amp: 0, s1: 0, s2: 0, s3: 0, s4: 0, out: 0, third: 0,
   }));
   // One voice for each key, and more for the sequencer, so that it can play along with a drone.
-  const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras], rack = makeRack({chorus: makeChorus(), delay: makeDelay(), shimmer: makeShimmer(), reverb: makeRoom(), eq: makeEq()});
+  const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras],
+    // Where the sequencer is as a stretch of sound begins, for effects that keep to its beat. at is null while it stands still, and rate is in ticks a second.
+    clock = {at: null, rate: 160}, rack = makeRack({chorus: makeChorus(), delay: makeDelay(), shimmer: makeShimmer(), reverb: makeRoom(), slicer: makeSlicer(), eq: makeEq()});
   // The sequencer counts in ticks, 96 to a beat. at is where it is in the loop, and next is the note it is waiting for.
   let song = {on: false, length: 384, notes: [], edit: -1}, at96 = 0, next = 0, since = 0;
   // While the arpeggiator is on, the notes the sequencer is on go to it, in feed, and are not played as they are.
@@ -560,6 +564,26 @@ const makeSynth = rate => {
     return {tell, render, ringing: () => !clean && peak > 1e-4};
   }
 
+  // Ducks the sound at every click of a clock that is never heard, the way a compressor does when a kick drum is wired to its side chain.
+  // The dip goes down over attack, stays for hold and comes back over release, each a part of the time between two clicks. So it still fits at 1/256.
+  function makeSlicer() {
+    let set = null, on = 0, depth = 0, phase = 0, gl = 1, gr = 1;
+    const slow = 1 - exp(-1 / (.02 * rate)), edge = 1 - exp(-1 / (.0003 * rate));
+    const dip = p => { const {attack, hold, release, curve} = set; return p < attack ? p / attack : p < attack + hold ? 1 : p < attack + hold + release ? (1 - (p - attack - hold) / release) ** curve : 0; };
+    function render(l, r) {
+      if (!set || !set.on && on < 1e-4) { on = 0; phase = 0; return; }
+      // With its tempo latched, a click falls on each of the sequencer's own lines.
+      const pace = (set.step ? clock.rate / set.step : set.rate) / rate;
+      if (set.step && clock.at !== null) phase = clock.at / set.step % 1;
+      for (let i = 0; i < l.length; i++) {
+        on += (set.on - on) * slow; depth += (set.depth - depth) * slow;
+        gl += (1 - dip(phase) * depth - gl) * edge; gr += (1 - dip((phase - set.spread + 1) % 1) * depth - gr) * edge;
+        l[i] *= 1 + (gl - 1) * on; r[i] *= 1 + (gr - 1) * on; phase = (phase + pace) % 1;
+      }
+    }
+    return {tell: s => { set = s; }, render};
+  }
+
   // A tone control in four bands.
   function makeEq() {
     const BANDS = [[-1, 110], [0, 450], [0, 2500], [1, 7000]], gains = [0, 0, 0, 0], filters = BANDS.map(() => ({b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, s: [0, 0, 0, 0]}));
@@ -619,6 +643,7 @@ const makeSynth = rate => {
   function render(out, right, dry) {
     if (!want) { out.fill(0); right?.fill(0); return; }
     const w = want, n = now;
+    clock.at = song.on ? at96 : null; clock.rate = w.songRate;
     let count = 0;
     for (const v of all) if (v.on) count++;
     const shareWant = 1 / sqrt(max(1, count)), levelWant = w.level;
@@ -737,7 +762,10 @@ const detune = (name, label, at, first) => knob(name, at, first, {label, min: -7
 const flip = (name, at, first, more) => ({kind: "switch", name, at, first, say: v => v ? "On" : "Off", ...more});
 const either = (name, at, first, a, b) => ({kind: "switch", name, at, first, pair: [a, b], say: v => v ? b : a});
 
-const STEPS = [4, 8, 16, 32, 64, 128];
+const STEPS = [4, 8, 16, 32, 64, 128], SLICES = [...STEPS, 256];
+// The dip after each click, as parts of the time to the next one. Hold and release share out what the parts before them leave.
+const dipOf = () => { const attack = state.slicerAttack * .04, hold = state.slicerHold / 10 * (1 - attack); return {attack, hold, release: state.slicerRelease / 10 * (1 - attack - hold), curve: 4 ** ((state.slicerCurve - 5) / 5)}; };
+const partOf = part => Math.round(dipOf()[part] * 100) + "% of each click";
 const band = (label, where, at) => knob("EQ " + label.toLowerCase(), at, 0, {label, tip: `${label}: ${where}`, min: -12, max: 12, step: .5, marks: [[-12, "−12"], [-6, ""], [0, 0], [6, ""], [12, "+12"]], say: v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} dB, ${where}`});
 
 const LOWS = [[20, 20], [70, 70], [250, 250], [1000, "1k"]], toneOf = v => 400 * 45 ** (v / 10);
@@ -829,6 +857,18 @@ const SECTIONS = [
     // Where the speaker and the listener are, in hundredths of the room from its left and its far wall.
     speakerX: {kind: "place", first: 32}, speakerY: {kind: "place", first: 28}, listenerX: {kind: "place", first: 58}, listenerY: {kind: "place", first: 74},
   }},
+  {id: "slicer-part", name: "Slicer", tab: "Slicer", n: 4, parts: {
+    slicer: flip("Slicer", [1, 1, 3], false, {label: "Slicer", tip: "Ducks the sound at every click of a silent clock, like a side chain"}),
+    slicerLatch: flip("Latch slicer tempo", [4, 1, 3], true, {label: "Latch tempo", tip: "On: the clicks keep to the sequencer's tempo. Off: they have a rate of their own", say: v => v ? "On, follows the sequencer" : "Off, has its own rate"}),
+    slicerStep: knob("Slicer step", [1, 2, 2], 0, {label: "Click (1/n)", max: 6, step: 1, pick: true, marks: SLICES.map((n, i) => [i, n]), say: v => `1/${SLICES[v]}`}),
+    slicerRate: knob("Slicer rate", [1, 2, 2], 2, {label: "Rate", min: .25, max: 200, step: .01, even: true, marks: [[.25, ".25"], [1.5, "1.5"], [7, 7], [40, 40], [200, 200]], say: hertz}),
+    slicerDepth: knob("Slicer depth", [1, 3, 2], 9, {label: "Depth", say: v => Math.round(v * 10) + "%"}),
+    slicerSpread: knob("Slicer spread", [1, 4, 2], 0, {label: "Spread", tip: "Makes the right side duck later than the left. All the way up, they take turns", say: v => v ? `Right is ${Math.round(v * 5)}% of a click late` : "Both sides together"}),
+    slicerAttack: knob("Slicer attack", [3, 2, 2], 0, {label: "Attack", tip: "How slowly the sound goes down after each click", say: v => partOf("attack")}),
+    slicerHold: knob("Slicer hold", [3, 3, 2], 1, {label: "Hold", tip: "How long it stays down. Turn this up and release down for hard slices", say: v => partOf("hold")}),
+    slicerRelease: knob("Slicer release", [3, 4, 2], 9, {label: "Release", tip: "How slowly it comes back", say: v => partOf("release")}),
+    slicerCurve: knob("Slicer curve", [5, 2, 2], 4, {label: "Curve", tip: "Lower to come back late and suddenly, higher to come back at once and then ease in", say: num}),
+  }},
   {id: "eq", name: "EQ", tab: "EQ", n: 2, wide: 5, full: 1, parts: {
     clip: flip("Soft clip", [1, 1, 2, 2], true, {label: "Soft clip", tip: "Rounds off the loudest peaks. It is always the very last thing, wherever the EQ is patched"}),
     eqLow: band("Low", "110 Hz and below", [3, 1, 2]), eqLowMid: band("Low mid", "around 450 Hz", [3, 2, 2]), eqHighMid: band("High mid", "around 2.5 kHz", [5, 1, 2]), eqHigh: band("High", "7 kHz and above", [5, 2, 2]),
@@ -901,6 +941,7 @@ $("reverb").innerHTML = `<div id="reverb-tabs" role="tablist" aria-label="Reverb
   <div id="space" role="group" aria-label="The room, seen from above"><div id="floor"></div><svg id="paths" aria-hidden="true">${"<path/>".repeat(5)}</svg><span id="measure"></span>
   <button class="token" id="listener" aria-label="Listener. Arrow keys move it" title="You"><svg viewBox="-22 -22 44 44"><path d="M-5-13L0-20L5-13z" fill="#fff"/><rect x="-17" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><rect x="12" y="-6" width="5" height="12" rx="2.5" fill="#fff"/><circle r="13" fill="#fff" stroke="#000" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#000">You</text></svg></button>
   <button class="token" id="speaker" aria-label="Speaker. Arrow keys move it" title="Speaker">${"<i></i>".repeat(12)}</button><button class="token" id="pull" aria-label="Room size. Arrow keys change it" title="Drag to change the size of the room"></button></div>`;
+$("slicer-part").insertAdjacentHTML("beforeend", `<svg id="dips" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 4H200M0 76H200M100 0V80"/><path class="right"/><path class="left"/></svg>`);
 $("mixer").insertAdjacentHTML("beforeend", `<span class="lamp" id="overload" style="grid-area:1/3" title="Lights up when the mixer is driven hard"><i></i>Overload</span>`);
 $("tabs").innerHTML = `<button role="tab" data-to="all" aria-controls="panel">Panel</button>` + SECTIONS.map(s => `<button role="tab" data-to="${s.id}" aria-controls="${s.id}" aria-label="${s.name}">${s.tab}</button>`).join("");
 const spots = [14.6, 28.2, 0, 57.4, 71.4, 85.4].filter(Boolean);
@@ -915,6 +956,8 @@ function show(id) {
   if (id === "songTempo") $("tempo").value = v;
   if (id === "delayLatch") for (const side of ["Left", "Right"]) { elements["delay" + side].hidden = v; elements["delayStep" + side].hidden = !v; }
   if (MODULES.some(m => m.on === id)) drawPatch();
+  if (id === "slicerLatch") { elements.slicerRate.hidden = v; elements.slicerStep.hidden = !v; }
+  if (id.startsWith("slicer")) drawDips();
   if (id === "arpLatch") { elements.arpRate.hidden = v; elements.arpStep.hidden = !v; }
   if (/^(room|speaker|listener)|^reverb$/.test(id)) drawRoom();
   if (p.kind === "place" || p.kind === "field") return;
@@ -932,6 +975,13 @@ function show(id) {
   e.querySelector(".turn").setAttribute("transform", `rotate(${deg.toFixed(2)})`);
   e.querySelector(".arc").setAttribute("d", p.pick || Math.abs(deg - zero) < 1 ? "" : arc(zero, deg, 23.2));
   if (p.pick) e.querySelectorAll("[data-v]").forEach(m => m.classList.toggle("lit", +m.dataset.v === v));
+}
+// How loud the slicer lets the sound through over two clicks: green for the left side, white for the right where it differs.
+function drawDips() {
+  const {attack, hold, release, curve} = dipOf(), deep = state.slicerDepth / 10, late = state.slicerSpread / 20;
+  const dip = p => p < attack ? p / attack : p < attack + hold ? 1 : p < attack + hold + release ? (1 - (p - attack - hold) / release) ** curve : 0;
+  const path = shift => "M" + Array.from({length: 201}, (_, x) => `${x} ${(4 + 72 * deep * dip(((x / 100 - shift) % 1 + 1) % 1)).toFixed(1)}`).join("L");
+  $("dips").querySelector(".left").setAttribute("d", path(0)); $("dips").querySelector(".right").setAttribute("d", late ? path(late) : ""); $("dips").classList.toggle("dim", !state.slicer);
 }
 let newsTimer;
 function news(text) {
@@ -982,6 +1032,7 @@ const effects = () => {
     patch: patch.wires, clip: s.clip, reverb: space(), eq: {gains: [s.eqLow, s.eqLowMid, s.eqHighMid, s.eqHigh]},
     chorus: {on: s.chorus ? 1 : 0, rate: swayOf(s.chorusRate), depth: s.chorusDepth / 10, width: s.chorusWidth / 5},
     delay: {on: s.delay ? 1 : 0, times: s.delayLatch ? [beats(s.delayStepLeft), beats(s.delayStepRight)] : [s.delayLeft / 1000, s.delayRight / 1000], pans: [s.delayPanLeft / 20 + .5, s.delayPanRight / 20 + .5], feedback: s.delayBack * .095, cross: s.delayCross / 10, tone: toneOf(s.delayTone), lowCut: s.delayCut, mix: s.delayMix / 10},
+    slicer: {on: s.slicer ? 1 : 0, step: s.slicerLatch ? 384 / SLICES[s.slicerStep] : 0, rate: s.slicerRate, depth: s.slicerDepth / 10, spread: s.slicerSpread / 20, ...dipOf()},
     shimmer: {on: s.shimmer ? 1 : 0, mix: s.shimmerMix / 10, decay: s.shimmerDecay, rise: s.shimmerRise / 10, ratio: 2 ** ([-12, 7, 12, 19, 24][s.shimmerPitch] / 12), size: .4 + s.shimmerSize * .16, wait: s.shimmerWait / 1000, damp: 18000 * .08 ** (s.shimmerDamp / 10), lowCut: s.shimmerCut, spread: s.shimmerSpread / 7},
   };
 };
@@ -1355,7 +1406,8 @@ function look() {
 // To add a module, give it a line here and an effect of the same id in the sound engine. on is its switch, and tab is the part of the panel with its knobs.
 const MODULES = [
   {id: "synth", name: "Synth", tab: "oscillators"}, {id: "chorus", name: "Chorus", tab: "chorus-part", on: "chorus"}, {id: "delay", name: "Delay", tab: "delay", on: "delay"},
-  {id: "shimmer", name: "Shimmer", tab: "shimmer-part", on: "shimmer"}, {id: "reverb", name: "Reverb", tab: "reverb", on: "reverb"}, {id: "eq", name: "EQ", tab: "eq"}, {id: "out", name: "Output", tab: "output"},
+  {id: "shimmer", name: "Shimmer", tab: "shimmer-part", on: "shimmer"}, {id: "reverb", name: "Reverb", tab: "reverb", on: "reverb"}, {id: "slicer", name: "Slicer", tab: "slicer-part", on: "slicer"},
+  {id: "eq", name: "EQ", tab: "eq"}, {id: "out", name: "Output", tab: "output"},
 ];
 const ENDS = ["synth", "out"], chain = ids => ids.slice(1).map((id, i) => [ids[i], id]), firstWires = () => chain(MODULES.map(m => m.id));
 // wires is every cable, as from and to. A phone and a wide screen each keep their own places for the modules, in hundredths of the bay.
@@ -1375,7 +1427,7 @@ function inOrder() {
 }
 // Rows from left to right, like a page of text.
 function tidy() {
-  const ids = inOrder(), across = phone.matches ? 2 : ids.length > 8 ? Math.ceil(ids.length / 2) : ids.length > 5 && $("bay").clientWidth < 900 ? 4 : ids.length, down = Math.ceil(ids.length / across), places = patch[phone.matches ? "narrow" : "wide"];
+  const ids = inOrder(), across = phone.matches ? 2 : ids.length > 7 && $("bay").clientWidth >= 900 ? Math.ceil(ids.length / 2) : ids.length > 5 && $("bay").clientWidth < 900 ? 4 : ids.length, down = Math.ceil(ids.length / across), places = patch[phone.matches ? "narrow" : "wide"];
   ids.forEach((id, i) => { const row = i / across | 0; places[id] = [(i % across + .5) / across * 100, down === 1 ? 50 + (i % 2 ? 16 : -16) : (row + .5) / down * 100]; });
 }
 const patchKeep = () => JSON.parse(JSON.stringify(patch));
@@ -1598,7 +1650,7 @@ const phone = matchMedia("(max-width:699px)"), vast = matchMedia("(min-width:118
 let open = "oscillators";
 function turnTo(id) {
   open = SECTIONS.some(s => s.id === id) && (id !== "left" || phone.matches) ? id : "oscillators";
-  const OWN = ["arpeggiator", "sequencer", "delay", "shimmer-part", "reverb", "patch"], all = vast.matches && !OWN.includes(open), now = all ? "all" : open;
+  const OWN = ["arpeggiator", "sequencer", "delay", "shimmer-part", "reverb", "slicer-part", "patch"], all = vast.matches && !OWN.includes(open), now = all ? "all" : open;
   $("panel").classList.toggle("all", all);
   for (const s of SECTIONS) {
     const e = $(s.id); if (s.id === "left" && !phone.matches) { e.hidden = false; continue; }
