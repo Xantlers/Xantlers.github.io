@@ -258,9 +258,11 @@ const makeSynth = rate => {
   const voices = makeVoices(KEYS), extras = makeVoices(20), all = [...voices, ...extras], room = makeRoom(), finish = makeFinish();
   // The sequencer counts in ticks, 96 to a beat. at is where it is in the loop, and next is the note it is waiting for.
   let song = {on: false, length: 384, notes: [], edit: -1}, at96 = 0, next = 0, since = 0;
+  // While the arpeggiator is on, the notes the sequencer is on go to it, in feed, and are not played as they are.
+  let feed = [];
 
-  function start(v, key, lift = 0) {
-    v.on = v.loudUp = v.toneUp = true; v.key = key; v.lift = lift + max(0, octave);
+  function start(v, key) {
+    v.on = v.loudUp = v.toneUp = true; v.key = key; v.lift = max(0, octave);
     if (!v.live) { v.pitch = want.glide && lastPitch !== null ? lastPitch : key; v.live = true; v.loud = v.tone = v.amp = v.s1 = v.s2 = v.s3 = v.s4 = v.out = 0; }
     lastPitch = key;
   }
@@ -268,12 +270,13 @@ const makeSynth = rate => {
   // Takes everything at once: the panel in real units, and the keys that should be sounding.
   function tell({panel, notes, seq, space, eq, ping, seek}) {
     if (ping !== undefined) return want && sing(-1, ping, want.songRate * .5);
-    if (seek !== undefined) { at96 = seek; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; for (const v of extras) v.on = false; return; }
+    if (seek !== undefined) { at96 = seek; find(n => n.t >= at96); refeed(n => n.t < at96); for (const v of extras) v.on = false; return; }
     want = panel; if (space) room.tell(space); if (eq) finish.tell(eq);
     if (seq && seq.edit !== song.edit) {
       const was = song; song = seq;
       if (song.on && !was.on) at96 = next = 0;
-      else { at96 %= song.length; next = song.notes.findIndex(n => n.t >= at96); if (next < 0) next = song.notes.length; }
+      else { at96 %= song.length; find(n => !at96 || n.t > at96); }
+      refeed(n => at96 && n.t <= at96);
       // A note that was moved or taken away while it sounded stops. One that was stretched carries on to its new end.
       for (const v of extras) if (v.on && v.id >= 0) { const n = song.on && song.notes.find(n => n.id === v.id && n.note === v.key && n.t <= at96); if (n && n.t + n.len > at96) v.left = n.t + n.len - at96; else v.on = false; }
     }
@@ -286,8 +289,8 @@ const makeSynth = rate => {
       for (const v of voices) if (v.on) { v.key += 12 * by; v.lift += lift; }
       if (lastPitch !== null) lastPitch += 12 * by;
     }
-    if (want.arp !== arping) { arping = want.arp; hush(); beat = 1; place = -1; }
-    if (arping) { if (!held.length) hush(); else if (fresh) { beat = 1; place = -1; } }
+    if (want.arp !== arping) { arping = want.arp; hush(); beat = 1; place = -1; if (arping) for (const v of extras) if (v.id >= 0) v.on = false; refeed(n => at96 && n.t <= at96); }
+    if (arping) { if (!held.length && !feed.length) hush(); else if (fresh && held.length && !feed.length) { beat = 1; place = -1; } }
     else voices.forEach((v, i) => { const on = notes.includes(i); if (on && !v.on) start(v, 48 + i + 12 * octave); else v.on = on; });
   }
   // Plays a note for a number of ticks, on a silent voice if there is one, or else on the quietest.
@@ -298,10 +301,16 @@ const makeSynth = rate => {
   function play(by) {
     for (const v of extras) if (v.on && (v.left -= by) <= 0) v.on = false;
     if (!song.on) return;
-    const {notes, length} = song, upTo = end => { for (; next < notes.length && notes[next].t < end; next++) { const n = notes[next]; if (n.t < length) sing(n.id, n.note, min(n.len, length - n.t)); } };
+    const {notes, length} = song, idle = !held.length && !feed.length;
+    const upTo = end => { for (; next < notes.length && notes[next].t <= end; next++) { const n = notes[next]; if (n.t >= length) continue; if (!arping) sing(n.id, n.note, min(n.len, length - n.t)); else if (!feed.includes(n)) feed.push(n); } };
     at96 += by;
-    if (at96 >= length) { upTo(length); at96 -= length; next = 0; }
-    upTo(at96);
+    if (at96 >= length) { upTo(length); feed.length = 0; at96 -= length; next = 0; }
+    if (feed.some(n => at96 >= n.t + n.len)) feed = feed.filter(n => at96 < n.t + n.len);
+    // A whole new chord starts the pattern from its beginning.
+    const over = !feed.length; upTo(at96); if (over && feed.length && !held.length) place = -1;
+    // After a silence the arpeggio starts afresh, and with nothing left to play it stops.
+    if (!arping || held.length) return;
+    if (!feed.length) { if (!idle) { if (playing) playing.on = false; playing = null; } } else if (idle) { beat = 1; place = -1; }
   }
 
   // The room. The first echoes are worked out from where the speaker, the listener and the walls are: each wall acts as a mirror, and
@@ -398,16 +407,22 @@ const makeSynth = rate => {
     return {tell: s => { set = s; }, render};
   }
 
-  // The next note of the arpeggio, leaving out any too high to hear. shape is 0 up, 1 down, 2 up and down, 3 random, 4 in the order the keys were tapped.
+  function find(test) { next = song.notes.findIndex(test); if (next < 0) next = song.notes.length; }
+  function refeed(begun) { feed = arping && song.on ? song.notes.filter(n => begun(n) && at96 < min(n.t + n.len, song.length)) : []; }
+
+  // The next note of the arpeggio, leaving out any too high to hear. It takes the held keys and the sequencer's notes together. shape is 0 up, 1 down, 2 up and down, 3 random, 4 in the order the keys were tapped.
   function advance() {
-    const shape = want.arpShape, keys = shape === 4 ? held : [...held].sort((a, b) => a - b), run = [];
-    for (let o = 0; o < want.arpOctaves; o++) for (const k of keys) { const note = 48 + k + 12 * (o + octave); if (note < 132) run.push([k, note, o]); }
+    const shape = want.arpShape, keys = held.map(k => [k, 48 + k + 12 * octave, max(0, octave)]), run = [];
+    for (const n of feed) if (!keys.some(k => k[1] === n.note)) keys.push([-1, n.note, max(0, Math.floor(n.note / 12) - 5)]);
+    if (shape !== 4) keys.sort((a, b) => a[1] - b[1]);
+    for (let o = 0; o < want.arpOctaves; o++) for (const [k, low, lift] of keys) { const note = low + 12 * o; if (note < 132) run.push([k, note, lift + o]); }
+    if (!run.length) return;
     if (shape === 1) run.reverse();
     if (shape === 2) run.push(...run.slice(1, -1).reverse());
     place = shape === 3 && run.length > 1 && place >= 0 ? (place + 1 + (random() * (run.length - 1) | 0)) % run.length : (place + 1) % run.length;
     // Each step takes the next voice, so that the last note can still fade out underneath.
     if (playing) playing.on = false;
-    playing = voices[turn = (turn + 1) % KEYS]; start(playing, run[place][1], run[place][2]); sounding = run[place][0];
+    playing = voices[turn = (turn + 1) % KEYS]; start(playing, run[place][1]); playing.lift = run[place][2]; sounding = run[place][0];
   }
 
   // Rounds off the jump in a wave, which would otherwise ring with false high notes.
@@ -431,7 +446,7 @@ const makeSynth = rate => {
     for (const v of all) if (v.on) count++;
     const shareWant = 1 / sqrt(max(1, count)), levelWant = w.level;
     // Slow fades would swallow a quick arpeggio, so its notes rise and fall within a step at the most.
-    const span = arping ? 1 / w.arpRate : Infinity, loudAttack = min(w.loudAttack, span * .3), toneAttack = min(w.toneAttack, span * .3);
+    const pace = w.arpStep ? w.songRate / w.arpStep : w.arpRate, span = arping ? 1 / pace : Infinity, loudAttack = min(w.loudAttack, span * .3), toneAttack = min(w.toneAttack, span * .3);
     const loudRelease = w.decaySwitch ? min(w.loudDecay / 3, span * .5) : .015, toneRelease = w.decaySwitch ? min(w.toneDecay / 3, span * .5) : .015;
     // The chorus sways the pitch by the same amount at any speed, about 20 cents at most.
     const reachWant = w.chorusDepth * min(.005, .012 / (2 * PI * w.chorusRate)) * rate;
@@ -439,8 +454,9 @@ const makeSynth = rate => {
       for (const k of SMOOTH) n[k] += (w[k] - n[k]) * ease;
       lfo = (lfo + w.lfo * dt) % 1;
       play(dt * w.songRate);
-      if (arping && held.length) {
-        beat += dt * w.arpRate;
+      if (arping && (held.length || feed.length)) {
+        // With its tempo latched, each step falls on the sequencer's own lines. Otherwise it keeps its own time.
+        if (w.arpStep && song.on) { const b = at96 / w.arpStep % 1; beat = beat >= 1 || b < beat ? 1 + b : b; } else beat += dt * pace;
         if (beat >= 1) { beat %= 1; advance(); }
         else if (playing && beat >= w.arpGate) { playing.on = false; playing = null; sounding = -1; }
       }
@@ -560,6 +576,7 @@ const either = (name, at, first, a, b) => ({kind: "switch", name, at, first, pai
 
 const band = (label, where, at) => knob("EQ " + label.toLowerCase(), at, 0, {label, tip: `${label}: ${where}`, min: -12, max: 12, step: .5, marks: [[-12, "−12"], [-6, ""], [0, 0], [6, ""], [12, "+12"]], say: v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} dB, ${where}`});
 
+const STEPS = [4, 8, 16, 32, 64, 128];
 const SECTIONS = [
   {id: "controllers", name: "Controllers", tab: "Tune", n: 2, wide: 3, parts: {
     tune: knob("Tune", [1, 1, 2, 2], 0, {min: -2.5, max: 2.5, step: .01, fine: true, marks: [-2, -1, 0, 1, 2].map(v => [v, Math.abs(v)]), say: semis}),
@@ -589,8 +606,11 @@ const SECTIONS = [
     toneAttack: knob("Filter attack time", [3, 2, 2], 7, {label: "Filter attack", marks: TIME, say: time}), toneDecay: knob("Filter decay time", [3, 3, 2], 8, {label: "Filter decay", marks: TIME, say: time}), toneSustain: knob("Filter sustain level", [3, 4, 2], 5, {label: "Filter sustain"}),
     loudAttack: knob("Loudness attack time", [5, 2, 2], 4, {label: "Loud attack", marks: TIME, say: time}), loudDecay: knob("Loudness decay time", [5, 3, 2], 7, {label: "Loud decay", marks: TIME, say: time}), loudSustain: knob("Loudness sustain level", [5, 4, 2], 10, {label: "Loud sustain"}),
   }},
-  {id: "arpeggiator", name: "Arpeggiator", tab: "Arp", n: 2, wide: 5, parts: {
-    arp: flip("Arpeggiator", [1, 1, 2, 2], false, {label: "Arpeggiator", tip: "Plays the keys you have switched on one after another"}),
+  {id: "arpeggiator", name: "Arpeggiator", tab: "Arp", n: 2, wide: 6, parts: {
+    arp: flip("Arpeggiator", [1, 1, 2], false, {label: "Arpeggiator", tip: "Plays the keys you have switched on, and the sequencer's notes, one after another"}),
+    arpLatch: flip("Latch tempo", [1, 2, 2], false, {label: "Latch tempo", tip: "On: steps keep to the sequencer's tempo. Off: they have a tempo of their own", say: v => v ? "On, follows the sequencer" : "Off, has its own tempo"}),
+    // Takes the place of the tempo while that is latched.
+    arpStep: knob("Step", [3, 1, 2], 2, {label: "Step (1/n)", max: 5, step: 1, pick: true, marks: STEPS.map((n, i) => [i, n]), say: v => `1/${STEPS[v]}`}),
     arpRate: knob("Tempo", [3, 1, 2], 100, {min: 20, max: 900, step: 1, even: true, marks: [20, 50, 130, 350, 900].map(v => [v, v]), say: v => v + " BPM"}),
     arpShape: knob("Pattern", [3, 2, 2], 0, {max: 4, step: 1, pick: true, marks: [STAIRS, DOWN, TENT, "?", "123"].map((d, i) => [i, d]), say: v => ["Up", "Down", "Up and down", "Random", "As tapped"][v]}),
     arpOctaves: knob("Octaves", [5, 1, 2], 1, {min: 1, max: 6, step: 1, pick: true, marks: [1, 2, 3, 4, 5, 6].map(v => [v, v]), say: v => String(v)}),
@@ -637,7 +657,7 @@ const SECTIONS = [
 ];
 const gateOf = v => .1 + v * .085, swayOf = v => .05 * 120 ** (v / 10);
 const rateOf = v => .05 * 2000 ** (v / 10), PARTS = Object.assign({}, ...SECTIONS.map(s => s.parts));
-const ROOMY = {tune: [1, 1, 4], glide: [1, 2, 4], mix: [1, 3, 4], toneMod: [5, 2, 2], lfoMod: [5, 3, 2], arp: [2, 1, 4], arpRate: [2, 2, 4], arpShape: [2, 3, 4], arpOctaves: [2, 4, 4], arpGate: [2, 5, 4], chorus: [2, 1, 4], chorusRate: [2, 2, 4], chorusDepth: [2, 3, 4], chorusWidth: [2, 4, 4], clip: [2, 1, 4], eqLow: [2, 2, 4], eqLowMid: [2, 3, 4], eqHighMid: [2, 4, 4], eqHigh: [2, 5, 4], volume: [1, 1, 3], main: [1, 2, 3], a440: [1, 3, 3], phones: [4, 1, 3], jack: [4, 2, 3], power: [4, 3, 3]};
+const ROOMY = {tune: [1, 1, 4], glide: [1, 2, 4], mix: [1, 3, 4], toneMod: [5, 2, 2], lfoMod: [5, 3, 2], arp: [2, 1, 4], arpLatch: [2, 2, 4], arpRate: [2, 3, 4], arpStep: [2, 3, 4], arpShape: [2, 4, 4], arpOctaves: [2, 5, 4], arpGate: [2, 6, 4], chorus: [2, 1, 4], chorusRate: [2, 2, 4], chorusDepth: [2, 3, 4], chorusWidth: [2, 4, 4], clip: [2, 1, 4], eqLow: [2, 2, 4], eqLowMid: [2, 3, 4], eqHighMid: [2, 4, 4], eqHigh: [2, 5, 4], volume: [1, 1, 3], main: [1, 2, 3], a440: [1, 3, 3], phones: [4, 1, 3], jack: [4, 2, 3], power: [4, 3, 3]};
 for (const p of Object.values(PARTS)) if (p.kind === "place") Object.assign(p, {min: 3, max: 97, step: .1});
 for (const id in ROOMY) PARTS[id].wide = ROOMY[id];
 ["clip", "eqLow", "eqLowMid", "eqHighMid", "eqHigh"].forEach((id, i) => { PARTS[id].full = [i + 1, 1, 1]; });
@@ -701,6 +721,7 @@ const elements = Object.fromEntries([...document.querySelectorAll("[data-id]")].
 function show(id) {
   const p = PARTS[id], e = elements[id], v = state[id];
   if (id === "songTempo") $("tempo").value = v;
+  if (id === "arpLatch") { elements.arpRate.hidden = v; elements.arpStep.hidden = !v; }
   if (/^(room|speaker|listener)|^reverb$/.test(id)) drawRoom();
   if (p.kind === "place" || p.kind === "field") return;
   if (p.kind === "switch") return e.setAttribute("aria-checked", v);
@@ -731,7 +752,7 @@ function drawKeys() {
   $("stop").disabled = !playing.size && !song.on; $("latch").setAttribute("aria-pressed", latch);
   document.body.classList.toggle("off", !state.power); 
   // Past 300 BPM the keys stay lit, since blinking that fast is hard on the eyes.
-  document.body.classList.toggle("arp", state.arp && state.arpRate <= 300);
+  document.body.classList.toggle("arp", state.arp && (state.arpLatch ? state.songTempo * STEPS[state.arpStep] / 240 : state.arpRate / 30) <= 10);
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
@@ -751,7 +772,7 @@ function panel() {
     level: !s.power ? 0 : s.jack ? loudness(s.phones) * 2 : s.main ? loudness(s.volume) * 2 : 0,
     a440: s.a440 && s.power, lfo: rateOf(s.lfo), decaySwitch: s.decayOn, octave: s.octave,
     // Two notes to a beat.
-    songRate: s.songTempo * 1.6, arp: s.arp, arpRate: s.arpRate / 30, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate), chorus: s.chorus ? 1 : 0, chorusRate: swayOf(s.chorusRate), chorusDepth: s.chorusDepth / 10, width: s.chorusWidth / 5,
+    songRate: s.songTempo * 1.6, arp: s.arp, arpRate: s.arpRate / 30, arpStep: s.arpLatch ? 384 / STEPS[s.arpStep] : 0, arpShape: s.arpShape, arpOctaves: s.arpOctaves, arpGate: gateOf(s.arpGate), chorus: s.chorus ? 1 : 0, chorusRate: swayOf(s.chorusRate), chorusDepth: s.chorusDepth / 10, width: s.chorusWidth / 5,
     bend: s.bend, mod: (s.mod / 10) ** 2,
   };
 }
@@ -845,7 +866,7 @@ function set(id, v, quiet) {
   if (v === state[id]) return;
   state[id] = v; show(id);
   if (id === "power" && !v) { if (song.on) playSong(false); playing.clear(); fingers.clear(); }
-  if (["power", "arp", "arpRate"].includes(id)) drawKeys();
+  if (["power", "arp", "arpRate", "arpLatch", "arpStep", "songTempo"].includes(id)) drawKeys();
   if (kept) { kept = null; $("reset").textContent = "Reset"; }
   if (!quiet) news(id === "power" ? "" : `${p.name === "Mod." ? "Modulation" : p.name}: ${p.say(v)}`);
   tell(); save(); if (typeof v === "boolean") wake();
