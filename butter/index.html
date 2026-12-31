@@ -1401,6 +1401,10 @@ function sound() {
     au.c.resume().catch(() => {});
   } catch { au = null; }
 }
+// Browsers keep a page silent until it gets a key, click or tap, and a controller press is none of these
+const silent = () => !!au && store.snd && au.c.state !== 'running';
+for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, () => { if (store.snd && (!au || silent())) sound(); }, true);
+$('snd').addEventListener('click', () => { if (store.snd) sound(); });
 function hum() {
   if (!au) return; const t = au.c.currentTime, on = store.snd && (mode === 'fly' || (mode === 'replay' && !rep.broke)), n = craft.snd, thr = mode === 'replay' ? ctl.thr : input.thr, s = (p, v) => p.setTargetAtTime(v, t, 0.05);
   const slo = mode === 'replay' && !rep.broke ? (1 - rep.rate) / 0.72 : 0, slowed = 1 - 0.62 * slo; s(au.muffle.frequency, 18000 * Math.pow(0.025, slo)); s(au.deep.gain, on ? slo * 0.22 : 0);
@@ -1739,7 +1743,7 @@ function hud() {
   $('spd').textContent = B ? 'VS ' + (land.down ? 0 : fpm(plane.v.y)) + ' / ' + Math.round(plane.spd * 1.944) + 'kt' : craft.burner ? 'Mach ' + mach().toFixed(2) : Math.round(plane.spd) + ' m/s';
   $('iL').style.transform = `translate(${input.xl * 25}px,${input.l * 25}px)`; $('iR').style.transform = `translate(${input.xr * 25}px,${input.r * 25}px)`; $('iT').style.transform = `scaleY(${input.thr})`; $('iB').style.transform = `scaleY(${input.brk})`;
   $('cross').hidden = !inFpv();
-  const w = mode === 'wreck' ? (store.view === 'fpv' && !craft.pit ? 'No signal' : '') : mode !== 'fly' ? '' : lost > 0.15 ? crawling() ? 'Too slow - keep moving' : craft.pit ? 'Out of bounds - go back' : 'Losing signal - go back' : world === 'ocean' && !craft.vert && land.down && !hook.n && plane.p.z < -18 ? 'Bolter - full power' : !ringWorld() && (Math.abs(plane.p.x) > 610 || plane.p.z > 720 || plane.p.z < -430) ? 'Turn back' : low && !land.down ? 'Stall' : craft.vert && B && !land.down && swing < 0.42 && plane.p.y < 14 ? 'Rotors up - hold airbrake' : clock < 4 && input.thr < 0.1 && !B ? 'Throttle!' : '';
+  const w = mode === 'wreck' ? (store.view === 'fpv' && !craft.pit ? 'No signal' : '') : mode !== 'fly' ? '' : lost > 0.15 ? crawling() ? 'Too slow - keep moving' : craft.pit ? 'Out of bounds - go back' : 'Losing signal - go back' : world === 'ocean' && !craft.vert && land.down && !hook.n && plane.p.z < -18 ? 'Bolter - full power' : !ringWorld() && (Math.abs(plane.p.x) > 610 || plane.p.z > 720 || plane.p.z < -430) ? 'Turn back' : low && !land.down ? 'Stall' : craft.vert && B && !land.down && swing < 0.42 && plane.p.y < 14 ? 'Rotors up - hold airbrake' : clock < 4 && input.thr < 0.1 && !B ? 'Throttle!' : silent() && clock < 12 ? 'Click or press a key for sound' : '';
   $('warn').hidden = !w; if (w) $('warn').firstElementChild.textContent = w;
 }
 newWorld(); whole(true); show();
