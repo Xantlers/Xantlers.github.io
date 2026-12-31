@@ -16,6 +16,6 @@ The hot rod pinstripe maker is `pinstripes/index.html`, also one file with no li
 
 Horse Weather LITE is `horse-weather/index.html`, in beta and open to everyone. The file is the whole app, so don't edit it here. It is made by `tools/site.py` in the private Xantlers/horse-weather repo. It saves the horses in the player's browser.
 
-The flying game, BUTTER, is `butter/index.html`, in alpha. It is one file that loads three.js from jsdelivr, and it saves stars and settings in the player's browser. Its More games button goes to the Games page.
+The flying game, BUTTER, is `butter/index.html`, in closed beta. The file is the whole game, encrypted behind a password page, so don't edit it here. It is made by `tools/beta.py` in the private Xantlers/butter repo, and `tools/site.py` there makes an open one. It saves stars and settings in the player's browser. Its More games button goes to the Games page.
 
 The feedback page is `feedback/index.html`. Web3Forms emails its comments. When you add an app, add its name to the dropdown there too.
