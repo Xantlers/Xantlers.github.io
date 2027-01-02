@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BUTTER downloads</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#7d5f4a;color:#fff;font:22px/1.3 VT323,ui-monospace,Menlo,monospace}
+main{width:min(440px,100%)}h1{font-size:72px;line-height:1;margin:0 0 6px;font-weight:400;text-shadow:4px 4px 0 #2b1a10}p{margin:0 0 16px}
+label{display:block;margin-bottom:4px}
+input,button{width:100%;min-height:48px;font:inherit;border-radius:0;border:2px solid #fff;padding:0 12px}
+input{background:#2b1a10;color:#fff}button{background:#fff;color:#2b1a10;cursor:pointer}button:disabled{cursor:default;opacity:.75}
+form button{margin-top:10px}
+section{margin-bottom:20px}section button{display:flex;justify-content:space-between;align-items:center}section p{margin:6px 0 0}
+code{display:block;margin-top:4px;padding:6px 10px;background:#2b1a10;font:inherit;overflow-wrap:anywhere;user-select:all}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}#say{margin:10px 0;min-height:1.3em}a{color:#fff}
+</style></head><body><main>
+<h1>BUTTER</h1>
+<form><p>The alpha for Mac, Windows and Linux. Enter the password to download it.</p>
+<label for="word">Password</label><input id="word" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<button>Open</button></form>
+<div id="files" hidden>
+<section><button data-for="mac"><span>Mac</span><span></span></button>
+<p>Unzip it and move BUTTER to Applications. Before the first start, paste this into Terminal:<code>xattr -dr com.apple.quarantine /Applications/BUTTER.app</code></p></section>
+<section><button data-for="windows"><span>Windows</span><span></span></button>
+<p>Unzip it and open BUTTER. If Windows warns you, choose More info, then Run anyway.</p></section>
+<section><button data-for="linux"><span>Linux</span><span></span></button>
+<p>Unpack it and run BUTTER.x86_64.</p></section>
+</div>
+<p id="say" role="status"></p>
+<p><a href="/games/">More games</a></p>
+<noscript>This page needs JavaScript.</noscript></main>
+<script>
+// The apps are stored encrypted, in pieces. The password makes the key that opens the list and the pieces, here in the browser.
+const SALT="QRUBKG/haKk1oVVojm6D1w==",IV="LGBhxWRbhZviQzKa",ROUNDS=2000000,LIST="7w2h0VIA41+mFHxz2ikA9MrP3tOJ4N2mEbZuH+50GwOwAsbfQ8jNbQpe187aBUCvNZkIwkpRQMFVWI09w99WGDetqF65d7QqjO2VRCfsGbT0eYhLeYmeIgwz/Ec3JxXMZzjqAjsq1x5Dhzu+C8jGtiZnMyx4HwKKKckyEOiKS4kafs+Hxq8AlYNwnMvIAZitifFsCGuFr/7VL+xZKj+r47GZfM6HJDBTglVOF9HYqJY9Vo25q/5/E/s4XbC9t4YXhJJEVVPgOE9uy1CSxPIkTVhj/vkydXsUVLwm8WRSH1vhmerCGzQ3FfLqKwxTlCGf1cyg8L55K9d7frMo3rpOq6LBptj1deLqJAEgs1SllAXjqFUHB2EXsKHF9xm6OpsRqmEQiggnzeqw66lgJ66x0Uv7hpUuAm6WIuVkv6rG24/ouODeOptPxWeClBH56y4M3Rj8j9Tq9/sHXTlvRbP3YDV9b4tLzJw7QS4Al7T7IariULy40WfMacUyn6a5j0o9T+C6hDNhivoEKCWO0EMuQKs/uWBL3xXn5s4Lr3N0lmEUicUsWcr6j1X9CRUxmrurDkVdqxDHxncv+r2vCInFS6g89elDIgmkcL0iesbcY6m/lMJp9bc6VuLU933zazLy9vmqMermz031QuFbo8Hy3wQsTK7Ex9vY4iIQmW3VYgttCtHmj9jR1Y8KMy9UPvLcOLfLVsWalmX8lLWN3g0CCTVfwLZmVk9RAudYGIU9f+3dlckGyl9UpYMVgaJB3h0yXvtc76XMGpyBPHRdsC7qInnYqHBkt3WyWTpKYxhRlz32zwonYhJzbiHLa6pJrWImo9UOKorF29Cs2pEm8Rk+GWSAUBNUJCtZnHjnfoCzz7wE4oHdqFgX7Um4sBf9ArF0L4dkixbr3RvOan8u2mGAYaCw91ynigCEn6ess/9FZ6wEKQViWRiK/xp/tQG6CLLq9XZ/LC2KCGm+KOr69Ud6n558Ptgd6YZG0Vij/RuA872mM8sQeF9gisCz3lMEiXD9AoVWIlPoIBuQmorQjIMgjCZh/GIDYBbFfuFhwpvw06If29Sb1/0qALfnneU0hUWHaBERLhDPoWKc6shRZqahDLgLj9rStEwDktRB8YdC7J0XzMz7ufZLPxnCcPgsMNgk5jYFNIThv+20aHln5/PKz0yRQotkdcZIVJ6I2JqltDZ74OtzqUS7HPosyqPNzin2X9/E0dzm4ivqss4atCNRzXuZ/bNFMCUpJ8vQASI8h0grnMF2gaOjLFo+bPeEOm2ubQIsfHC/UuksSUKTHOdYjvSXVshXHNOM1dy8WCXcMHIBgZNYm7LU3HpQdj8jihxO5MmDabcl0z9xFk+8Ahx03PDf9TV0XmGN000WSAbzpPHvexE7PeTVO07ZxSJLhnnmYtGD",FROM="https://raw.githubusercontent.com/Xantlers/Xantlers.github.io/downloads/";
+const form=document.querySelector("form"),word=document.getElementById("word"),say=document.getElementById("say"),files=document.getElementById("files");
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),mb=n=>Math.round(n/1e6)+" MB";
+let key,list;
+const unlock=(iv,data,key)=>crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(iv)},key,data);
+form.onsubmit=async e=>{e.preventDefault();say.textContent="Opening";
+  try{
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(word.value.trim()),"PBKDF2",false,["deriveKey"]);
+    key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:bytes(SALT),iterations:ROUNDS},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    list=JSON.parse(new TextDecoder().decode(await unlock(IV,bytes(LIST),key)));
+  }catch{say.textContent="That password didn't work";word.select();return}
+  for(const b of files.querySelectorAll("button"))b.lastElementChild.textContent=mb(list[b.dataset.for].size);
+  say.textContent="";form.hidden=true;files.hidden=false;files.querySelector("button").focus()};
+async function piece(part,got){
+  const answer=await fetch(FROM+part.file);
+  if(!answer.ok)throw Error(answer.status);
+  const reader=answer.body.getReader(),bits=[];
+  for(;;){const {done,value}=await reader.read();if(done)break;bits.push(value);got(value.length)}
+  return unlock(part.iv,await new Blob(bits).arrayBuffer(),key);
+}
+files.onclick=async e=>{const button=e.target.closest("button");if(!button)return;
+  const app=list[button.dataset.for],note=button.lastElementChild,parts=[];let have=0;
+  button.disabled=true;say.textContent="";
+  try{
+    for(const part of app.parts)parts.push(await piece(part,n=>{have+=n;note.textContent=Math.min(99,Math.floor(have/app.size*100))+"%"}));
+    const link=document.createElement("a");link.href=URL.createObjectURL(new Blob(parts,{type:"application/octet-stream"}));link.download=app.name;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    note.textContent="Done";
+  }catch{note.textContent=mb(app.size);say.textContent="The download stopped. Reload this page and try again."}
+  button.disabled=false};
+</script></body></html>

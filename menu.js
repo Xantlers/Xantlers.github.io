@@ -12,6 +12,7 @@ const apps = [
   {group: "Games", name: "Blackjack", href: "/blackjack/", picture: "/blackjack.webp", about: "A simple blackjack played for points, with a coach mode", words: "cards 21"},
   {group: "Games", name: "Hold'em", href: "/holdem/", picture: "/holdem.webp", about: "A simple hold'em against the dealer, with a coach mode", words: "cards texas poker"},
   {group: "Games", name: "Chess", href: "/chess/", picture: "/chess.webp", about: "A simple chess against the computer, with three levels", words: "board"},
+  {group: "Games", name: "BUTTER (alpha)", href: "/butter/", picture: "/butter.webp", about: "A low poly flying game with dogfights and landings, for Mac, Windows and Linux. Password needed to download", words: "flight plane airplane dogfight simulator canyon race landing jet gamepad download"},
 ];
 const pages = [
   {name: "Home", href: "/", words: "tooth horse"},
