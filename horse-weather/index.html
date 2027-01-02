@@ -133,7 +133,7 @@ input[type=checkbox]:checked::after{content:"";position:absolute;inset:-4px;back
 .rules{display:grid;grid-template-columns:minmax(0,1fr) 70px 20px 70px 34px;gap:5px 6px;align-items:center}
 .rules label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);min-height:38px}.rules input[type=number]{padding:0 6px;text-align:right;appearance:textfield;-moz-appearance:textfield}.rules input::-webkit-inner-spin-button{display:none}
 @media(max-width:360px){.rules{grid-template-columns:minmax(0,1fr) 52px 16px 62px 31px;gap:5px 4px}.rules label{font-size:13px}}
-.rules .w{grid-column:2/4;text-align:right}.rules span{color:var(--soft);font-size:13px}.rules .n{grid-column:4}.rules .wide{grid-column:1/-1}.rules .most{grid-column:1/4}
+.rules .w{grid-column:2/4;text-align:right}.rules span{color:var(--soft);font-size:13px}.rules .n{grid-column:4}.rules .wide{grid-column:1/-1}.rules .most{grid-column:1/4}.rules .then{padding-left:30px}
 .tickL{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);min-height:38px}#barnR p{margin:4px 0}
 .every{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;gap:6px;align-items:center;margin-bottom:4px}.every input[type=number]{padding:0 6px;text-align:right}
 .meal{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:6px;align-items:center;margin-bottom:5px}
@@ -252,7 +252,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:5
 <div role="tabpanel" id="paneP" aria-labelledby="tabP">
 <h2>Needs a blanket when</h2>
 <div class="rules" id="rules"></div>
-<p class="soft" style="margin-top:6px">Any checked line is enough. An empty box means no limit.</p>
+<p class="soft" style="margin-top:6px">Any checked line is enough. An empty box means no limit. Rain, snow and ice count right away, however short.</p>
 <h2>Barn</h2>
 <label class="tickL"><input type="checkbox" id="barn">Has a stall in the barn</label>
 <div id="barnR"><p class="soft">Goes in when</p><div class="rules" id="rulesB"></div></div>
@@ -308,8 +308,8 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 {
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rad=Math.PI/180;
 const PLACES=[["Lexington, Kentucky",38.05,-84.5,"America/New_York"],["Ocala, Florida",29.19,-82.14,"America/New_York"],["Denver, Colorado",39.74,-104.99,"America/Denver"],["Billings, Montana",45.78,-108.5,"America/Denver"],["Seattle, Washington",47.61,-122.33,"America/Los_Angeles"],["Reykjavik, Iceland",64.15,-21.94,"Atlantic/Reykjavik"],["Newmarket, England",52.24,.41,"Europe/London"],["Scone, Australia",-32.05,150.87,"Australia/Sydney"]].map(([name,lat,lon,tz])=>({name,lat,lon,tz}));
-const MAX=8,RULES={useT:true,tLo:null,tHi:40,useC:true,cLo:null,cHi:32,useR:true,rain:.02,rainT:null,useS:true,snow:0,useI:true,ice:0,cap:60,gap:2,
-  barn:false,useBN:false,useBL:true,useBC:true,bCold:20,useBH:false,bHot:90,useBR:false,bRain:.1,useBS:false,bSnow:.5,useBI:true,bIce:0,bGap:2,
+const MAX=8,RULES={useT:true,tLo:null,tHi:40,useC:true,cLo:null,cHi:32,useR:true,rain:.02,rainT:null,useS:true,snow:0,useI:true,ice:0,cap:60,gap:2,last:0,
+  barn:false,useBN:false,useBL:true,useBC:true,bCold:20,useBH:false,bHot:90,useBR:false,bRain:.1,useBS:false,bSnow:.5,useBI:true,bIce:0,bGap:2,bLast:0,
   grain:false,g1:true,g1At:420,g2:false,g2At:720,g3:true,g3At:1020,water:true}; // Mealtimes are minutes after midnight.
 const LOOKS=[{name:"Brio",tHi:32,rainT:37,cap:40,grain:true,g1:false,g3At:900,seed:14,inches:66,coat:"#8a4b2a",mark:"#2a1a14",pattern:"plain",mane:"#2a1a14",maneLen:"medium",socks:{LF:"none",RF:"none",LH:"none",RH:"none"},bk:"#23479c",strap:"#2b2626",pipe:"#2f6b46"},
 {name:"Biscuit",barn:true,grain:true,inches:62,coat:"#8a4b2a",mark:"#f5f0e6",pattern:"paint",mane:"#2a1a14",maneLen:"medium",socks:{LF:"sock",RF:"none",LH:"stocking",RH:"feather"},bk:"#23479c",strap:"#e8b23a",pipe:"#f3f0e4"},
@@ -337,9 +337,10 @@ function upgrade(o){if(!o||typeof o!="object")return null;
   for(const[k,u]of[["rain","useR"],["snow","useS"],["ice","useI"]]){h[u]=o[k]!=="off";h[k]=h[u]&&o[k]!==undefined?+o[k]:RULES[k]}
   return{...START(),at:1,place:o.place||PLACES[0],unit:o.unit||"F",source:o.source||"live",horses:[h]}}
 const read=k=>{try{return upgrade(JSON.parse(localStorage.getItem(k)))}catch{return null}};
-const VERSION="0.1"; // The same number as the iPhone app.
+const VERSION="0.02"; // The same number as the iPhone app.
 const EDITIONS={
   "lite":{name:"Horse Weather LITE",tag:["Horse Weather","LITE beta"],key:"horse-weather-2-lite-free",doc:"herd-lite-free",fixed:true,rests:true,start:{autoW:true,autoK:true,autoL:true}}},HOMEV="lite";
+const ONLY=self.HORSE_ONLY;if(ONLY)for(const v in EDITIONS)if(v!=ONLY)delete EDITIONS[v];
 const asked=()=>{const v=location.hash.slice(1).toLowerCase();return Object.hasOwn(EDITIONS,v)?v:""};
 let ver=asked();if(!ver)try{const v=localStorage.getItem("horse-weather-version");ver=Object.hasOwn(EDITIONS,v)?v:HOMEV}catch{ver=HOMEV}
 const edition=()=>EDITIONS[ver],idle=auto=>!!edition().rests&&S[auto],held={}; // held is for browsers that won't let the page save.
@@ -411,18 +412,23 @@ const nowI=()=>{const n=Date.now();let k=0;hours.forEach((h,i)=>{if(h.t<=n)k=i})
 
 const show=f=>S.unit=="F"?f:(f-32)/1.8;
 const whole=f=>Math.round(show(f)),limit=f=>Math.round(show(f)*10)/10,enough=(on,x,min)=>on&&x>0&&x>=(min||0);
-function reason(h,p){
-  const v=whole(h.temp),c=whole(h.chill),inR=(x,lo,hi)=>(lo==null||x>=limit(lo))&&(hi==null||x<=limit(hi));
+const feels=(h,p)=>{const v=whole(h.temp),c=whole(h.chill),inR=(x,lo,hi)=>(lo==null||x>=limit(lo))&&(hi==null||x<=limit(hi));
+  return p.cap!=null&&v>limit(p.cap)?"":p.useT&&inR(v,p.tLo,p.tHi)?"temperature "+deg(h.temp):p.useC&&inR(c,p.cLo,p.cHi)?"wind chill "+deg(h.chill):""};
+const colder=(h,p)=>p.useBC&&p.bCold!=null&&whole(h.chill)<limit(p.bCold)?"wind chill "+deg(h.chill):"",hotter=(h,p)=>p.useBH&&p.bHot!=null&&whole(h.temp)>limit(p.bHot)?"heat":"";
+function lasting(why,more,gap,cool){if(!more)return why;const o=why.map(()=>"");for(let i=0;i<why.length;){if(!why[i]){i++;continue}let end=i+1;
+    for(let j=end;j<why.length&&(why[j]||j-end<gap-1&&cool(j));j++)if(why[j])end=j+1;
+    if(end-i>more||end==why.length)for(let k=i;k<end;k++)o[k]=why[k];i=end}return o}
+function reason(h,p,felt=feels(h,p)){
+  const v=whole(h.temp);
   if(p.cap!=null&&v>limit(p.cap))return"";
   if(enough(p.useI,h.ice,p.ice))return"freezing rain";if(enough(p.useS,h.snow,p.snow))return"snow";if(enough(p.useR,h.rain,p.rain)&&(p.rainT==null||v<limit(p.rainT)))return"rain"+(p.rainT==null?"":" under "+deg(p.rainT));
-  if(p.useT&&inR(v,p.tLo,p.tHi))return"temperature "+deg(h.temp);if(p.useC&&inR(c,p.cLo,p.cHi))return"wind chill "+deg(h.chill);
-  return""}
-function stallReason(h,p){
+  return felt}
+function stallReason(h,p,cold=colder(h,p),hot=hotter(h,p)){
   if(p.useBL&&h.code>=95)return"thunderstorms";if(enough(p.useBI,h.ice,p.bIce))return"freezing rain";if(enough(p.useBS,h.snow,p.bSnow))return"snow";if(enough(p.useBR,h.rain,p.bRain))return"rain";
-  if(p.useBC&&p.bCold!=null&&whole(h.chill)<limit(p.bCold))return"wind chill "+deg(h.chill);if(p.useBH&&p.bHot!=null&&whole(h.temp)>limit(p.bHot))return"heat";
+  if(cold||hot)return cold||hot;
   return p.useBN&&sun(h.t+18e5).alt<0?"night":""}
 function plan(hs,p,why1=reason){const gap=(why1==reason?p.gap:p.bGap)||0;
-  const o=hs.map(h=>{const why=why1(h,p);return{on:!!why,why}}),cool=h=>why1!=reason||p.cap==null||whole(h.temp)<=limit(p.cap);
+  const cool=h=>why1!=reason||p.cap==null||whole(h.temp)<=limit(p.cap),felt=(why1==reason?[feels]:[colder,hotter]).map(f=>lasting(hs.map(h=>f(h,p)),(why1==reason?p.last:p.bLast)||0,gap,j=>cool(hs[j]))),o=hs.map((h,i)=>{const why=why1(h,p,...felt.map(l=>l[i]));return{on:!!why,why}});
   for(let i=1;i<o.length;i++)if(!o[i].on&&o[i-1].on){let j=i;while(j<o.length&&!o[j].on)j++;
     if(j<o.length&&j-i<gap&&hs.slice(i,j).every(cool))for(let k=i;k<j;k++)o[k]={on:true,why:"short break"};i=j-1}
   return o}
@@ -521,9 +527,10 @@ function brief(p){const c=stand4(p);if(!c)return null;const o=[],g=c.grain,w=c.w
   for(const l of[[c.blanket,c.mask],[c.barn],g&&w&&g[0]=="needs grain"&&w[0]=="needs water"?[["needs grain and water",g[1]||w[1]]]:[g,w],[c.chores]]){const k=l.filter(x=>x?.[0]);if(k.length)o.push(k.map(([x,hot],i)=>[(i?x:upper(x))+(i<k.length-1?",":""),hot]))}return o}
 function span1(lo,hi){const a=lo==null?"":deg(lo),b=hi==null?"":deg(hi);return a&&b?a+" to "+b:b?b+" or under":a?a+" or over":""}
 const least=(p,k,u)=>p[k]&&p[k]!==RULES[k]?" of "+UN[u].to(p[k])+" "+UN[u].u()+" or more":"";
+const forMore=n=>n?" for more than "+n+(n==1?" hour":" hours"):"";
 const anyOf=l=>l.length?upper(l.length<2?l[0]:l.slice(0,-1).join(", ")+" or "+l[l.length-1]):"";
-function rules1(p){const o=[];if(p.useT)o.push(span1(p.tLo,p.tHi)||"any temperature");if(p.useC)o.push("wind chill "+(span1(p.cLo,p.cHi)||"at any temperature"));if(p.useR)o.push("rain"+least(p,"rain","r")+(p.rainT==null?"":" under "+deg(p.rainT)));if(p.useS)o.push("snow"+least(p,"snow","s"));if(p.useI)o.push("freezing rain"+least(p,"ice","r"));return o.length?anyOf(o)+"."+(p.cap==null?"":" Never above "+deg(p.cap)+"."):"No blanket rules are on."}
-function rulesB1(p){const o=[];if(p.useBN)o.push("at night");if(p.useBL)o.push("thunderstorms");if(p.useBC&&p.bCold!=null)o.push("wind chill under "+deg(p.bCold));if(p.useBH&&p.bHot!=null)o.push("over "+deg(p.bHot));if(p.useBR)o.push("rain"+least(p,"bRain","r"));if(p.useBS)o.push("snow"+least(p,"bSnow","s"));if(p.useBI)o.push("freezing rain"+least(p,"bIce","r"));return o.length?anyOf(o)+".":"No barn rules are on."}
+function rules1(p){const o=[];if(p.useT)o.push((span1(p.tLo,p.tHi)||"any temperature")+forMore(p.last));if(p.useC)o.push("wind chill "+(span1(p.cLo,p.cHi)||"at any temperature")+forMore(p.last));if(p.useR)o.push("rain"+least(p,"rain","r")+(p.rainT==null?"":" under "+deg(p.rainT)));if(p.useS)o.push("snow"+least(p,"snow","s"));if(p.useI)o.push("freezing rain"+least(p,"ice","r"));return o.length?anyOf(o)+"."+(p.cap==null?"":" Never above "+deg(p.cap)+"."):"No blanket rules are on."}
+function rulesB1(p){const o=[];if(p.useBN)o.push("at night");if(p.useBL)o.push("thunderstorms");if(p.useBC&&p.bCold!=null)o.push("wind chill under "+deg(p.bCold)+forMore(p.bLast));if(p.useBH&&p.bHot!=null)o.push("over "+deg(p.bHot)+forMore(p.bLast));if(p.useBR)o.push("rain"+least(p,"bRain","r"));if(p.useBS)o.push("snow"+least(p,"bSnow","s"));if(p.useBI)o.push("freezing rain"+least(p,"bIce","r"));return o.length?anyOf(o)+".":"No barn rules are on."}
 let sumFor=null,recap=false;
 function summary(){const p=it(),on=!!p&&tray&&recap&&!editing,box=$("sum"),c=on&&stand4(p);box.hidden=!on;$("sumB").setAttribute("aria-pressed",on);$("sumB").setAttribute("aria-expanded",on);if(!p||!tray)recap=false;if(!on)return sumFor=null;$("sumN").textContent=p.name+"'s care";box.style.setProperty("--c",p.bk);
   const list=["g1","g2","g3"].filter(g=>p[g]).map(g=>p[g+"At"]).sort((a,b)=>a-b).map(m=>(Math.floor(m/60)%12||12)+(m%60?":"+String(m%60).padStart(2,"0"):"")+(m<720?" AM":" PM")),line=(name,st,...more)=>{const d=document.createElement("div"),a=document.createElement("dt"),b=document.createElement("dd");a.textContent=name;for(const[x,k]of[[st&&st[0]&&upper(st[0]),st?.[1]?"hot":""],...more.map(x=>[x,"soft"])])if(x){const e=document.createElement("p");e.textContent=x;e.className=k;b.append(e)}d.append(a,b);return d};
@@ -732,8 +739,10 @@ function frameNow(H){if(H.at!=WANT[H.state]&&H.tr>.06)return FI[H.at=="lying"||H
   if(H.state=="walk")return FI.walk1+Math.floor(H.phase*6)%6;if(H.state=="trot")return FI.trot1+Math.floor(H.phase*4)%4;return H.ear>.0?FI.flick:FI.stand}
 
 const cv=$("field"),main=cv.getContext("2d"),layer=canvas(1,1),lg=layer.getContext("2d"),lit=canvas(1,1),tg=lit.getContext("2d"),glow=canvas(1,1),bg=glow.getContext("2d");
-let g=main,W=200,Ht=240,HZ=70,HZ0=70,K=140,cam=null,A=null,lands=new Map(),dirty=true,lookKey="",sky0=null,skey="",last=0,acc=0,drift=0,flash=0,flashT=4;
-const resize=()=>{const r=cv.parentElement.getBoundingClientRect(),q=devicePixelRatio||1,k=Math.max(1,Math.round(r.height*q/235)),px=k/q;W=Math.ceil(r.width/px);Ht=Math.ceil(r.height/px);HZ=HZ0=Math.round(Ht*.34);K=Math.round(Ht*.79)-HZ0;for(const c of[cv,layer,lit]){c.width=W;c.height=Ht}glow.width=Math.ceil(W/5);glow.height=Math.ceil(Ht/5);cv.style.width=W*px+"px";cv.style.height=Ht*px+"px";A=sky0=null;lands.clear();drawnRows=[];dirty=true};let drawnRows=[];
+let g=main,W=200,WIDE=200,Ht=240,HZ=70,HZ0=70,K=140,cam=null,A=null,lands=new Map(),dirty=true,lookKey="",sky0=null,skey="",last=0,acc=0,drift=0,flash=0,flashT=4;
+let dots1=1,pinch=null;try{dots1=clamp(+localStorage.getItem("horse-weather-zoom")||1,.1,1)}catch{}
+const sizes=()=>{const r=cv.parentElement.getBoundingClientRect(),q=devicePixelRatio||1,most=Math.max(1,Math.round(r.height*q/235));return{r,q,most,least:isFull()?Math.min(most,Math.ceil(Math.max(r.height*q/520,r.width*q/640))):most}};
+const resize=()=>{const{r,q,most,least}=sizes(),k=clamp(pinch?Math.round(most*dots1*4)/4:Math.round(most*dots1),least,most),px=k/q;WIDE=Math.ceil(r.width*q/least);W=Math.ceil(r.width/px);Ht=Math.ceil(r.height/px);HZ=HZ0=Math.round(Ht*.34);K=Math.round(Ht*.79)-HZ0;for(const c of[cv,layer,lit]){c.width=W;c.height=Ht}glow.width=Math.ceil(W/5);glow.height=Math.ceil(Ht/5);cv.style.width=W*px+"px";cv.style.height=Ht*px+"px";A=sky0=null;if(!pinch)lands.clear();drawnRows=[];dirty=true};let drawnRows=[];
 const gy=d=>Math.round(HZ0-lift+K/d),sx=(x,d)=>W/2+(x-cam)/d;
 const ROWS=[4.6,3.9,3.3,3.18,3.06,2.94,2.82,2.7,2.58,2.46,2.34,2.22,2.1,1.98,1.86,1.74,1.62,1.51,1.4,1.3,1.2,1.11,1.02,.94,.86,.78,.7];
 const TUFTS=[],FLOWERS=pal("f3ead0 e9b44c d9745a b9a3cf");const made=new Map();
@@ -745,19 +754,21 @@ function tuft(i,m,q,snow){const key=i+"/"+m+"/"+q+"/"+snow;let c=made.get(key);i
   for(let k=0;k<im.width*im.height;k++){const r=im.data[k*4],gg=im.data[k*4+1],b=im.data[k*4+2];if(!im.data[k*4+3])continue;const v=Math.max(r,gg,b),lv=v<76?0:v<128?1:v<176?2:v<224?3:4,cc=r&&!gg&&!b?mx(FLOWERS[m%4],snow?[222,230,232]:[238,232,190],clamp((e-1)/6,0,.5)):r&&gg&&!b?p[1]:p[clamp(lv+(m==9?1:0),0,4)];o.data.set([...cc,255],k*4)}
   c=toCanvas(o);made.set(key,c);return c}
 const tintAt=(p,d,snow)=>p.map(c=>mx(c,snow?[222,230,232]:[238,232,190],clamp((d-1)/4.6,0,.66)));
-const LONGS=30,GROW=2.4;let long=0;
+const LONGS=40,GROW=2.4,HALF=.05,RUSH=2*Math.log(1/HALF-1),grown=()=>Math.round((Math.exp(RUSH*due("mow"))-1)/(Math.exp(RUSH)-1)*LONGS)/LONGS;let long=0;
+const lies=()=>clamp(1-(long-HALF)*2,0,1);
 function paintRow(ri,e,snow){const q=clamp(Math.round(Math.log(.95/e)/LS),-33,9),s=Math.exp(q*LS),w=Math.ceil(W*1.5)+60,up=Math.round(long*GROW*38*s),h=Math.ceil(46*s)+8+up,old=drawnRows[ri]?.c,c=old&&old.width==w&&old.height==h?old:canvas(w,h),x=c.getContext("2d");x.clearRect(0,0,w,h);
   for(const[X,i,m,j]of PLANTS[ri]){const px=(X-cam)/e+w/2;if(px<-30||px>w+30)continue;const t=tuft(i,m,q,snow);const tall=Math.round(t.height*(1+long*GROW*(.75+j*.05)));x.imageSmoothingEnabled=false;x.drawImage(t,Math.round(px-t.width/2),h-tall-Math.floor(j*s),t.width,tall)}
   return drawnRows[ri]={c,e,s,at:cam,snow,up,long}}
 const strip=(c,p,y)=>g.drawImage(c,Math.round(W/2-c.width/2-(cam-WX/2)*p),y);
 const GRASS=()=>pal("6f8446 98a856 c3c676 e6dea0 faf3cf"),FROST=()=>pal("8fa3b4 b4c4cf d3dee3 e9efee fffdf4");
 function build(snow){const o={},gr=snow?FROST():GRASS(),tint=(p,d)=>tintAt(p,d,snow);
-  {const h=Ht-HZ,w=Math.ceil(WX*1.65+W+60),c=canvas(w,h),q=c.getContext("2d"),im=q.createImageData(w,h);
+  o.K=K; // While pinching, this ground is stretched to fit, and painted anew after.
+  {const h=Ht-HZ,w=Math.ceil(WX*1.65+WIDE+60),c=canvas(w,h),q=c.getContext("2d"),im=q.createImageData(w,h);
     for(let y=0;y<h;y++){const d=K/(y+1),p=tint(gr,Math.min(d,6));for(let x=0;x<w;x++){const u=(x-w/2)*d,v=d*60;let l=1+noise(u*.012+4,v*.05)*1.7+noise(u*.05,v*.22+7)*1.1+hash(x>>1,y)*.5-.55;im.data.set([...pick(p,l,x,y),255],(y*w+x)*4)}}q.putImageData(im,0,0);o.ground=c}
   const tr=SHEET.tree,leaf=im=>{if(!snow)return im;const o=new ImageData(new Uint8ClampedArray(im.data),im.width,im.height);for(let x=0;x<o.width;x++){let n=0;for(let y=0;y<o.height*.8;y++){const k=(y*o.width+x)*4;if(o.data[k]>168&&y<o.height*.72)o.data.set([...pick(FROST(),o.data[k]>200?4:3,x,y),255],k);if(n<9&&o.data[k+3]&&(n||!y||!o.data[k-o.width*4+3])){o.data.set([...pick(FROST(),4-n*.25,x,y),255],k);n+=1+hash(x>>1,3)*2}}}return o};
   const big=leaf(tr);o.tree2=toCanvas(big);o.tree=toCanvas(blend(big,.5));
   const bare1=new ImageData(new Uint8ClampedArray(tr.data),tr.width,tr.height);for(let y=126;y<bare1.height;y++)for(let x=0;x<92;x++)bare1.data[(y*bare1.width+x)*4+3]=0;const far=[.15,.12,.095].map(s=>toCanvas(leaf(blend(bare1,s))));
-  {const w=Math.ceil(WX*.16+W+80),c=canvas(w,40),q=c.getContext("2d");for(let k=0;k<2;k++)for(let x=-10;x<w;x+=k?13:9){const i=k?0:1+Math.floor(hash(x,k)*2),t=far[i];if(noise(x*.02,k*4+1)<(k?.42:.1))continue;q.drawImage(t,Math.round(x+hash(k,x)*6-t.width/2),40-t.height+(k?1:0)+Math.round(hash(x,7)*3))}{const p=tint(gr,3).map(c=>dim(c,.8));for(let x=0;x<w;x++){const b=5+noise(x*.3,2)*3;q.fillStyle=css(p[1]);q.fillRect(x,37-b,1,b+3)}}o.wood=c}
+  {const w=Math.ceil(WX*.16+WIDE+80),c=canvas(w,40),q=c.getContext("2d");for(let k=0;k<2;k++)for(let x=-10;x<w;x+=k?13:9){const i=k?0:1+Math.floor(hash(x,k)*2),t=far[i];if(noise(x*.02,k*4+1)<(k?.42:.1))continue;q.drawImage(t,Math.round(x+hash(k,x)*6-t.width/2),40-t.height+(k?1:0)+Math.round(hash(x,7)*3))}{const p=tint(gr,3).map(c=>dim(c,.8));for(let x=0;x<w;x++){const b=5+noise(x*.3,2)*3;q.fillStyle=css(p[1]);q.fillRect(x,37-b,1,b+3)}}o.wood=c}
   o.fence=toCanvas(SHEET.fence);if(snow){const q=o.fence.getContext("2d");q.globalCompositeOperation="source-atop";q.fillStyle="#fdfbf2";q.fillRect(6,2,4,2);q.fillRect(0,8,30,1)}o.fences=new Map();
   return o}
 function barnPic(snow){const over=10,w=BAYS*STALL+6,m0=WING*STALL,m1=w-m0,mc=(m0+m1)/2,half=(m1-m0)/2+8,gh=88,shed=100,im=new ImageData(w+over*2,WALL+gh+24),
@@ -859,8 +870,8 @@ function moods(t,herd){const flies=buzzing();for(const q of herd){const{H,p,real
     if(H.heart!=null){const u=H.heart,x=hx+(calm?0:Math.sin(u*9)*2*real),y=hy-(16+(calm?0:Math.min(u,FLOAT)/FLOAT*26))*real;
       if(u<FLOAT)badge(big&&u>.09?HEART:HEART2,x,y,"#ee4f78","#7d1c3a");
       else{const v=(u-FLOAT)/POP;g.globalAlpha=1-v*.7;for(let i=0;i<8;i++){const a=i*Math.PI/4,r=(big?4:2)+v*(big?8:5);g.fillStyle=i%2?"#ffb3c6":"#ee4f78";g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),big&&v<.6?2:1,big&&v<.6?2:1)}g.globalAlpha=1}}}}
-function still(){if(!calm)return false;const k=JSON.stringify([cam,dolly,lift,roaming,foot,barn.shown,level,Math.round(mess()*40),Math.round(due("mow")*LONGS),Math.floor(viewT()/6e4),S.horses.map(p=>{const H=mo(p);return[legMaps?frameNow(H):0,H.at,H.dir,H.x,H.d,(H.up||0).toFixed(2),H.heart,H.blanket,H.nap,H.inn,H.pot,!!H.job]})]),same=k==lookKey&&!dirty;lookKey=k;dirty=false;return same}
-function draw(t){if(calm)t=0;long=Math.round(due("mow")*LONGS)/LONGS;
+function still(){if(!calm)return false;const k=JSON.stringify([cam,dolly,lift,roaming,foot,barn.shown,level,Math.round(mess()*40),grown(),Math.floor(viewT()/6e4),S.horses.map(p=>{const H=mo(p);return[legMaps?frameNow(H):0,H.at,H.dir,H.x,H.d,(H.up||0).toFixed(2),H.heart,H.blanket,H.nap,H.inn,H.pot,!!H.job]})]),same=k==lookKey&&!dirty;lookKey=k;dirty=false;return same}
+function draw(t){if(calm)t=0;long=grown();
   if(!SHEET.tree||cam==null)return;
   const h=hours[viewI()]||{cloud:20,rain:0,snow:0,ice:0,wind:4,code:0,depth:0},T=viewT(),su=sun(T),lu=moon(T),k=kind(h),snow=h.depth>.6;
   let[top,mid,bot,tint]=ramp(SKY,su.alt);const day=clamp((su.alt+8)/20,0,1),grey=mx([30,37,50],[170,182,180],day),ov=clamp((h.cloud-25)/75,0,1)*.85;
@@ -878,7 +889,7 @@ function draw(t){if(calm)t=0;long=Math.round(due("mow")*LONGS)/LONGS;
   g=lg;g.globalCompositeOperation="source-over";g.clearRect(0,0,W,Ht);
   const veil=(a,op="source-atop",col=css(bot))=>{g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,Ht);g.globalAlpha=1;g.globalCompositeOperation="source-over"},thick=k=="fog"?.13:h.rain||h.snow?.03:0;
   strip(A.wood,.16,HZ-36);veil(.42+thick*3);
-  for(let y=0;y<Ht-HZ;y+=2){const e=K/(y+1),d=Math.max(e+dolly,.62),w=W*e/d;g.drawImage(A.ground,Math.round(A.ground.width/2+(cam-WX/2)/d-w/2),Math.min(A.ground.height-2,Math.round(K/d)-1),w,dolly?1:2,0,HZ+y,W,2)}
+  for(let y=0;y<Ht-HZ;y+=2){const e=K/(y+1),d=Math.max(e+dolly,.62),w=W*e/d;g.drawImage(A.ground,Math.round(A.ground.width/2+(cam-WX/2)/d-w/2),Math.min(A.ground.height-2,Math.round(A.K/d)-1),w,dolly?1:2,0,HZ+y,W,2)}
   if(day>.3){const n=5,a=(1-Math.abs(h.cloud-45)/75);if(a>0)for(let i=0;i<n;i++){const d=1.1+i*.75-dolly;if(d<.5)continue;const x=sx(((hash(i,61)*WX*1.6+drift*9*(calm?0:1)+i*190)%(WX*1.7))-WX*.35,d);oval(x,gy(d),120/d,16/d,"#4d6350",.13*a);oval(x,gy(d),92/d,11/d,"#4d6350",.1*a)}}
   if(h.rain&&!snow)for(const[x,d0,r]of[[300,1.5,26],[470,2.1,30],[390,1.15,20]]){const d=d0-dolly;if(d<.5)continue;const X=sx(x,d),Y=gy(d);oval(X,Y,r/d,4/d,css(mx(mid,[90,110,110],.3)),.9);g.fillStyle=css(bot);if(!calm)for(let i=0;i<3;i++){const u=(t*1.4+i*.37+x)%1;g.fillRect(Math.round(X+(hash(i+Math.floor(t*1.4+i*.37+x),x)-.5)*r/d-u*2),Y-1+i%3,Math.round(1+u*5),1)}}
   const dark=mix(.16,.26,day);
@@ -904,7 +915,7 @@ function draw(t){if(calm)t=0;long=Math.round(due("mow")*LONGS)/LONGS;
       if(bad||stale&&budget>0){if(!bad)budget--;R=paintRow(o.ri,e,snow)}
       const f=R.e/e,c=R.c,s=R.s*f,fy=roaming?.95/e/R.s:f,tall=c.height*fy,y=gy(e)-tall+5*s,n=3,x0=c.width/2+(cam-R.at)/R.e-W/2/f,amp=calm?0:clamp(h.wind/9,.25,3.2)*s*(1+long*1.6),top1=y+R.up*f+13*s; // top1 is about where short grass would end.
       const near=[...out,...houses,...pots].filter(q=>q.e>e&&HYtop(q)-top1+R.up*f>0),cuts=[];
-      if(near.length){const sinkAt=X=>{let m=0;for(const q of near){const u=q.house?clamp((q.wide+12*q.real-Math.abs(X-q.x))/12/q.real,0,1):clamp((1.5-Math.abs(X-q.x)/q.wide)/.5,0,1);const kept=q.house&&!q.far&&herd.some(o=>o.H.inn&&o.p.id==sel)||q.p&&q.p.id==sel?1:Math.max(0,1-long*2);if(u&&kept)m=Math.max(m,(HYtop(q)-top1+R.up*f)*u*u*(3-2*u)*kept+hash(X>>1,7)*3*u)}return Math.round(m)};
+      if(near.length){const sinkAt=X=>{let m=0;for(const q of near){const u=q.house?clamp((q.wide+12*q.real-Math.abs(X-q.x))/12/q.real,0,1):clamp((1.5-Math.abs(X-q.x)/q.wide)/.5,0,1);const kept=q.house&&!q.far&&herd.some(o=>o.H.inn&&o.p.id==sel)||q.p&&q.p.id==sel?1:lies();if(u&&kept)m=Math.max(m,(HYtop(q)-top1+R.up*f)*u*u*(3-2*u)*kept+hash(X>>1,7)*3*u)}return Math.round(m)};
         for(let X=0;X<W;X+=3){const z=sinkAt(X);if(cuts.length&&cuts[cuts.length-1][2]==z)cuts[cuts.length-1][1]+=3;else cuts.push([X,3,z])}}else cuts.push([0,W,0]);
       for(let i=0;i<n;i++){const a=Math.floor(c.height*i/n),b=Math.floor(c.height*(i+1)/n),bend=Math.round((1-i/n)*amp*(Math.sin(t*1.5+ROWS[o.ri]*2.7)+.5*Math.sin(t*2.9+ROWS[o.ri]*5))),Y0=Math.round(y+a*fy),Y1=Math.round(y+b*fy);
         if(Y0>Ht)break;for(const[X,w,z]of cuts)g.drawImage(c,x0+X/f,a,w/f,b-a,X+bend,Y0+z,w,Y1-Y0)}}
@@ -965,12 +976,12 @@ for(let i=0;i<12;i++)$("seed").add(new Option("Layout "+(i+1),i+3));$("seed").on
 $("notes").oninput=e=>edit({notes:e.target.value});$("name").oninput=e=>edit({name:e.target.value.trim()||"Horse"});$("inches").oninput=e=>edit({inches:+e.target.value});for(const k of["pattern","maneLen"])$(k).onchange=e=>edit({[k]:e.target.value});
 stepper($("act"),"behavior",null,()=>{const v=$("act").value,H=mo(it());rouse(it());if(v=="ear"){go(H,"stand");H.earT=0}else go(H,v)});
 const UN={t:{to:f=>+show(f).toFixed(1),from:v=>S.unit=="F"?v:v*1.8+32,u:()=>"°"+S.unit},r:{to:v=>S.unit=="F"?v:+(v*25.4).toFixed(2),from:v=>S.unit=="F"?v:v/25.4,u:()=>S.unit=="F"?"in/h":"mm/h"},s:{to:v=>S.unit=="F"?v:+(v*2.54).toFixed(2),from:v=>S.unit=="F"?v:v/2.54,u:()=>S.unit=="F"?"in/h":"cm/h"},h:{to:v=>v,from:v=>v,u:()=>"hours"}},fields=[];
-const RB="rulesB";for(const[use,name,un,a,b,word,to="rules"]of[["useT","Temperature","t","tLo","tHi"],["useC","Wind chill","t","cLo","cHi"],["useR","Rain under","r","rainT","rain","at least"],["useS","Snow","s",null,"snow","at least"],["useI","Freezing rain","r",null,"ice","at least"],[null,"But never above","t",null,"cap",""],[null,"Ignore breaks under","h",null,"gap",""],
-  ["useBN","Night"," ",null,null,"sunset to sunrise",RB],["useBL","Thunderstorms"," ",null,null,"",RB],["useBC","Feels colder than","t",null,"bCold","",RB],["useBH","Hotter than","t",null,"bHot","",RB],["useBR","Rain","r",null,"bRain","at least",RB],["useBS","Snow","s",null,"bSnow","at least",RB],["useBI","Freezing rain","r",null,"bIce","at least",RB],[null,"Ignore breaks under","h",null,"bGap","",RB]]){
+const RB="rulesB";for(const[use,name,un,a,b,word,to="rules"]of[["useT","Temperature","t","tLo","tHi"],["useC","Wind chill","t","cLo","cHi"],[null,"either for more than","h",null,"last",""],["useR","Rain under","r","rainT","rain","at least"],["useS","Snow","s",null,"snow","at least"],["useI","Freezing rain","r",null,"ice","at least"],[null,"But never above","t",null,"cap",""],[null,"Ignore breaks under","h",null,"gap",""],
+  ["useBN","Night"," ",null,null,"sunset to sunrise",RB],["useBL","Thunderstorms"," ",null,null,"",RB],["useBC","Feels colder than","t",null,"bCold","",RB],["useBH","Hotter than","t",null,"bHot","",RB],[null,"either for more than","h",null,"bLast","",RB],["useBR","Rain","r",null,"bRain","at least",RB],["useBS","Snow","s",null,"bSnow","at least",RB],["useBI","Freezing rain","r",null,"bIce","at least",RB],[null,"Ignore breaks under","h",null,"bGap","",RB]]){
   const L=document.createElement("label"),box=$(to),k2=use=="useR",num=(k,lab,un1=un)=>{const un=un1;const i=document.createElement("input");i.type="number";i.step="any";i.id=k;i.setAttribute("aria-label",name+" "+lab);i.placeholder=un=="t"?"any":"0";if(un!="t")i.min=0;i.onchange=()=>{const v=i.value.trim();edit({[k]:v===""||isNaN(+v)?(un=="t"?null:0):un=="t"?UN.t.from(+v):Math.max(0,UN[un].from(+v))})};fields.push([k,i,un]);return i},sp=(t,c)=>{const e=document.createElement("span");e.textContent=t;if(c)e.className=c;return e};
   if(use){const c=document.createElement("input");c.type="checkbox";c.id=use;c.onchange=()=>edit({[use]:c.checked});L.append(c)}L.append(name);box.append(L);
   if(un==" "){L.className="wide";if(word)L.append(sp("("+word+")"));continue}
-  if(k2){const d=sp("");box.append(num(a,"temperature","t"),d,num(b,word));fields.push([null,d,"t"])}else if(a){box.append(num(a,"from"),sp("to"),num(b,"to"))}else{const i=num(b,word||"limit");i.className="n";if(word)box.append(sp(word,"w"));else L.className="most";box.append(i)}
+  if(k2){const d=sp("");box.append(num(a,"temperature","t"),d,num(b,word));fields.push([null,d,"t"])}else if(a){box.append(num(a,"from"),sp("to"),num(b,"to"))}else{const i=num(b,word||"limit");i.className="n";if(word)box.append(sp(word,"w"));else L.className=/last$/i.test(b)?"most then":"most";box.append(i)}
   const u=sp("");box.append(u);fields.push([null,u,un])}
 for(const[i,n]of["First","Second","Third"].entries()){const g="g"+(i+1),box=document.createElement("div"),L=document.createElement("label"),c=document.createElement("input"),w=document.createElement("input");box.className="meal";L.className="tickL";c.type="checkbox";c.id=g;w.type="time";w.id=g+"At";w.setAttribute("aria-label",n+" meal time");L.append(c,n+" meal");box.append(L,w);$("mealR").append(box);
   c.onchange=()=>edit({[g]:c.checked});w.onchange=()=>{const[h,m]=w.value.split(":").map(Number);if(w.value)edit({[g+"At"]:h*60+m});else sync()}}
@@ -1008,7 +1019,7 @@ addEventListener("click",e=>{if(menuOpen()&&!$("menu").contains(e.target)&&!$("w
 addEventListener("keydown",e=>{if(e.key=="Escape"&&menuOpen()&&!$("welcome").open){e.stopImmediatePropagation();menu(false);$("burger").focus()}},true);
 const HERD="https://tooth.horse/horse-weather/#herd=",LISTS={pattern:["plain","paint","dapple","zebra"],maneLen:["short","medium","long"]},LEGS=["LF","RF","LH","RH"],SOCKL=["none","coronet","fetlock","sock","stocking","feather"];
 const INKS={coat:"hair",mark:"hair",mane:"hair",bk:"cloth",strap:"cloth",pipe:"cloth"},FLAGS=["useT","useC","useR","useS","useI"],NUMS=["tLo","tHi","cLo","cHi","rain","snow","ice","cap","gap"];
-const BFLAGS=["useBN","useBL","useBC","useBH","useBR","useBS","useBI"],BNUMS=["bCold","bHot","bRain","bSnow","bIce"],NEVERNULL=["rain","snow","ice","gap","bRain","bSnow","bIce","bGap"];
+const BFLAGS=["useBN","useBL","useBC","useBH","useBR","useBS","useBI"],BNUMS=["bCold","bHot","bRain","bSnow","bIce"],NEVERNULL=["rain","snow","ice","gap","bRain","bSnow","bIce","bGap","last","bLast"];
 const pack=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),unpack=c=>Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0));
 const crc=b=>{let c=0xffff;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xffff}return c};
 function herdCode(list,notes=true,lock=false){const locked=list.map(p=>lock||!!p.locked);const bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>>i&1)},f=new DataView(new ArrayBuffer(4)),num=(p,k)=>{const same=p[k]===RULES[k];put(same?1:0,1);if(same)return;put(p[k]==null?1:0,1);if(p[k]!=null){f.setFloat32(0,p[k]);put(f.getUint32(0),32)}};
@@ -1024,6 +1035,7 @@ function herdCode(list,notes=true,lock=false){const locked=list.map(p=>lock||!!p
   if(list.some(p=>p.barn&&p.bGap!==p.gap)){put(5,8);for(const p of list)num(p,"bGap")}
   if(notes&&list.some(p=>p.notes)){put(6,8);for(const p of list){const b=new TextEncoder().encode((p.notes||"").slice(0,NOTE));put(b.length,11);for(const x of b)put(x,8)}}
   if(locked.includes(true)){put(7,8);for(const x of locked)put(x?1:0,1)}
+  if(list.some(p=>p.last||p.bLast)){put(8,8);for(const p of list){num(p,"last");num(p,"bLast")}}
   while(bits.length%8)bits.push(0);const out=[];for(let i=0;i<bits.length;i+=8)out.push(parseInt(bits.slice(i,i+8).join(""),2));const c=crc(out);out.push(c>>8,c&255);
   return pack(out)}
 const toNum=c=>{let n=1n;for(const x of unpack(c))n=n<<8n|BigInt(x);return n.toString()};
@@ -1039,7 +1051,7 @@ function readHerd(text){try{const raw=text.replace(/\s+/g,""),num=raw.match(/#he
     for(const k of NUMS)take1(o,k);o.bGap=o.gap;
     out.push(horse(o))}
   while(body.length*8-at>=8){const tag=get(8);if(tag==1)for(const o of out){if(get(1)){o.barn=true;for(const k of[...BFLAGS,"stall"])o[k]=!!get(1);for(const k of BNUMS)take1(o,k)}}
-    else if(tag==2)for(const o of out){o.grain=!!get(1);o.water=!!get(1);if(o.grain)for(const g of["g1","g2","g3"]){o[g]=!!get(1);o[g+"At"]=get(11);if(o[g+"At"]>1439)throw 0}}else if(tag==4)for(const o of out)take1(o,"rainT");else if(tag==5)for(const o of out)take1(o,"bGap");else if(tag==6)for(const o of out)o.notes=new TextDecoder().decode(Uint8Array.from({length:get(11)},()=>get(8))).slice(0,NOTE);else if(tag==7)for(const o of out)o.locked=!!get(1);else break}
+    else if(tag==2)for(const o of out){o.grain=!!get(1);o.water=!!get(1);if(o.grain)for(const g of["g1","g2","g3"]){o[g]=!!get(1);o[g+"At"]=get(11);if(o[g+"At"]>1439)throw 0}}else if(tag==4)for(const o of out)take1(o,"rainT");else if(tag==5)for(const o of out)take1(o,"bGap");else if(tag==6)for(const o of out)o.notes=new TextDecoder().decode(Uint8Array.from({length:get(11)},()=>get(8))).slice(0,NOTE);else if(tag==7)for(const o of out)o.locked=!!get(1);else if(tag==8)for(const o of out){take1(o,"last");take1(o,"bLast")}else break}
   return out}catch{return null}}
 let coming=null,film=null,scanT=0;
 const say=x=>{$("shareMsg").textContent=x},part=x=>{for(const k of["give","camera","bring"])$(k).hidden=k!=x;$("sheet").scrollTop=0};
@@ -1092,6 +1104,11 @@ function bare(on){stage.classList.toggle("bare",on);$("hint").hidden=!on}
 $("clockB").onclick=()=>{S.clock=!S.clock;save();sync()};$("bare").onclick=()=>bare(true);addEventListener("keydown",()=>bare(false));
 $("full").onclick=()=>{menu(false);const on=!stage.classList.contains("full");fill(on);if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)fill(false)});addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.fullscreenElement)fill(false)});
+{const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),ours=()=>isFull()&&!((visualViewport?.scale??1)>1.01),on=(n,f)=>stage.addEventListener(n,f,{passive:false});
+  on("touchstart",e=>{if(e.touches.length!=2||!ours())return;e.preventDefault();const{q,most}=sizes();pinch={gap:Math.max(20,gap(e)),zoom:parseFloat(cv.style.width)/W*q/most}});
+  on("touchmove",e=>{if(!pinch||e.touches.length<2)return;e.preventDefault();const{most,least}=sizes(),z=clamp(pinch.zoom*gap(e)/pinch.gap,least/most,1);if(Math.round(z*most*4)!=Math.round(dots1*most*4)){dots1=z;resize()}});
+  const end=e=>{if(!pinch||e.touches.length>1)return;pinch=null;const{most}=sizes();dots1=Math.round(dots1*most)/most;try{localStorage.setItem("horse-weather-zoom",dots1)}catch{}resize();
+    if(!calm)for(const p of S.horses){const H=mo(p);if(!H.inn&&!H.job&&!asleep(p)&&Math.abs(H.x-WX/2)>reach(H.d)+30)go(H,"walk",p)}};on("touchend",end);on("touchcancel",end);on("gesturestart",e=>{if(ours())e.preventDefault()})}
 cv.onclick=e=>{if(stage.classList.contains("bare"))return bare(false);const r=cv.getBoundingClientRect(),k=W/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,pad=8*k;let hit=null;for(const b of boxes)if(x>b.x0-pad&&x<b.x1+pad&&y>b.y0-pad&&y<b.y1+pad&&(!hit||b.e<hit.e))hit=b;if(hit?.id=="trough"){tray=true;select("barn")}else select(hit?hit.id:null)};
 $("source").add(new Option("Live forecast","live"));for(const k in SAMPLES)$("source").add(new Option(SAMPLES[k],k));$("source").onchange=e=>{S.source=e.target.value;preview=null;off=0;save();load()};
 $("unit").onchange=e=>{S.unit=e.target.value;save();sync()};
@@ -1152,6 +1169,6 @@ const nameIt=()=>{if(S.place.name==HERE)navigator.permissions?.query({name:"geol
 let rz=0;new ResizeObserver(()=>{stage.parentElement.style.setProperty("--sh",stage.clientHeight+"px");clearTimeout(rz);rz=setTimeout(resize,120)}).observe(cv.parentElement);resize();sync();keep();versions();load();try{if(localStorage.getItem(edition().key))for(const k of["horse-weather-2","horse-weather-1"])localStorage.removeItem(k)}catch{}cloud();arrive();welcome();nameIt();loadArt().then(()=>{dress();sync();requestAnimationFrame(frame)},e=>{console.error(e);$("src").textContent="The artwork didn't load. Reload the page to try again."});
 let hr0=Math.floor(Date.now()/36e5),moodWas="";const tick=()=>{if(Date.now()-stamp>18e5){stamp=Date.now();load()}else if(Math.floor(Date.now()/36e5)!=hr0){hr0=Math.floor(Date.now()/36e5);sync()}else{head();const now=S.horses.map(p=>unmet(p).join()+angry(p).length+asleep(p)+thirsty(p)).join("|");if(now!=moodWas){moodWas=now;sync()}}};
 setInterval(tick,20000);setInterval(clock,500);addEventListener("online",()=>{if(fails)load()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){adopt();tick()}});
-window.HW={turnTo,add,get ver(){return ver},herdCode,readHerd,paintHorse,get S(){return S},mo,go,draw,live1,view,select,plan,schedule,rec,sync,recalc,load,upgrade,sun,get cam(){return[cam,dolly,lift,roaming,moveT]},get hours(){return hours},get plans(){return plans},get boxes(){return boxes},get W(){return W},get preview(){return preview},set preview(v){preview=v;sync()},unmet,angry,wearing,masked,buzzing,inside,indoors,barnPic,get barn(){return barn},get tank(){return tank},get level(){return level},hungry,thirsty,asleep,rouse,night,nightNo,thirsts,lastMeal,nextMeal,mealAt,canDrink,canFill,fillWater,mess,due,feed,startJob,behind,blocked,bucketPic,troughPic,MO,tick};
+window.HW={get age(){return acc},grass:()=>{long=grown();return{tall:1+long*GROW*.85,flat:lies()}},turnTo,add,get ver(){return ver},herdCode,readHerd,paintHorse,get S(){return S},mo,go,draw,live1,view,select,plan,schedule,rec,sync,recalc,load,upgrade,sun,get cam(){return[cam,dolly,lift,roaming,moveT]},get hours(){return hours},get plans(){return plans},get boxes(){return boxes},get W(){return W},get preview(){return preview},set preview(v){preview=v;sync()},unmet,angry,wearing,masked,buzzing,inside,indoors,barnPic,get barn(){return barn},get tank(){return tank},get level(){return level},hungry,thirsty,asleep,rouse,night,nightNo,thirsts,lastMeal,nextMeal,mealAt,canDrink,canFill,fillWater,mess,due,feed,startJob,behind,blocked,bucketPic,troughPic,MO,tick};
 }
 </script></body></html>
